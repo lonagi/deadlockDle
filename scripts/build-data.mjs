@@ -7,7 +7,8 @@
 //   data/raw/emoji.json       (hand-written)            5 emoji hints per hero
 //   data/raw/species-overrides.json (hand-curated, optional) species for heroes whose wiki /Lore page has no species category
 //
-// Output: src/data/heroes.json, src/data/items.json (shapes: src/data/types.ts).
+// Output: src/data/heroes.json, src/data/items.json (shapes: src/data/types.ts),
+//         data/raw/curation-todo.md (heroes that still need hand-curated emoji/species).
 //
 // Usage:
 //   node scripts/build-data.mjs            build, validate, write
@@ -16,6 +17,9 @@
 //
 // Output is deterministic: generatedAt is taken from the raw inputs, not from the clock,
 // so re-running on unchanged inputs produces byte-identical files.
+// Missing hand-curated data (a new hero without emoji or species) is a warning, not an error,
+// so the weekly refresh still builds: the hero ships with emoji: [] (left out of Emoji mode)
+// and is listed under NEEDS CURATION and in data/raw/curation-todo.md.
 // Exit codes: 0 ok, 1 validation failed / stale output / unreadable input.
 // Node built-ins only.
 
@@ -29,6 +33,7 @@ const PUBLIC = path.join(ROOT, 'public')
 const OUT_DIR = path.join(ROOT, 'src', 'data')
 const OUT_HEROES = path.join(OUT_DIR, 'heroes.json')
 const OUT_ITEMS = path.join(OUT_DIR, 'items.json')
+const CURATION_FILE = path.join(RAW, 'curation-todo.md')
 
 const args = new Set(process.argv.slice(2))
 const CHECK = args.has('--check')
@@ -56,9 +61,14 @@ const QUOTE_CONTEXTS = ['featured', 'select', 'unselect', 'upgrade', 'pregame', 
 /** Placeholder gun names the API returns when a hero has no real named gun. */
 const PLACEHOLDER_GUN_NAMES = new Set(['gun damage', 'урон от оружия'])
 
+/** Emoji a hero needs to be in Emoji mode (src/lib/pools.ts requires >= 5, the UI shows 5). */
+const EMOJI_COUNT = 5
+
 const errors = []
 const warnings = []
 const dropped = []
+/** Hand-curated data a hero still lacks: {kind: 'emoji' | 'species', id, className, name, detail}. */
+const curation = []
 const error = (msg) => errors.push(msg)
 const warn = (msg) => warnings.push(msg)
 const drop = (msg) => dropped.push(msg)
@@ -376,6 +386,13 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
       species = ov
     }
   }
+  // An override entry (even ["Unknown"]) counts as curated; otherwise a hero without species needs one.
+  const curate = (kind, detail) =>
+    curation.push({ kind, id: api.id, className: api.className ?? null, name: name?.en ?? api.slug ?? String(api.id), detail })
+  if (!species.length && !speciesOverride) {
+    warn(`${label}: no species (wiki /Lore page has no species category, no entry in data/raw/species-overrides.json)`)
+    curate('species', 'no species category on the wiki /Lore page')
+  }
 
   // quotes: dedupe by text within the hero, keep first occurrence (merge audio from duplicates)
   const quotes = []
@@ -417,12 +434,19 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
     quotes.push(quote)
   }
 
-  // ---- emoji
-  const emojiList = Array.isArray(emoji?.emoji) ? emoji.emoji.filter((e) => typeof e === 'string' && e.trim()) : []
-  if (!emoji) error(`${label}: no entry in data/raw/emoji.json`)
-  else if (emojiList.length !== 5) error(`${label}: needs exactly 5 emoji, has ${emojiList.length}`)
-  if (emoji && emoji.className && emoji.className !== api.className) {
-    error(`${label}: emoji.json className ${emoji.className} != API ${api.className}`)
+  // ---- emoji (hand-curated): without 5 the hero ships with emoji: [] and is left out of Emoji mode
+  let emojiList = Array.isArray(emoji?.emoji) ? emoji.emoji.filter((e) => typeof e === 'string' && e.trim()) : []
+  const needEmoji = (detail) => {
+    warn(`${label}: ${detail} -> emoji: [] (left out of Emoji mode until curated)`)
+    curate('emoji', detail)
+    emojiList = []
+  }
+  if (!emoji) needEmoji('no entry in data/raw/emoji.json')
+  else if (emoji.className && emoji.className !== api.className) needEmoji(`data/raw/emoji.json entry has className ${emoji.className}, the API says ${api.className}`)
+  else if (emojiList.length < EMOJI_COUNT) needEmoji(`needs ${EMOJI_COUNT} emoji in data/raw/emoji.json, has ${emojiList.length}`)
+  else if (emojiList.length > EMOJI_COUNT) {
+    warn(`${label}: data/raw/emoji.json has ${emojiList.length} emoji, only the first ${EMOJI_COUNT} are used`)
+    emojiList = emojiList.slice(0, EMOJI_COUNT)
   }
 
   // ---- assemble (key order = output order)
@@ -657,6 +681,41 @@ function coverageTable(heroes) {
   )
 }
 
+function sortedCuration(kind) {
+  return curation
+    .filter((c) => c.kind === kind)
+    .sort((a, b) => compareStrings(a.name.toLowerCase(), b.name.toLowerCase()) || a.id - b.id)
+}
+
+/** data/raw/curation-todo.md: deterministic (no timestamps), so an unchanged dataset gives no diff. */
+function curationMarkdown() {
+  const who = (c) => `**${c.name}** (id ${c.id}${c.className ? `, \`${c.className}\`` : ''})`
+  const lines = [
+    '## Dataset curation',
+    '',
+    '_Generated by `node scripts/build-data.mjs` on every run; do not edit by hand._',
+    '',
+  ]
+  if (!curation.length) {
+    lines.push('Nothing to do: every hero has 5 emoji and a species.')
+    return lines.join('\n') + '\n'
+  }
+  lines.push('These heroes ship without hand-curated data. The dataset still builds; fill the gaps and re-run `npm run data`.')
+  const emoji = sortedCuration('emoji')
+  if (emoji.length) {
+    lines.push('', '### Emoji: `data/raw/emoji.json`', '')
+    lines.push(`Add ${EMOJI_COUNT} emoji (vaguest first) with the hero's \`id\` and \`className\`. Until then the hero is left out of Emoji mode.`, '')
+    for (const c of emoji) lines.push(`- ${who(c)}: ${c.detail}`)
+  }
+  const species = sortedCuration('species')
+  if (species.length) {
+    lines.push('', '### Species: `data/raw/species-overrides.json`', '')
+    lines.push('Add `"<English name>": { "species": ["..."] }` (a value from `SPECIES_LABEL` in `src/lib/labels.ts`, or `["Unknown"]` to leave it blank in Classic mode).', '')
+    for (const c of species) lines.push(`- ${who(c)}: ${c.detail}`)
+  }
+  return lines.join('\n') + '\n'
+}
+
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -762,6 +821,16 @@ async function main() {
       `with description ${items.filter((i) => i.description).length})`,
   )
   console.log(`Checked ${refCount} file references under public/.`)
+
+  if (curation.length) {
+    console.log(`\nNEEDS CURATION (${curation.length}, see data/raw/curation-todo.md):`)
+    for (const kind of ['emoji', 'species']) {
+      for (const c of sortedCuration(kind)) console.log(`  - ${kind}: ${c.name} (id ${c.id}): ${c.detail}`)
+    }
+  } else {
+    console.log('Curation: nothing to do (every hero has 5 emoji and a species).')
+  }
+  if (!CHECK) await writeFile(CURATION_FILE, curationMarkdown(), 'utf8')
 
   if (errors.length) {
     console.error(`\nVALIDATION FAILED (${errors.length} error${errors.length > 1 ? 's' : ''}):`)

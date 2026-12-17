@@ -1,9 +1,9 @@
 import '../styles/modes/quote.css'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Hero, Quote as HeroQuote, QuoteContext, QuoteLang } from '../data/types'
-import { triesLabel, useI18n, type Lang, type Localized } from '../lib/i18n'
+import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools, variant } from '../lib/schedule'
+import { answerHero, getHero, variant } from '../lib/schedule'
 import { usableQuotes } from '../lib/pools'
 import { heroCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
@@ -50,7 +50,8 @@ function quoteOfDay(answer: Hero, day: number): HeroQuote | undefined {
   const usable = usableQuotes(answer)
   const clean = usable.filter((q) => q.lang === 'en' && !q.abilityLeak)
   const voiced = clean.filter((q) => !!q.audio)
-  const list = voiced.length ? voiced : clean.length ? clean : usable
+  // Never narrow the choice to one or two lines (Yamato has a single English voiced line).
+  const list = voiced.length >= 3 ? voiced : clean.length ? clean : usable
   return list.length ? list[variant('quote', day, 'line', list.length)] : undefined
 }
 
@@ -70,7 +71,7 @@ function QuoteGame({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('quote', day)
   const game = useDailyGame('quote', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.quote), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<HintKey | null>(null)
 
   const quote = quoteOfDay(answer, day)
@@ -147,7 +148,7 @@ function QuoteGame({ day }: ModeProps) {
                     {unlocked ? <h.Icon size={20} /> : <IconLock size={18} />}
                     <span className="dd-hint__title">{L(h.label)}</span>
                     <span className="dd-hint__meta">
-                      {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : t('hintIn', { n: triesLabel(left, lang) })}
+                      {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : triesAfter(left, lang)}
                     </span>
                   </button>
                 )

@@ -1,9 +1,9 @@
 import '../styles/modes/voice.css'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Hero, HeroType, Quote, QuoteContext } from '../data/types'
-import { triesLabel, useI18n, type Lang, type Localized } from '../lib/i18n'
+import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools, variant } from '../lib/schedule'
+import { answerHero, getHero, variant } from '../lib/schedule'
 import { voiceQuotes } from '../lib/pools'
 import { heroCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
@@ -63,7 +63,8 @@ function pickClip(hero: Hero, day: number): Quote | undefined {
   const all = voiceQuotes(hero)
   const en = all.filter((q) => q.lang === 'en')
   const clean = en.filter((q) => !q.abilityLeak)
-  const pool = clean.length ? clean : en.length ? en : all
+  // Prefer clips without ability names, but never narrow the choice to just one or two lines.
+  const pool = clean.length >= 3 ? clean : en.length ? en : all
   return pool.length ? pool[variant('voice', day, 'clip', pool.length)] : undefined
 }
 
@@ -205,7 +206,7 @@ export default function Voice({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('voice', day)
   const game = useDailyGame('voice', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.voice), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<null | HintKey>(null)
   const [volume, setVolume] = useState(() => clampVolume(readJSON<unknown>(VOLUME_KEY, DEFAULT_VOLUME)))
   const lastAudible = useRef(volume > 0 ? volume : DEFAULT_VOLUME)
@@ -322,7 +323,7 @@ export default function Voice({ day }: ModeProps) {
                   {unlocked ? h.icon : <IconLock size={18} />}
                   <span className="dd-hint__title">{L(h.label)}</span>
                   <span className="dd-hint__meta">
-                    {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : t('hintIn', { n: triesLabel(left, lang) })}
+                    {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : triesAfter(left, lang)}
                   </span>
                 </button>
               )

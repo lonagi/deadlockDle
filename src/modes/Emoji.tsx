@@ -3,7 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import type { Hero } from '../data/types'
 import { useI18n, type Lang } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools } from '../lib/schedule'
+import { answerHero, getHero } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
@@ -28,7 +28,7 @@ export default function Emoji({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('emoji', day)
   const game = useDailyGame('emoji', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.emoji), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
   // Slots revealed before the latest guess: only the ones after it flip in (on first render all open slots do).
   const [revealFrom, setRevealFrom] = useState(0)
 

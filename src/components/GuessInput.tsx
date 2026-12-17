@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { findExact, searchEntries } from '../lib/text'
 import { useI18n } from '../lib/i18n'
 import { asset } from '../lib/assets'
@@ -72,6 +72,14 @@ export function GuessInput({ candidates, excluded, onGuess, placeholder, disable
   }
 
   const showList = open && query.trim().length > 0
+  const listRef = useRef<HTMLUListElement>(null)
+  const optionId = (i: number) => `${listId}-opt-${i}`
+
+  // Keep the keyboard-highlighted option visible.
+  useEffect(() => {
+    if (!showList) return
+    listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [active, showList])
 
   return (
     <div className="dd-search">
@@ -90,6 +98,7 @@ export function GuessInput({ candidates, excluded, onGuess, placeholder, disable
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
+          aria-activedescendant={showList && matches.length ? optionId(Math.min(active, matches.length - 1)) : undefined}
           aria-label={placeholder}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -101,11 +110,12 @@ export function GuessInput({ candidates, excluded, onGuess, placeholder, disable
           onKeyDown={onKeyDown}
         />
         {showList && (
-          <ul className="dd-autocomplete" id={listId} role="listbox">
+          <ul className="dd-autocomplete" id={listId} role="listbox" ref={listRef}>
             {matches.length === 0 && <li className="dd-autocomplete__empty">{t('noResults')}</li>}
             {matches.map((c, i) => (
               <li
                 key={c.id}
+                id={optionId(i)}
                 role="option"
                 aria-selected={i === active}
                 className="dd-autocomplete__option"

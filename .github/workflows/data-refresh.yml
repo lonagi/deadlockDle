@@ -2,7 +2,11 @@ name: Refresh game data
 
 # Weekly: pull fresh heroes/abilities/items from deadlock-api.com and quotes from deadlock.wiki,
 # rebuild the dataset, extend the answer schedule, and open a PR into `dev`.
-# Past days, today and tomorrow are never changed by the schedule generator.
+# The schedule generator keeps past days, today and the next FROZEN_DAYS (30) days unchanged,
+# so the PR must reach `main` within 30 days (scripts/check-schedule.mjs fails it otherwise).
+# The data steps below are the same, in the same order, as `npm run data:refresh`.
+# A new hero without hand-curated emoji/species does not fail the job: it is listed in
+# data/raw/curation-todo.md, which is included in the PR description.
 
 on:
   schedule:
@@ -37,6 +41,25 @@ jobs:
         run: node scripts/gen-schedule.mjs
       - run: npm test
       - run: npm run build
+      - name: Upload preview build
+        uses: actions/upload-artifact@v7
+        with:
+          name: deadlockdle-dist-data-refresh
+          path: dist
+          retention-days: 14
+      - name: Write pull request description
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo 'Automated refresh of hero/ability/item data, images, quotes and the answer schedule.'
+            echo
+            echo "- Preview: download the \`deadlockdle-dist-data-refresh\` artifact from [the workflow run]($RUN_URL), unpack it into \`dist/\` and run \`npm run preview\`."
+            echo '- Merge into `dev`, check the build, then merge `dev` → `main` to deploy.'
+            echo '- Merge into `main` within 30 days: the schedule keeps only the next 30 days unchanged, later merges would change days that are already live and fail `scripts/check-schedule.mjs`. If this PR is older, re-run this workflow instead.'
+            echo
+            cat data/raw/curation-todo.md
+          } > "$RUNNER_TEMP/pr-body.md"
       - name: Open pull request
         uses: peter-evans/create-pull-request@v8
         with:
@@ -44,7 +67,5 @@ jobs:
           base: dev
           title: 'chore(data): weekly data refresh'
           commit-message: 'chore(data): weekly data refresh'
-          body: |
-            Automated refresh of hero/ability/item data, images, quotes and the answer schedule.
-            Merge into `dev`, check the preview build, then merge `dev` → `main` to deploy.
+          body-path: ${{ runner.temp }}/pr-body.md
           delete-branch: true

@@ -4,7 +4,7 @@ import { applyWin, displayStreak, emptyStats } from './stats'
 import { compareDate, compareNumber, compareSet } from './compare'
 import { findExact, normalize, searchEntries } from './text'
 import { hashString, mulberry32, pickIndex, seededShuffle } from './rng'
-import { pluralRu } from './i18n'
+import { pluralRu, triesAfter } from './i18n'
 import * as gen from '../../scripts/gen-schedule.mjs'
 
 describe('daily clock (Moscow midnight)', () => {
@@ -115,6 +115,10 @@ describe('search', () => {
     expect(searchEntries(entries, 'ежи').map((e) => e.id)).toEqual([3])
     expect(findExact(entries, 'mo and krill')?.id).toBe(1)
   })
+  it('countdown uses the accusative after "через"', () => {
+    expect([1, 2, 5, 21].map((n) => triesAfter(n, 'ru'))).toEqual(['через 1 попытку', 'через 2 попытки', 'через 5 попыток', 'через 21 попытку'])
+    expect(triesAfter(1, 'en')).toBe('in 1 try')
+  })
   it('russian plurals', () => {
     expect([1, 2, 5, 11, 21, 22, 25].map((n) => pluralRu(n, 'a', 'b', 'c'))).toEqual(['a', 'b', 'c', 'c', 'a', 'b', 'c'])
   })
@@ -126,7 +130,9 @@ describe('schedule generator', () => {
     abilities: [{}],
     images: { card: 'x' },
     emoji: ['a', 'b', 'c', 'd', 'e'],
-    quotes: i % 2 ? [{ text: 'hi', audio: i % 4 === 1 ? 'a.mp3' : undefined, nameLeak: false }] : [],
+    quotes: i % 2
+      ? Array.from({ length: 3 }, (_, k) => ({ text: `hi ${k}`, lang: 'en', audio: i % 4 === 1 ? `a${k}.mp3` : undefined, nameLeak: false }))
+      : [],
   }))
   const items = Array.from({ length: 30 }, (_, i) => ({ id: 1000 + i }))
 
@@ -137,17 +143,24 @@ describe('schedule generator', () => {
       const pool: number[] = gen.poolsFromData(heroes, items)[mode]
       expect(list).toHaveLength(120)
       expect(list.every((id) => pool.includes(id))).toBe(true)
-      const window = Math.max(1, Math.min(pool.length - 1, Math.floor(pool.length * 0.75)))
+      const window = gen.repeatWindow(pool.length)
       for (let d = 0; d < list.length; d++) {
         expect(list.slice(Math.max(0, d - window), d)).not.toContain(list[d])
       }
     }
-    // A new hero appears on day 40: days 0..41 must be untouched.
+    // A new hero appears on day 40: days 0..40+FROZEN_DAYS must be untouched.
+    const keep = 41 + gen.FROZEN_DAYS
     const more = [...heroes, { ...heroes[0], id: 99 }]
     const second = gen.buildSchedule({ heroes: more, items, previous: first, today: 40, totalDays: 120 })
     for (const mode of gen.ALL_MODES) {
-      expect(second.modes[mode].slice(0, 42)).toEqual(first.modes[mode].slice(0, 42))
+      expect(second.modes[mode].slice(0, keep)).toEqual(first.modes[mode].slice(0, keep))
     }
-    expect(second.modes.classic.slice(42)).toContain(99)
+    expect(second.modes.classic.slice(keep)).toContain(99)
+  })
+
+  it('regenerating with unchanged data reproduces the same schedule', () => {
+    const first = gen.buildSchedule({ heroes, items, previous: null, today: 0, totalDays: 200 })
+    const again = gen.buildSchedule({ heroes, items, previous: first, today: 50, totalDays: 200 })
+    expect(again.modes).toEqual(first.modes)
   })
 })

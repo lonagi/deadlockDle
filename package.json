@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit",
-    "data": "node scripts/build-data.mjs"
+    "data": "node scripts/build-data.mjs",
+    "data:refresh": "node scripts/fetch-api.mjs && node scripts/fetch-wiki.mjs && node scripts/optimize-images.mjs && node scripts/build-data.mjs && node scripts/gen-schedule.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
