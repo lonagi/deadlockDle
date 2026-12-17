@@ -1,0 +1,577 @@
+{
+  "generatedAt": "2026-12-17T00:44:58.752Z",
+  "heroes": [
+    {
+      "id": 1,
+      "className": "hero_inferno",
+      "nameEn": "Infernus",
+      "emoji": [
+        "🍸",
+        "🎸",
+        "💨",
+        "💣",
+        "🔥"
+      ],
+      "rationale": "Works at a bar with good live music; Flame Dash speed; becomes a living bomb (Concussive Combustion); supernatural mastery over fire."
+    },
+    {
+      "id": 2,
+      "className": "hero_gigawatt",
+      "nameEn": "Seven",
+      "emoji": [
+        "⚖️",
+        "⛓️",
+        "💀",
+        "⚡",
+        "⛈️"
+      ],
+      "rationale": "Above the laws; imprisoned in Lost Whisper; survived his execution / soul obliteration; Lightning Ball, Static Charge, Power Surge; Storm Cloud ultimate."
+    },
+    {
+      "id": 3,
+      "className": "hero_hornet",
+      "nameEn": "Vindicta",
+      "emoji": [
+        "🧙‍♀️",
+        "👻",
+        "🔭",
+        "🎯",
+        "🖤🐦"
+      ],
+      "rationale": "Victim of the Salem Witch Trials; a ghost brought back by the Maelstrom; scoped rifle for Assassinate; Sniper tag; Crow Familiar."
+    },
+    {
+      "id": 4,
+      "className": "hero_ghost",
+      "nameEn": "Lady Geist",
+      "emoji": [
+        "💄",
+        "👵",
+        "💣",
+        "🩸",
+        "🔄❤️"
+      ],
+      "rationale": "Former High Society beauty; frail woman in a nursing home; Essence Bomb; sacrifices health / blood shards (Malice); Soul Exchange swaps health."
+    },
+    {
+      "id": 6,
+      "className": "hero_atlas",
+      "nameEn": "Abrams",
+      "emoji": [
+        "🥃",
+        "📕",
+        "💥",
+        "🕵️‍♂️",
+        "🐂"
+      ],
+      "rationale": "Hard-drinking; found The Tome on his desk; Seismic Impact crash; New York detective; Bull-Headed tag and Shoulder Charge."
+    },
+    {
+      "id": 7,
+      "className": "hero_wraith",
+      "nameEn": "Wraith",
+      "emoji": [
+        "🎰",
+        "💵",
+        "🧠",
+        "♠️♥️",
+        "🃏"
+      ],
+      "rationale": "Runs the New York gambling scene; bribes and blackmail; Project Mind / Telekinesis; card suits; Card Trick."
+    },
+    {
+      "id": 8,
+      "className": "hero_forge",
+      "nameEn": "McGinnis",
+      "emoji": [
+        "💡",
+        "🔧",
+        "🧱",
+        "🚀",
+        "⚙️🔫"
+      ],
+      "rationale": "Inventor with a knack for building; works in the machine shop; Spectral Wall; Heavy Barrage rockets; Mini Turret."
+    },
+    {
+      "id": 10,
+      "className": "hero_chrono",
+      "nameEn": "Paradox",
+      "emoji": [
+        "🎭",
+        "💎",
+        "🏛️",
+        "⏳",
+        "🔄"
+      ],
+      "rationale": "Masked members of a thieves' guild; heists of artifacts; pop-up museums; manipulates time (Time Wall, Kinetic Carbine); Paradoxical Swap."
+    },
+    {
+      "id": 11,
+      "className": "hero_dynamo",
+      "nameEn": "Dynamo",
+      "emoji": [
+        "🎓",
+        "🔬",
+        "⭐",
+        "🌌",
+        "🌀"
+      ],
+      "rationale": "Tenured professor; scientist investigating a rift; body reduced to a tiny dying star; Rejuvenating Aurora; Singularity pulls enemies in."
+    },
+    {
+      "id": 12,
+      "className": "hero_kelvin",
+      "nameEn": "Kelvin",
+      "emoji": [
+        "🧭",
+        "🚢",
+        "🏔️",
+        "🥶",
+        "❄️"
+      ],
+      "rationale": "Explorer tag / adventuring scientist; found by a fishing trawler; arctic expedition; no pulse, Ice Cold tag; Frost Grenade, Ice Path, Frozen Shelter."
+    },
+    {
+      "id": 13,
+      "className": "hero_haze",
+      "nameEn": "Haze",
+      "emoji": [
+        "🤫",
+        "💭",
+        "💨",
+        "💃",
+        "😴🗡️"
+      ],
+      "rationale": "Black-box OSIC agent; infiltrates dreams (Sandman Division); Smoke Bomb invisibility; Bullet Dance; Sleep Dagger."
+    },
+    {
+      "id": 14,
+      "className": "hero_astro",
+      "nameEn": "Holliday",
+      "emoji": [
+        "🎡",
+        "🎯",
+        "⬆️",
+        "🛢️",
+        "🤠"
+      ],
+      "rationale": "Trick shooting at the county fair; Crackshot headshots; Bounce Pad launches heroes; Powder Keg barrel; small-town Sheriff with a Spirit Lasso."
+    },
+    {
+      "id": 15,
+      "className": "hero_bebop",
+      "nameEn": "Bebop",
+      "emoji": [
+        "🎷",
+        "💊",
+        "💣",
+        "🤖",
+        "🦾"
+      ],
+      "rationale": "Listens to jazz at night; pays for his creator's medicine; Sticky Bomb; scrap golem; Grapple Arm mechanical hand."
+    },
+    {
+      "id": 16,
+      "className": "hero_nano",
+      "nameEn": "Calico",
+      "emoji": [
+        "📜",
+        "💣",
+        "🌑",
+        "💨",
+        "🐈"
+      ],
+      "rationale": "Contract killer; Gloom Bombs cluster; uses the shadows / Return to Shadows; bonus move speed; possesses Ava (ability class ability_nano_catform)."
+    },
+    {
+      "id": 17,
+      "className": "hero_orion",
+      "nameEn": "Grey Talon",
+      "emoji": [
+        "👴",
+        "🍲",
+        "🌧️",
+        "🏹",
+        "🦉"
+      ],
+      "rationale": "Retired grandfather; cooked dinner for the family every Wednesday; Rain of Arrows; laid down his bow / Bow gun; Guided Owl."
+    },
+    {
+      "id": 18,
+      "className": "hero_krill",
+      "nameEn": "Mo & Krill",
+      "emoji": [
+        "🐤",
+        "👬",
+        "🕳️",
+        "🏖️",
+        "⛏️"
+      ],
+      "rationale": "Weapon named Yellow Canary; tag-team duo; underground tunnels of The Tunnel Rats; Sand Blast; Burrow."
+    },
+    {
+      "id": 19,
+      "className": "hero_shiv",
+      "nameEn": "Shiv",
+      "emoji": [
+        "🌎",
+        "👹",
+        "😡",
+        "🩸",
+        "⚰️"
+      ],
+      "rationale": "Travels across North America; hunts monsters for The Baxter Society; Rage tag; Serrated Knives bleed / Bleed tag; Killing Blow executes."
+    },
+    {
+      "id": 20,
+      "className": "hero_tengu",
+      "nameEn": "Ivy",
+      "emoji": [
+        "🍽️",
+        "👧",
+        "🔗",
+        "🪂",
+        "🗿"
+      ],
+      "rationale": "Learned about mofongo, a plate of deliciousness; protected the little girl Sophia; Kudzu Connection; Air Drop; gargoyle with Stone Form."
+    },
+    {
+      "id": 25,
+      "className": "hero_warden",
+      "nameEn": "Warden",
+      "emoji": [
+        "👪",
+        "🏋️‍♂️",
+        "🛡️",
+        "⚗️",
+        "🧪"
+      ],
+      "rationale": "Family lineage of militant alchemists; trained since birth; Willpower barrier; alchemist; Alchemical Flask."
+    },
+    {
+      "id": 27,
+      "className": "hero_yamato",
+      "nameEn": "Yamato",
+      "emoji": [
+        "🌙",
+        "👫",
+        "🗾",
+        "👤",
+        "⚔️"
+      ],
+      "rationale": "Heir of the Seventh Moon crime family; took her late brother's name; fled Japan to America; Shadow Transformation; sword slashes (Power/Flying/Crimson Slash)."
+    },
+    {
+      "id": 31,
+      "className": "hero_lash",
+      "nameEn": "Lash",
+      "emoji": [
+        "😤",
+        "🥊",
+        "🦅",
+        "➰",
+        "⬇️💥"
+      ],
+      "rationale": "Arrogant tag; weapon named Tale of The Tape; High-Flying tag; whips (Flog, Death Slam); dives down with Ground Strike."
+    },
+    {
+      "id": 35,
+      "className": "hero_viscous",
+      "nameEn": "Viscous",
+      "emoji": [
+        "🌊",
+        "🔺",
+        "💧",
+        "👊",
+        "🧊"
+      ],
+      "rationale": "Sea creature from the Atlantic deep; Bermuda Triangle nexus; ectoplasmic goo body / Splatter; Puddle Punch fist; The Cube."
+    },
+    {
+      "id": 50,
+      "className": "hero_synth",
+      "nameEn": "Pocket",
+      "emoji": [
+        "🎂",
+        "🐑",
+        "🐸",
+        "🧥",
+        "💼"
+      ],
+      "rationale": "Shot on their 18th birthday; weapon named The Black Sheep; Frogs tag; Flying Cloak teleport; escapes into a suitcase (Enchanter's Satchel)."
+    },
+    {
+      "id": 52,
+      "className": "hero_mirage",
+      "nameEn": "Mirage",
+      "emoji": [
+        "💂",
+        "🧞",
+        "🗺️",
+        "🔥🐞",
+        "🌪️"
+      ],
+      "rationale": "Bodyguard; employed by a Djinn ambassador; Traveler teleports via the minimap; Fire Scarabs (beetle stands in for scarab); Dust Devil tornado."
+    },
+    {
+      "id": 58,
+      "className": "hero_viper",
+      "nameEn": "Vyper",
+      "emoji": [
+        "🚔",
+        "🔓",
+        "🔫",
+        "🗡️",
+        "☠️💉"
+      ],
+      "rationale": "Arrested constantly; escapes out of jail; Gunner / Rat-a-Tat tags; Screwjab Dagger; injects Lethal Venom."
+    },
+    {
+      "id": 60,
+      "className": "hero_magician",
+      "nameEn": "Sinclair",
+      "emoji": [
+        "💍",
+        "👏",
+        "✨",
+        "🎩",
+        "🐇"
+      ],
+      "rationale": "Married his stage partner Savannah; Audience Participation; Vexing Bolt magic; stage magician (The Magnificent Sinclair); Rabbit Hex."
+    },
+    {
+      "id": 63,
+      "className": "hero_vampirebat",
+      "nameEn": "Mina",
+      "emoji": [
+        "👑",
+        "👰",
+        "😭",
+        "💋",
+        "🦇"
+      ],
+      "rationale": "Was to marry into American royalty; arranged marriage; wept when her fiance was assassinated; Love Bites; Nox Nostra cloud of bats."
+    },
+    {
+      "id": 64,
+      "className": "hero_drifter",
+      "nameEn": "Drifter",
+      "emoji": [
+        "🛣️",
+        "👃",
+        "🩸",
+        "🌚",
+        "🧛"
+      ],
+      "rationale": "Roams across America; Bloodscent trail; Stalker's Mark bleed / Bloodthirsty tag; Eternal Night darkness; ancient vampire."
+    },
+    {
+      "id": 65,
+      "className": "hero_priest",
+      "nameEn": "Venator",
+      "emoji": [
+        "🔍",
+        "🙏",
+        "⛪",
+        "🏹",
+        "✝️"
+      ],
+      "rationale": "Order that observes and identifies threats; Devout tag; Vatican-sanctioned order of St. Benedict; Crossbow stakes (Ira Domini); blessed holy order."
+    },
+    {
+      "id": 66,
+      "className": "hero_frank",
+      "nameEn": "Victor",
+      "emoji": [
+        "❓",
+        "🧩",
+        "🔋",
+        "⚡",
+        "🧟‍♂️"
+      ],
+      "rationale": "Does not know who he is; made of parts he wants identified; Pain Battery; shocking bolts / Shocking Reanimation; woke up on a mortuary table, reanimated."
+    },
+    {
+      "id": 67,
+      "className": "hero_bookworm",
+      "nameEn": "Paige",
+      "emoji": [
+        "👦",
+        "📚",
+        "🛡️",
+        "🏇",
+        "🐉"
+      ],
+      "rationale": "Searching for her little brother Bryce; bibliomancer and storyteller; Plot Armor barrier; Rallying Charge of spectral knights and steeds; Bookwyrm dragon."
+    },
+    {
+      "id": 69,
+      "className": "hero_doorman",
+      "nameEn": "The Doorman",
+      "emoji": [
+        "🙇",
+        "🗽",
+        "🧳",
+        "🛎️",
+        "🏨"
+      ],
+      "rationale": "Proper and polite; works in the New York service industry; Luggage Cart; Call Bell; Hotel Guest sends targets to The Baroness Hotel."
+    },
+    {
+      "id": 72,
+      "className": "hero_punkgoat",
+      "nameEn": "Billy",
+      "emoji": [
+        "🥙",
+        "🤘",
+        "⛓️",
+        "🏏",
+        "🐐"
+      ],
+      "rationale": "Furious at the gyro place downtown; Punk tag; Chain Gang; slams his bat (Bashdown); goat head / G.O.A.T. tag."
+    },
+    {
+      "id": 76,
+      "className": "hero_necro",
+      "nameEn": "Graves",
+      "emoji": [
+        "🗣️",
+        "🌳",
+        "✋",
+        "💀",
+        "🏺"
+      ],
+      "rationale": "Grew up in a home of constant debate; unearthed a box in Van Cortlandt Park; severed lich hand / Grasping Hands; Deadheads; Jar of Dead."
+    },
+    {
+      "id": 77,
+      "className": "hero_fencer",
+      "nameEn": "Apollo",
+      "emoji": [
+        "✈️",
+        "🏫",
+        "🗡️",
+        "🐌",
+        "🤺"
+      ],
+      "rationale": "Sent abroad to New York; student at Blackmore Academy; ancestral blade; Itani Lo Sahn traps enemies in slow motion; fencing team captain."
+    },
+    {
+      "id": 78,
+      "className": "hero_deadpack",
+      "nameEn": "Deadman Danny",
+      "emoji": [
+        "🎤",
+        "🥽",
+        "🤕",
+        "🚀",
+        "🎒🔥"
+      ],
+      "rationale": "Speech at the Military Technology Expo; \"put on your safety goggles\"; injured countless times; Strix Salvo missiles; Chimera Mk1 jetpack flight."
+    },
+    {
+      "id": 79,
+      "className": "hero_familiar",
+      "nameEn": "Rem",
+      "emoji": [
+        "🌃",
+        "🚇",
+        "📦",
+        "🛏️",
+        "💤"
+      ],
+      "rationale": "Stranded in the city that never sleeps; seen on the Blue line; Lil Helpers collect boxes; Pillow Toss / Tag Along naps; zZzzZ tag and Naptime."
+    },
+    {
+      "id": 80,
+      "className": "hero_werewolf",
+      "nameEn": "Silver",
+      "emoji": [
+        "🚬",
+        "🍺",
+        "💰",
+        "👢",
+        "🐺"
+      ],
+      "rationale": "Smokes too much; drinks too much; bounty hunter; Boot Kick; werewolf (Lycan Curse)."
+    },
+    {
+      "id": 81,
+      "className": "hero_unicorn",
+      "nameEn": "Celeste",
+      "emoji": [
+        "🎪",
+        "🧜‍♀️",
+        "💠",
+        "☀️",
+        "🦄"
+      ],
+      "rationale": "Coney Island Side Show performer; found family incl. Keruba the Mermaid; Dazzling Trick prism; Radiant Daggers beam of light from the sky; a unicorn in hiding."
+    },
+    {
+      "id": 84,
+      "className": "hero_ratking",
+      "nameEn": "Rat King",
+      "emoji": [
+        "🚐",
+        "🏝️",
+        "🔩",
+        "🛡️",
+        "🐀"
+      ],
+      "rationale": "Fears pest control vans; plans to take Long Island; Scrap Grenade / Scrappy tag; Royal Pestments armor; ruler of the rats with Rat Swarm."
+    },
+    {
+      "id": 85,
+      "className": "hero_chessmaster",
+      "nameEn": "Solomon",
+      "emoji": [
+        "👂",
+        "🤝",
+        "🐴",
+        "🏰",
+        "♟️"
+      ],
+      "rationale": "Content to stop and listen; connects with people from all walks of life; Kingside Knight; Rook Battery; chess player (Checkmate tag)."
+    },
+    {
+      "id": 86,
+      "className": "hero_artist",
+      "nameEn": "Violet",
+      "emoji": [
+        "🗽",
+        "🖼️",
+        "✏️",
+        "🖌️",
+        "🎨"
+      ],
+      "rationale": "Immigrated to New York at 12; MOMA student gallery; Still Life sketches; Flow State brush; Creative artist with Living Ink."
+    },
+    {
+      "id": 87,
+      "className": "hero_nurse",
+      "nameEn": "Nurse Harrow",
+      "emoji": [
+        "🏥",
+        "😇",
+        "👜",
+        "😱",
+        "💉"
+      ],
+      "rationale": "Marble Hill Possession Ward; called a saint by some patients; stores pain in her medical bag; Lurking Terrors / Terrifying tag; Healing Needles syringes."
+    },
+    {
+      "id": 88,
+      "className": "hero_baba",
+      "nameEn": "Baba",
+      "emoji": [
+        "🍵",
+        "🧵",
+        "🪑",
+        "🍞",
+        "🕊️"
+      ],
+      "rationale": "Baba's Brew pot of tea; Threadsap thread; same park bench for 50 years / Granny Long Legs; covers targets in bread; Feed The Birds pigeons."
+    }
+  ]
+}

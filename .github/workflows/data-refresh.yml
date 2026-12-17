@@ -1,0 +1,50 @@
+name: Refresh game data
+
+# Weekly: pull fresh heroes/abilities/items from deadlock-api.com and quotes from deadlock.wiki,
+# rebuild the dataset, extend the answer schedule, and open a PR into `dev`.
+# Past days, today and tomorrow are never changed by the schedule generator.
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Fetch API data and images
+        run: node scripts/fetch-api.mjs
+      - name: Fetch wiki quotes and voice lines
+        run: node scripts/fetch-wiki.mjs
+      - name: Downscale oversized images
+        run: node scripts/optimize-images.mjs
+      - name: Build dataset
+        run: node scripts/build-data.mjs
+      - name: Extend answer schedule
+        run: node scripts/gen-schedule.mjs
+      - run: npm test
+      - run: npm run build
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: chore/data-refresh
+          base: dev
+          title: 'chore(data): weekly data refresh'
+          commit-message: 'chore(data): weekly data refresh'
+          body: |
+            Automated refresh of hero/ability/item data, images, quotes and the answer schedule.
+            Merge into `dev`, check the preview build, then merge `dev` → `main` to deploy.
+          delete-branch: true

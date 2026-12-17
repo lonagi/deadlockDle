@@ -1,0 +1,142 @@
+/* Quote mode ("Какой герой это говорит?") — composition on top of theme.css.
+   Colors/type come from theme tokens; --hero is only used inside the win panel (after solving). */
+
+/* ---------- the clue ---------- */
+.dd-quote-clue {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  width: 100%;
+  margin: var(--dd-space-2) 0 0;
+  padding: var(--dd-space-5) var(--dd-space-2) var(--dd-space-4);
+}
+
+/* brass hairlines above and below the line */
+.dd-quote-clue::before,
+.dd-quote-clue::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: min(70%, 18rem);
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--dd-primary-rgb) / 0.35), transparent);
+}
+.dd-quote-clue::before {
+  top: 0;
+}
+.dd-quote-clue::after {
+  bottom: 0;
+}
+
+.dd-quote-clue__mark {
+  color: var(--dd-primary);
+  opacity: 0.55;
+}
+
+.dd-quote-clue__text {
+  max-width: 30ch;
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  animation: dd-fade-in 600ms var(--dd-ease-out) both;
+}
+
+.dd-quote-clue__note {
+  font-size: var(--dd-text-xs);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- hint reveals ---------- */
+.dd-quote-hint {
+  gap: var(--dd-space-2);
+}
+
+.dd-quote-hint__value {
+  font-family: var(--dd-font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--dd-text-2xl);
+  line-height: 1.1;
+  color: var(--dd-offwhite);
+}
+
+/* ---------- audio player (hint + win panel) ---------- */
+.dd-quote-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-3);
+  width: min(100%, 22rem);
+}
+
+.dd-quote-player__btn {
+  flex: none;
+  min-width: 7.5rem;
+  border-radius: var(--dd-radius-pill);
+}
+
+.dd-quote-player.is-playing .dd-quote-player__btn {
+  border-color: rgb(var(--dd-primary-rgb) / 0.7);
+  box-shadow: var(--dd-glow-primary);
+}
+
+.dd-quote-player__track {
+  flex: 1 1 6rem;
+}
+
+.dd-quote-player__track .dd-progress__bar {
+  transition: transform 260ms linear;
+}
+
+.dd-quote-player__error {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: var(--dd-text-xs);
+}
+
+/* ---------- win panel extra ---------- */
+.dd-quote-reveal {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  margin: var(--dd-space-2) 0 0;
+  padding: var(--dd-space-5) var(--dd-space-4);
+  border: 1px solid rgb(var(--hero, var(--dd-primary-rgb)) / 0.35);
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(var(--hero, var(--dd-primary-rgb)) / 0.12), transparent 70%),
+    rgb(11 10 9 / 0.6);
+  clip-path: polygon(
+    var(--dd-notch-sm) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch-sm)),
+    calc(100% - var(--dd-notch-sm)) 100%,
+    0 100%,
+    0 var(--dd-notch-sm)
+  );
+}
+
+.dd-quote-reveal__text {
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
+}
+
+.dd-quote-reveal__original {
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+}
+
+.dd-quote-reveal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+}
+
+@media (max-width: 639.98px) {
+  .dd-quote-clue {
+    padding-inline: 0;
+  }
+  .dd-quote-reveal {
+    padding-inline: var(--dd-space-3);
+  }
+}

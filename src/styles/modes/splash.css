@@ -1,0 +1,322 @@
+/* Splash ("Арт") mode — a zoomed-in portrait that pulls back with every wrong guess.
+   The art is a CSS background on a div (role="img" on the frame), scaled around a
+   per-day focus point via --dd-splash-zoom / --dd-splash-fx / --dd-splash-fy. */
+
+/* ---------- portrait frame ---------- */
+.dd-splash-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(78vw, 300px);
+  /* On short phones keep the frame, zoom meter and switch on one screen. */
+  width: min(78vw, 300px, max(13rem, calc((100svh - 23rem) * 280 / 380)));
+  aspect-ratio: 280 / 380;
+  margin-top: var(--dd-space-2);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.32);
+  border-radius: var(--dd-radius-lg);
+  background:
+    radial-gradient(85% 65% at 50% 38%, rgb(var(--dd-primary-rgb) / 0.09), transparent 72%),
+    radial-gradient(120% 95% at 50% 42%, var(--dd-surface-hover) 0%, var(--dd-bg-deep) 78%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  transition:
+    border-color var(--dd-dur-slow) var(--dd-ease),
+    box-shadow var(--dd-dur-slow) var(--dd-ease);
+}
+
+/* Inner vignette + grain over the art. */
+.dd-splash-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--dd-noise);
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  box-shadow:
+    inset 0 0 0 1px rgb(11 10 9 / 0.7),
+    inset 0 0 46px rgb(0 0 0 / 0.55);
+}
+
+.dd-splash-frame__art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  transform: scale(var(--dd-splash-zoom, 1));
+  transform-origin: var(--dd-splash-fx, 50%) var(--dd-splash-fy, 50%);
+  transition:
+    transform 900ms var(--dd-ease-out),
+    filter 600ms var(--dd-ease);
+  will-change: transform;
+  animation: dd-fade-in 500ms var(--dd-ease) both;
+}
+
+.dd-splash-frame.is-bw .dd-splash-frame__art {
+  filter: grayscale(1) contrast(1.08);
+}
+
+/* Loading shimmer (same look as .dd-skeleton). */
+.dd-splash-frame.is-loading::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(163 163 163 / 0.1), transparent);
+  animation: dd-sweep 1.6s var(--dd-ease-in-out) infinite;
+}
+
+/* Art-deco corner brackets. */
+.dd-splash-frame__corner {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border: 0 solid rgb(var(--dd-primary-rgb) / 0.6);
+  pointer-events: none;
+  transition: border-color var(--dd-dur-slow) var(--dd-ease);
+}
+.dd-splash-frame__corner--tl {
+  top: 7px;
+  left: 7px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.dd-splash-frame__corner--tr {
+  top: 7px;
+  right: 7px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+.dd-splash-frame__corner--bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+.dd-splash-frame__corner--br {
+  bottom: 7px;
+  right: 7px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* Red flash on a wrong guess (remounted with a new key each miss). */
+.dd-splash-frame__miss {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--dd-wrong-edge), inset 0 0 40px rgb(var(--dd-wrong-rgb) / 0.45);
+  animation: dd-splash-miss 900ms var(--dd-ease) both;
+}
+
+/* Solved: full portrait in colour, hero-tinted frame. */
+.dd-splash-frame.is-solved {
+  border-color: rgb(var(--hero) / 0.65);
+  background:
+    radial-gradient(85% 65% at 50% 38%, rgb(var(--hero) / 0.22), transparent 72%),
+    radial-gradient(120% 95% at 50% 42%, var(--dd-surface-hover) 0%, var(--dd-bg-deep) 78%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85),
+    0 0 48px -12px rgb(var(--hero) / 0.55);
+}
+.dd-splash-frame.is-solved .dd-splash-frame__corner {
+  border-color: rgb(var(--hero) / 0.9);
+}
+
+/* Reveal right after the winning guess: slow pull-back + gloss sweep + glow pulse. */
+.dd-splash-frame.is-revealing .dd-splash-frame__art {
+  transition:
+    transform 1400ms var(--dd-ease-out),
+    filter 900ms var(--dd-ease);
+}
+.dd-splash-frame.is-revealing {
+  animation: dd-splash-glow 1.8s var(--dd-ease-in-out) 200ms both;
+}
+.dd-splash-frame.is-revealing::before {
+  content: '';
+  position: absolute;
+  inset-block: -10%;
+  left: 0;
+  z-index: 2;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--dd-primary-rgb) / 0.28), transparent);
+  animation: dd-sweep 1.2s var(--dd-ease-in-out) 500ms both;
+}
+
+/* ---------- zoom meter ---------- */
+.dd-splash-zoom {
+  display: grid;
+  gap: var(--dd-space-2);
+  width: min(78vw, 300px);
+  width: min(78vw, 300px, max(13rem, calc((100svh - 23rem) * 280 / 380)));
+}
+.dd-splash-zoom__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+}
+.dd-splash-zoom__value {
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dd-souls);
+}
+
+/* ---------- grayscale challenge switch ---------- */
+.dd-splash-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  min-height: 2.25rem;
+  padding: var(--dd-space-1) var(--dd-space-3) var(--dd-space-1) var(--dd-space-2);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-pill);
+  background: rgb(22 20 18 / 0.78);
+  color: var(--dd-text-muted);
+  font-family: var(--dd-font-sans);
+  font-size: var(--dd-text-13);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dd-dur-fast) var(--dd-ease),
+    color var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-splash-switch:hover {
+  border-color: var(--dd-border-hover);
+  color: var(--dd-text);
+}
+.dd-splash-switch:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 2px;
+}
+.dd-splash-switch__track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--dd-border-hover);
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-bg-deep);
+  transition:
+    background-color var(--dd-dur) var(--dd-ease),
+    border-color var(--dd-dur) var(--dd-ease);
+}
+.dd-splash-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--dd-text-subtle);
+  transition:
+    transform var(--dd-dur) var(--dd-ease-out),
+    background-color var(--dd-dur) var(--dd-ease);
+}
+.dd-splash-switch__note {
+  font-size: var(--dd-text-xs);
+  font-weight: 500;
+  color: var(--dd-text-subtle);
+}
+.dd-splash-switch[aria-checked='true'] {
+  border-color: rgb(var(--dd-primary-rgb) / 0.45);
+  color: var(--dd-text);
+}
+.dd-splash-switch[aria-checked='true'] .dd-splash-switch__track {
+  border-color: transparent;
+  background: var(--dd-primary);
+}
+.dd-splash-switch[aria-checked='true'] .dd-splash-switch__thumb {
+  transform: translateX(1rem);
+  background: var(--dd-primary-fg);
+}
+
+/* ---------- win panel extras ---------- */
+.dd-splash-gallery {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  margin: var(--dd-space-2) 0 0;
+}
+.dd-splash-gallery__list {
+  display: flex;
+  justify-content: center;
+  gap: var(--dd-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dd-splash-gallery__item {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-1);
+  width: 5.25rem;
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+  text-align: center;
+}
+.dd-splash-gallery__item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 280 / 380;
+  object-fit: cover;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-md);
+  background: radial-gradient(120% 95% at 50% 42%, var(--dd-surface-hover) 0%, var(--dd-bg-deep) 78%);
+  opacity: 0.7;
+}
+.dd-splash-gallery__item.is-active {
+  color: var(--dd-text);
+  font-weight: 600;
+}
+.dd-splash-gallery__item.is-active img {
+  border-color: rgb(var(--hero) / 0.8);
+  box-shadow: 0 0 18px -4px rgb(var(--hero) / 0.6);
+  opacity: 1;
+}
+.dd-splash-win__bw {
+  margin-top: var(--dd-space-3);
+}
+
+/* ---------- keyframes ---------- */
+@keyframes dd-splash-miss {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dd-splash-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  45% {
+    filter: brightness(1.18);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .dd-splash-gallery__item {
+    width: 4.5rem;
+  }
+}

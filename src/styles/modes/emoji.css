@@ -1,0 +1,157 @@
+/* Emoji mode — five emoji slots, one more revealed per guess.
+   Builds on .dd-tile / .dd-tile--empty / .is-revealing from theme.css. */
+
+.dd-emoji-clue,
+.dd-emoji-win {
+  --dd-emoji-font: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'Segoe UI Symbol',
+    sans-serif;
+}
+
+.dd-emoji-clue {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  width: 100%;
+}
+
+.dd-emoji-count .dd-accent {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row of five square slots; sizes follow the row width (container units). */
+.dd-emoji-row {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--dd-space-3);
+  width: min(100%, 26rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: 900px;
+}
+
+.dd-tile.dd-emoji-slot {
+  width: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--dd-radius-lg);
+  font-family: var(--dd-emoji-font);
+  font-size: min(2.6rem, 10.5cqi);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  hyphens: none;
+  text-shadow: none;
+}
+
+/* Hidden slot: theme's dashed .dd-tile--empty with a serif "?" */
+.dd-tile.dd-emoji-slot.dd-tile--empty {
+  font-family: var(--dd-font-display);
+  font-size: min(1.75rem, 7cqi);
+  font-weight: 700;
+}
+.dd-tile.dd-emoji-slot.is-next {
+  border-color: rgb(var(--dd-primary-rgb) / 0.5);
+  color: rgb(var(--dd-primary-rgb) / 0.85);
+  background: radial-gradient(circle at 50% 40%, rgb(var(--dd-primary-rgb) / 0.08), rgb(11 10 9 / 0.5) 70%);
+}
+
+/* Revealed slot: neutral gold-lit frame (never the answer's colour before solving) */
+.dd-tile.dd-emoji-slot.is-open {
+  border-color: rgb(var(--dd-primary-rgb) / 0.38);
+  background:
+    radial-gradient(circle at 50% 35%, rgb(var(--dd-primary-rgb) / 0.14), transparent 70%),
+    var(--dd-surface);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 0 18px -8px rgb(var(--dd-primary-rgb) / 0.45);
+}
+.dd-tile.dd-emoji-slot.is-duo {
+  font-size: min(1.6rem, 6.4cqi);
+  letter-spacing: -0.04em;
+}
+.dd-emoji-slot__glyph {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+.dd-emoji-slot.is-revealing .dd-emoji-slot__glyph {
+  animation: dd-emoji-pop 560ms var(--dd-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--dd-flip-stagger) + 160ms);
+}
+
+/* After solving: slots take the hero's tint */
+.dd-emoji-row.is-solved .dd-tile.dd-emoji-slot.is-open {
+  border-color: rgb(var(--hero) / 0.6);
+  background: radial-gradient(circle at 50% 35%, rgb(var(--hero) / 0.3), var(--dd-bg-deep) 78%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 0 18px -6px rgb(var(--hero) / 0.55);
+}
+
+.dd-emoji-note {
+  font-size: var(--dd-text-sm);
+}
+
+/* Win panel extra: which emoji were needed */
+.dd-emoji-win {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-2);
+}
+.dd-emoji-win__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  font-family: var(--dd-emoji-font);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+.dd-emoji-win__cell {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding-inline: 0.25rem;
+  border: 1px dashed var(--dd-border-hover);
+  border-radius: var(--dd-radius-md);
+  background: rgb(11 10 9 / 0.5);
+  white-space: nowrap;
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+.dd-emoji-win__cell.is-used {
+  border-style: solid;
+  border-color: rgb(var(--hero) / 0.6);
+  background: rgb(var(--hero) / 0.16);
+  opacity: 1;
+  filter: none;
+}
+.dd-emoji-win__score {
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  color: var(--dd-text-soft);
+}
+
+@keyframes dd-emoji-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .dd-emoji-row {
+    gap: var(--dd-space-2);
+  }
+}

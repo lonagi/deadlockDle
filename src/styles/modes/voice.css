@@ -1,0 +1,318 @@
+/* Voice mode ("Голос") — audio clue player. Uses theme tokens only. */
+
+.dd-voice-player {
+  width: min(100%, 28rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  margin-top: var(--dd-space-2);
+}
+
+/* ---------- stage: equalizer | play button | equalizer ---------- */
+.dd-voice-stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-4);
+}
+
+.dd-voice-play.dd-btn {
+  --dd-btn-h: 5.5rem;
+  position: relative;
+  flex: none;
+  width: var(--dd-btn-h);
+  padding: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, var(--dd-primary-hover), var(--dd-primary) 55%, var(--dd-gold-deep));
+  box-shadow:
+    0 0 0 1px rgb(var(--dd-primary-rgb) / 0.55),
+    0 0 0 7px rgb(var(--dd-primary-rgb) / 0.07),
+    0 0 0 8px rgb(var(--dd-primary-rgb) / 0.22),
+    0 12px 32px -8px rgb(0 0 0 / 0.7),
+    0 0 36px -6px rgb(var(--dd-primary-rgb) / 0.35);
+  transition:
+    box-shadow var(--dd-dur) var(--dd-ease),
+    transform var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-voice-play.dd-btn:hover {
+  background:
+    radial-gradient(circle at 50% 30%, #fffaf0, var(--dd-primary-hover) 55%, var(--dd-primary));
+  box-shadow:
+    0 0 0 1px rgb(var(--dd-primary-rgb) / 0.7),
+    0 0 0 7px rgb(var(--dd-primary-rgb) / 0.1),
+    0 0 0 8px rgb(var(--dd-primary-rgb) / 0.32),
+    0 12px 32px -8px rgb(0 0 0 / 0.7),
+    0 0 44px -4px rgb(var(--dd-primary-rgb) / 0.45);
+}
+.dd-voice-play.dd-btn:active {
+  transform: scale(0.97);
+}
+.dd-voice-play.dd-btn:focus-visible {
+  outline-offset: 10px;
+}
+/* optical centring of the triangle */
+.dd-voice-play__tri {
+  translate: 3px 0;
+}
+
+/* pulsing rings while playing, spinner while loading */
+.dd-voice-play::before,
+.dd-voice-play::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.is-playing .dd-voice-play::after {
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.55);
+  animation: dd-voice-ring 1.6s var(--dd-ease-out) infinite;
+}
+.is-loading .dd-voice-play::before {
+  border: 2px solid transparent;
+  border-top-color: var(--dd-primary);
+  border-right-color: rgb(var(--dd-primary-rgb) / 0.4);
+  animation: dd-rotate 0.9s linear infinite;
+}
+
+@keyframes dd-voice-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* ---------- equalizer (pure CSS bars) ---------- */
+.dd-voice-eq {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+/* bar 0 sits next to the button on both sides; extra bars overflow (clipped) at the outer edge */
+.dd-voice-eq--left {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.dd-voice-eq--right {
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 45%);
+  mask-image: linear-gradient(270deg, transparent, #000 45%);
+}
+.dd-voice-eq__bar {
+  flex: none;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(var(--dd-primary-rgb) / 0.22);
+  transform: scaleY(calc(var(--h, 0.5) * 0.42));
+  transition:
+    transform var(--dd-dur-slow) var(--dd-ease-out),
+    background-color var(--dd-dur-slow) var(--dd-ease);
+}
+.is-loading .dd-voice-eq__bar {
+  background: rgb(var(--dd-primary-rgb) / 0.32);
+  transform: scaleY(0.12);
+}
+.is-playing .dd-voice-eq__bar {
+  background: linear-gradient(180deg, var(--dd-brass), var(--dd-primary) 50%, var(--dd-brass));
+  animation: dd-voice-eq var(--d, 0.6s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes dd-voice-eq {
+  from {
+    transform: scaleY(0.12);
+  }
+  to {
+    transform: scaleY(var(--h, 0.8));
+  }
+}
+
+/* ---------- caption, progress, time ---------- */
+.dd-voice-caption {
+  margin: 0;
+  min-height: 1em;
+}
+.is-playing .dd-voice-caption {
+  color: var(--dd-primary);
+}
+
+.dd-voice-track {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--dd-space-3);
+}
+.dd-voice-progress {
+  height: 5px;
+}
+/* follow playback frame by frame; ease back to 0 when stopped */
+.is-playing .dd-voice-progress .dd-progress__bar {
+  transition: none;
+}
+.dd-voice-time {
+  min-width: 2.6em;
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--dd-text-subtle);
+}
+.dd-voice-time:last-child {
+  text-align: right;
+}
+
+/* ---------- volume ---------- */
+.dd-voice-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  color: var(--dd-text-muted);
+}
+.dd-voice-volume .dd-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.dd-voice-range {
+  --val: 80%;
+  width: 7.5rem;
+  height: 1.25rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.dd-voice-range:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 4px;
+  border-radius: var(--dd-radius-sm);
+}
+.dd-voice-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--dd-brass-dark), var(--dd-primary)) 0 0 / var(--val) 100% no-repeat,
+    rgb(163 163 163 / 0.15);
+}
+.dd-voice-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dd-primary);
+  box-shadow: 0 0 0 3px rgb(var(--dd-primary-rgb) / 0.18);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.dd-voice-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(163 163 163 / 0.15);
+}
+.dd-voice-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dd-brass-dark), var(--dd-primary));
+}
+.dd-voice-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dd-primary);
+  box-shadow: 0 0 0 3px rgb(var(--dd-primary-rgb) / 0.18);
+}
+.dd-voice-range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgb(var(--dd-primary-rgb) / 0.22);
+}
+
+.dd-voice-error {
+  margin: 0;
+  font-size: var(--dd-text-13);
+  color: var(--dd-danger-text);
+}
+
+/* ---------- clues ---------- */
+.dd-voice-note {
+  margin: var(--dd-space-2) 0 0;
+  font-size: var(--dd-text-xs);
+}
+
+.dd-voice-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+}
+.dd-voice-type img {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.6));
+}
+.dd-voice-type__name {
+  font-family: var(--dd-font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--dd-text-2xl);
+  color: var(--dd-offwhite);
+}
+
+/* ---------- win panel extra ---------- */
+.dd-voice-win {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-4);
+  border: 1px solid rgb(var(--hero) / 0.3);
+  border-radius: var(--dd-radius-lg);
+  background: rgb(11 10 9 / 0.55);
+}
+.dd-voice-win .dd-clue__quote {
+  margin: 0;
+}
+.dd-voice-original {
+  margin: 0;
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+}
+.dd-voice-win .dd-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 639.98px) {
+  .dd-voice-stage {
+    gap: var(--dd-space-3);
+  }
+  .dd-voice-play.dd-btn {
+    --dd-btn-h: 4.75rem;
+  }
+  .dd-voice-eq {
+    height: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .dd-voice-eq__bar {
+    animation: none;
+    transform: scaleY(var(--h, 0.8));
+  }
+  .is-playing .dd-voice-play::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}

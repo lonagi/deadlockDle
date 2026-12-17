@@ -1,0 +1,354 @@
+/* App-specific glue on top of theme.css (the "dd-" design system).
+   Only layout/composition lives here; colors, type and components come from the theme. */
+
+/* ---------- shell ---------- */
+.dd-modebar {
+  margin-bottom: var(--dd-space-6);
+}
+
+.dd-modebar .dd-nav-mode__item.is-done::after {
+  top: 3px;
+  right: 3px;
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.dd-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.dd-footer__legal {
+  margin-inline: auto;
+}
+
+.dd-footer__brand {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  color: var(--dd-text-soft);
+}
+
+.dd-modal--wide {
+  width: min(44rem, calc(100vw - 2rem));
+}
+
+/* ---------- home ---------- */
+.dd-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-6);
+}
+
+.dd-home__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-4);
+  padding-top: var(--dd-space-6);
+  text-align: center;
+}
+
+.dd-home__sigil {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.dd-home__title {
+  margin: 0;
+}
+
+.dd-home__lead {
+  max-width: 46ch;
+}
+
+.dd-home__progress {
+  width: min(100%, 26rem);
+  display: grid;
+  gap: var(--dd-space-2);
+  text-align: center;
+}
+
+.dd-home__modes {
+  width: 100%;
+}
+
+.dd-home .dd-divider {
+  width: min(100%, 24rem);
+  margin-block: var(--dd-space-2);
+}
+
+/* ---------- mode frame ---------- */
+.dd-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-5);
+}
+
+.dd-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-1) var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-pill);
+  background: rgb(22 20 18 / 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.dd-toolbar__puzzle {
+  padding-inline: var(--dd-space-2);
+}
+
+.dd-streak {
+  padding-inline: var(--dd-space-1);
+  color: var(--dd-text-subtle);
+}
+
+.dd-streak.is-hot {
+  color: var(--dd-gold);
+}
+
+.dd-prompt {
+  width: min(100%, 38rem);
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-6);
+}
+
+.dd-prompt > .dd-hints {
+  margin-top: var(--dd-space-2);
+}
+
+.dd-hint-reveal {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.dd-art-crop {
+  width: clamp(9rem, 32vw, 12rem);
+  aspect-ratio: 1;
+  border-radius: var(--dd-radius-lg);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.3);
+  background-color: var(--dd-bg-deep);
+  background-repeat: no-repeat;
+}
+
+.dd-yesterday {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  font-size: var(--dd-text-sm);
+}
+
+.dd-yesterday__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------- guess input ---------- */
+.dd-mode .dd-search {
+  max-width: 30rem;
+  z-index: var(--dd-z-dropdown);
+}
+
+.dd-autocomplete__avatar.is-glyph {
+  padding: 5px;
+  object-fit: contain;
+  background: var(--dd-bg-deep);
+}
+
+/* ---------- guess list ---------- */
+.dd-guesslist {
+  list-style: none;
+  width: min(100%, 30rem);
+  display: grid;
+  gap: var(--dd-space-2);
+}
+
+.dd-guesslist__meta {
+  margin-left: auto;
+  font-size: var(--dd-text-xs);
+  font-weight: 500;
+  color: var(--dd-text-subtle);
+}
+
+/* ---------- classic board ---------- */
+.dd-board {
+  max-width: 100%;
+}
+
+.dd-board .dd-tile--hero {
+  height: var(--dd-tile-size);
+}
+
+/* ---------- win panel ---------- */
+.dd-winpanel {
+  isolation: isolate;
+  width: min(100%, 38rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-3);
+}
+
+.dd-winpanel .dd-win__portrait {
+  margin: 0;
+}
+
+.dd-winpanel__you {
+  color: var(--dd-text-muted);
+  font-size: var(--dd-text-sm);
+}
+
+.dd-winpanel .dd-hero-name {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.dd-winpanel__caption {
+  max-width: 40ch;
+  color: var(--dd-text-soft);
+}
+
+.dd-winpanel__extra {
+  width: 100%;
+}
+
+.dd-winpanel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  margin-block: var(--dd-space-2);
+}
+
+/* ---------- stats ---------- */
+.dd-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dd-space-2);
+}
+
+.dd-stats .dd-stat {
+  padding: var(--dd-space-3) var(--dd-space-4);
+}
+
+.dd-stats .dd-stat__value {
+  margin-top: var(--dd-space-1);
+  font-size: 2rem;
+}
+
+.dd-stats__h {
+  margin-top: var(--dd-space-5);
+}
+
+.dd-dist {
+  display: grid;
+  gap: 4px;
+  margin-top: var(--dd-space-3);
+}
+
+.dd-dist__row {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: center;
+  gap: var(--dd-space-2);
+  font-size: var(--dd-text-13);
+}
+
+.dd-dist__k {
+  text-align: right;
+  color: var(--dd-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-dist__bar {
+  display: block;
+  padding: 2px 8px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-surface-secondary);
+  color: var(--dd-text-soft);
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-dist__bar.has-value {
+  background: linear-gradient(90deg, var(--dd-correct-2), var(--dd-correct));
+  color: var(--dd-offwhite);
+}
+
+/* ---------- help & settings ---------- */
+.dd-help ul {
+  padding-left: 1.25rem;
+}
+
+.dd-help li + li {
+  margin-top: var(--dd-space-1);
+}
+
+.dd-help h3 {
+  font-family: var(--dd-font-display);
+  font-size: var(--dd-text-lg);
+  color: var(--dd-text);
+}
+
+.dd-c-correct {
+  color: var(--dd-correct-edge);
+}
+
+.dd-c-partial {
+  color: var(--dd-partial-edge);
+}
+
+.dd-c-wrong {
+  color: var(--dd-wrong-edge);
+}
+
+.dd-settings {
+  display: grid;
+  gap: var(--dd-space-4);
+}
+
+.dd-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-4);
+}
+
+.dd-loading {
+  min-height: 40vh;
+}
+
+@media (max-width: 639.98px) {
+  .dd-toolbar__puzzle {
+    display: none;
+  }
+  .dd-prompt {
+    padding: var(--dd-space-5) var(--dd-space-4);
+  }
+}
+
+/* The tile flip (rotateX) briefly overflows the board vertically; without this a vertical
+   scrollbar appears, steals width and a horizontal one sticks around after the animation. */
+.dd-board {
+  overflow-y: hidden;
+  padding-top: 4px;
+}
+
+.dd-help > * + * {
+  margin-top: var(--dd-space-3);
+}
+
+.dd-autocomplete__avatar:is(span) {
+  display: block;
+}

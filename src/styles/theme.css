@@ -1,0 +1,2631 @@
+/* ==========================================================================
+   deadlockDle — design system ("dd-")
+   Dark occult 1900s New York: warm near-black surfaces, cream-gold primary,
+   Deadlock category colors (weapon / vitality / spirit), souls teal-green,
+   paper grain, notched corners. Modeled on deadlockmods.app + Deadlock UI.
+   See docs/design.md for the full spec and usage.
+
+   Paths:
+   - Fonts live next to this file (./fonts/*) so Vite bundles + hashes them and
+     the GitHub Pages base ('/deadlockDle/') is applied automatically.
+   - Images in /public are referenced as url('/img/...'). Vite rewrites
+     root-absolute public URLs inside CSS to include `base` at build time.
+     From JS/TSX use `${import.meta.env.BASE_URL}img/...` instead.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Fonts (SIL OFL 1.1 — see ./fonts/OFL-*.txt)
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-cyrillic-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/geist-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/geist-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./fonts/geist-latin-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-cyrillic-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-latin-ext-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-latin-wght-normal.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-cyrillic-wght-italic.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-cyrillic-wght-italic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-latin-ext-wght-italic.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('./fonts/playfair-display-latin-wght-italic.woff2') format('woff2-variations'),
+    url('./fonts/playfair-display-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  /* ---- Base surfaces (deadlockmods.app dark theme) ---- */
+  --dd-bg: #110f0e; /* page background  hsl(20 9% 6%) */
+  --dd-bg-deep: #0b0a09; /* wells, inputs, footer  hsl(20 10% 4%) */
+  --dd-surface: #161412; /* panels, cards */
+  --dd-surface-hover: #1e1b19; /* hovered card / selected option */
+  --dd-surface-raised: #211d1b; /* popovers, toasts, dropdowns */
+  --dd-surface-secondary: #2d2725; /* secondary buttons/chips  hsl(15 10% 16%) */
+  --dd-border: #262626; /* default 1px border */
+  --dd-border-strong: #2e2e2e;
+  --dd-border-hover: #3a3633;
+  --dd-hairline: rgba(255, 255, 255, 0.1); /* borders on floating windows/toasts */
+  --dd-highlight: rgba(255, 255, 255, 0.08); /* inset top highlight */
+
+  /* ---- Text ---- */
+  --dd-text: #fcf9f2; /* primary text  hsl(38 65% 97%) */
+  --dd-text-soft: #e7e2da; /* secondary emphasis */
+  --dd-text-muted: #a3a3a3; /* body copy on dark, nav links */
+  --dd-text-subtle: #8a8580; /* captions, meta, placeholders */
+  --dd-offwhite: #ffefd7; /* Deadlock base_text — hero names, tile text */
+
+  /* ---- Brand / accent ---- */
+  --dd-primary: #efe0be; /* cream-gold: primary buttons, links, active */
+  --dd-primary-hover: #f7edd5;
+  --dd-primary-fg: #110f0e; /* text on primary */
+  --dd-primary-rgb: 239 224 190;
+  --dd-gold: #ffed79; /* Deadlock color_gold — stars, streak, highlights */
+  --dd-gold-deep: #d9b768; /* secondary-foreground — eyebrows, ornaments */
+  --dd-brass: #c6a269; /* Deadlock golden_light */
+  --dd-brass-dark: #92703c; /* Deadlock golden_dark */
+  --dd-eggshell: #dec5a0;
+
+  /* ---- Deadlock game colors ---- */
+  --dd-weapon: #e58a00; /* weapon_color */
+  --dd-weapon-bright: #ff9900;
+  --dd-weapon-rgb: 229 138 0;
+  --dd-vitality: #00ff99; /* armor_color / build tag vitality */
+  --dd-vitality-dark: #00a664;
+  --dd-vitality-rgb: 0 255 153;
+  --dd-spirit: #ce90ff; /* spirit_bright_color / build tag spirit */
+  --dd-spirit-dark: #8a55b3;
+  --dd-spirit-rgb: 206 144 255;
+  --dd-souls: #70f8c1; /* soul_color — souls currency, numbers */
+  --dd-souls-rgb: 112 248 193;
+  --dd-teal: #009bb2; /* tech_color_medium — teal accent */
+  --dd-teal-bright: #00ddff;
+  --dd-teal-deep: #245359;
+  --dd-teal-rgb: 0 155 178;
+  --dd-enemy: #ff410d;
+  --dd-amber: #ec9719; /* courage_bright_color */
+
+  /* ---- Feedback (guess tiles) ---- */
+  --dd-correct: #2b7047; /* deadlock_green_darker — tile fill */
+  --dd-correct-2: #1f5a38; /* gradient bottom */
+  --dd-correct-edge: #69e799; /* deadlock_green — border/glow/icons */
+  --dd-correct-rgb: 105 231 153;
+  --dd-partial: #9a5e0c; /* courage — tile fill */
+  --dd-partial-2: #7a4a09;
+  --dd-partial-edge: #ec9719;
+  --dd-partial-rgb: 236 151 25;
+  --dd-wrong: #8f2424; /* blood red — tile fill */
+  --dd-wrong-2: #6a1a1a;
+  --dd-wrong-edge: #d74949; /* debuff_color */
+  --dd-wrong-rgb: 215 73 73;
+  --dd-danger: #7f1d1d; /* destructive button */
+  --dd-danger-text: #ff8f8f;
+  --dd-success: #4ade80; /* online/ok dot */
+
+  /* Per-hero tint (rgb triplet). Set inline: style="--hero: 201 60 38" */
+  --hero: var(--dd-primary-rgb);
+
+  /* ---- Typography ---- */
+  --dd-font-display: 'Playfair Display', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --dd-font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --dd-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+
+  --dd-text-2xs: 0.625rem; /* 10px — dd-label */
+  --dd-text-xs: 0.75rem; /* 12px */
+  --dd-text-sm: 0.875rem; /* 14px */
+  --dd-text-13: 0.8125rem; /* 13px — compact UI */
+  --dd-text-base: 1rem; /* 16px */
+  --dd-text-lg: 1.125rem; /* 18px */
+  --dd-text-xl: 1.25rem; /* 20px */
+  --dd-text-2xl: 1.5rem; /* 24px */
+  --dd-text-3xl: 1.875rem; /* 30px */
+  --dd-text-4xl: 2.25rem; /* 36px */
+  --dd-text-lead: 1.1875rem; /* 19px — hero paragraph */
+  --dd-display-xl: clamp(2.875rem, 4.9vw, 4.75rem); /* 46 → 76px */
+  --dd-display-lg: clamp(2.25rem, 4.4vw, 3.5rem); /* 36 → 56px */
+  --dd-display-md: clamp(2rem, 3.6vw, 2.875rem); /* 32 → 46px */
+  --dd-tracking-display: -0.02em;
+  --dd-tracking-label: 0.28em;
+  --dd-tracking-eyebrow: 0.4em;
+
+  /* ---- Spacing (4px grid) ---- */
+  --dd-space-1: 0.25rem;
+  --dd-space-2: 0.5rem;
+  --dd-space-3: 0.75rem;
+  --dd-space-4: 1rem;
+  --dd-space-5: 1.25rem;
+  --dd-space-6: 1.5rem;
+  --dd-space-8: 2rem;
+  --dd-space-10: 2.5rem;
+  --dd-space-12: 3rem;
+  --dd-space-16: 4rem;
+  --dd-space-24: 6rem;
+  --dd-container: 80rem; /* 1280px (max-w-7xl) */
+  --dd-container-narrow: 56rem; /* 896px — game column */
+  --dd-gutter: 1.5rem; /* 24px; 16px under 640px */
+  --dd-header-h: 4rem;
+
+  /* ---- Radii ---- */
+  --dd-radius-sm: 0.25rem; /* 4 */
+  --dd-radius-md: 0.375rem; /* 6 */
+  --dd-radius: 0.5rem; /* 8 — buttons, inputs */
+  --dd-radius-lg: 0.625rem; /* 10 — accordions/tiles */
+  --dd-radius-xl: 0.75rem; /* 12 — cards, toasts */
+  --dd-radius-2xl: 1rem; /* 16 — windows, modals */
+  --dd-radius-pill: 9999px;
+  --dd-notch: 14px; /* clip-path corner cut */
+  --dd-notch-sm: 8px;
+
+  /* ---- Shadows ---- */
+  --dd-shadow-inset: inset 0 1px 0 var(--dd-highlight);
+  --dd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --dd-shadow-card: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --dd-shadow-pop: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+  --dd-shadow-window: 0 50px 120px -24px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(var(--dd-primary-rgb) / 0.05);
+  --dd-glow-primary: inset 0 0 0 1px rgb(var(--dd-primary-rgb) / 0.7),
+    0 0 14px rgb(var(--dd-primary-rgb) / 0.25);
+  --dd-ring: 0 0 0 3px rgb(var(--dd-primary-rgb) / 0.25);
+
+  /* ---- Textures ---- */
+  --dd-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --dd-bg-image: url('/img/bg/cityscape-bw.webp');
+
+  /* ---- Motion ---- */
+  --dd-ease: cubic-bezier(0.4, 0, 0.2, 1); /* standard, 150ms */
+  --dd-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out: entrances, pops */
+  --dd-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* sweeps, progress */
+  --dd-dur-fast: 150ms;
+  --dd-dur: 200ms;
+  --dd-dur-slow: 450ms;
+  --dd-flip-dur: 550ms;
+  --dd-flip-stagger: 280ms;
+
+  /* ---- Layers ---- */
+  --dd-z-backdrop: -1;
+  --dd-z-dropdown: 30;
+  --dd-z-header: 40;
+  --dd-z-modal: 60;
+  --dd-z-toast: 70;
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: var(--dd-font-sans);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: rgb(var(--dd-primary-rgb) / 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: transparent;
+  color: var(--dd-text);
+  font-family: var(--dd-font-sans);
+  font-size: var(--dd-text-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  isolation: isolate;
+}
+
+/* Atmospheric page backdrop (fixed, behind everything):
+   ::before = B/W city photo dimmed to ~28% + gold glow + vignette (fades out at the bottom)
+   ::after  = film/paper grain.
+   Opt out with <body class="dd-no-backdrop">. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--dd-z-backdrop);
+}
+body::before {
+  background:
+    radial-gradient(60% 55% at 74% 22%, rgb(var(--dd-primary-rgb) / 0.1), transparent 70%),
+    radial-gradient(130% 95% at 50% 10%, transparent 35%, rgb(11 10 9 / 0.9) 100%),
+    linear-gradient(90deg, rgb(17 15 14 / 0.55) 0%, transparent 45%, rgb(17 15 14 / 0.4) 100%),
+    linear-gradient(rgb(17 15 14 / 0.72), rgb(17 15 14 / 0.72)),
+    var(--dd-bg-image) center 30% / cover no-repeat,
+    var(--dd-bg);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 50%, transparent 100%);
+}
+body::after {
+  background-image: var(--dd-noise);
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+}
+body.dd-no-backdrop::before,
+body.dd-no-backdrop::after {
+  content: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: var(--dd-primary);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color var(--dd-dur-fast) var(--dd-ease);
+}
+a:hover {
+  color: var(--dd-primary-hover);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--dd-primary-rgb) / 0.5);
+}
+
+::selection {
+  background: rgb(var(--dd-primary-rgb) / 0.35);
+  color: var(--dd-text);
+}
+
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--dd-primary-rgb) / 0.22);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--dd-primary-rgb) / 0.4);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.dd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Layout
+   -------------------------------------------------------------------------- */
+.dd-container {
+  width: 100%;
+  max-width: var(--dd-container);
+  margin-inline: auto;
+  padding-inline: var(--dd-gutter);
+}
+.dd-container--narrow {
+  max-width: calc(var(--dd-container-narrow) + 2 * var(--dd-gutter));
+}
+.dd-main {
+  position: relative;
+  min-height: calc(100dvh - var(--dd-header-h));
+  padding-block: var(--dd-space-10) var(--dd-space-24);
+}
+.dd-section {
+  padding-block: var(--dd-space-16);
+}
+.dd-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-4);
+}
+.dd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   5. Typography
+   -------------------------------------------------------------------------- */
+.dd-display {
+  font-family: var(--dd-font-display);
+  font-weight: 800;
+  font-size: var(--dd-display-xl);
+  line-height: 0.94;
+  letter-spacing: var(--dd-tracking-display);
+}
+.dd-h1 {
+  font-family: var(--dd-font-display);
+  font-weight: 800;
+  font-size: var(--dd-display-lg);
+  line-height: 1.05;
+  letter-spacing: var(--dd-tracking-display);
+}
+.dd-h2 {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: var(--dd-display-md);
+  line-height: 1.08;
+  letter-spacing: var(--dd-tracking-display);
+}
+.dd-h3 {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: var(--dd-text-2xl);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.dd-hero-name {
+  font-family: var(--dd-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: var(--dd-tracking-display);
+  color: rgb(var(--hero));
+}
+.dd-accent {
+  color: var(--dd-primary);
+}
+.dd-lead {
+  font-size: var(--dd-text-lead);
+  line-height: 1.625;
+  color: var(--dd-text-muted);
+  max-width: 38ch;
+}
+.dd-muted {
+  color: var(--dd-text-muted);
+}
+.dd-subtle {
+  color: var(--dd-text-subtle);
+}
+.dd-label {
+  font-family: var(--dd-font-sans);
+  font-size: var(--dd-text-2xs);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--dd-tracking-label);
+  text-transform: uppercase;
+  color: var(--dd-text-subtle);
+}
+.dd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  font-family: var(--dd-font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--dd-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--dd-primary);
+}
+.dd-section-title {
+  border-left: 2px solid rgb(var(--dd-primary-rgb) / 0.5);
+  padding-left: var(--dd-space-2);
+  font-size: var(--dd-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dd-text-soft);
+}
+.dd-mono,
+.dd-num {
+  font-family: var(--dd-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.dd-num--souls {
+  color: var(--dd-souls);
+}
+.dd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.4em;
+  border: 1px solid var(--dd-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--dd-radius-sm);
+  background: var(--dd-bg-deep);
+  font-family: var(--dd-font-mono);
+  font-size: 0.75em;
+  color: var(--dd-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   6. Effects & decorative utilities
+   -------------------------------------------------------------------------- */
+.dd-grain {
+  position: relative;
+  isolation: isolate;
+}
+.dd-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--dd-noise);
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  border-radius: inherit;
+  z-index: 1;
+}
+.dd-notch {
+  clip-path: polygon(
+    var(--dd-notch) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch)),
+    calc(100% - var(--dd-notch)) 100%,
+    0 100%,
+    0 var(--dd-notch)
+  );
+}
+.dd-notch-sm {
+  clip-path: polygon(
+    var(--dd-notch-sm) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch-sm)),
+    calc(100% - var(--dd-notch-sm)) 100%,
+    0 100%,
+    0 var(--dd-notch-sm)
+  );
+}
+/* Shine sweep on hover (deadlockmods "group-hover" gloss) */
+.dd-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.dd-sweep::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -60%;
+  width: 50%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--dd-primary-rgb) / 0.1), transparent);
+  transform: skewX(-12deg);
+  opacity: 0;
+  transition:
+    left 700ms var(--dd-ease),
+    opacity 700ms var(--dd-ease);
+}
+.dd-sweep:hover::before {
+  left: 110%;
+  opacity: 1;
+}
+.dd-glow {
+  box-shadow: var(--dd-glow-primary);
+}
+/* Ornamental divider: ── ◆ ── */
+.dd-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  color: rgb(var(--dd-primary-rgb) / 0.55);
+  margin-block: var(--dd-space-8);
+}
+.dd-divider::before,
+.dd-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--dd-primary-rgb) / 0.35), transparent);
+}
+/* <div class="dd-divider"><span class="dd-divider__gem"></span></div> */
+.dd-divider__gem {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid currentColor;
+  background: rgb(var(--dd-primary-rgb) / 0.15);
+}
+/* Faint rotating occult sigil behind content */
+.dd-sigil {
+  position: absolute;
+  pointer-events: none;
+  width: min(70vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 47%, rgb(var(--dd-primary-rgb) / 0.08) 47.3%, transparent 48%),
+    radial-gradient(circle, transparent 61%, rgb(var(--dd-primary-rgb) / 0.06) 61.3%, transparent 62%),
+    repeating-conic-gradient(rgb(var(--dd-primary-rgb) / 0.05) 0deg 0.6deg, transparent 0.6deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  animation: dd-rotate 240s linear infinite;
+  z-index: -1;
+}
+.dd-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--dd-surface-hover);
+  border-radius: var(--dd-radius);
+}
+.dd-skeleton::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 33%;
+  background: linear-gradient(90deg, transparent, rgb(163 163 163 / 0.1), transparent);
+  animation: dd-sweep 1.6s var(--dd-ease-in-out) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   7. Icons — recolorable mask icons
+   Usage: <span class="dd-icon dd-icon--souls" aria-hidden="true"></span>
+   or     <span class="dd-icon" style="--icon:url(<BASE_URL>img/ui/x.svg)"></span>
+   Size follows font-size (1em); color follows `color`.
+   -------------------------------------------------------------------------- */
+.dd-icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.dd-icon--souls { --icon: url('/img/ui/souls.svg'); color: var(--dd-souls); }
+.dd-icon--health { --icon: url('/img/ui/health.svg'); }
+.dd-icon--bullet { --icon: url('/img/ui/bullet.svg'); }
+.dd-icon--spirit { --icon: url('/img/ui/spirit.svg'); }
+.dd-icon--melee { --icon: url('/img/ui/melee.svg'); }
+.dd-icon--gun { --icon: url('/img/ui/gun.svg'); }
+.dd-icon--ammo { --icon: url('/img/ui/ammo.svg'); }
+.dd-icon--fire-rate { --icon: url('/img/ui/fire-rate.svg'); }
+.dd-icon--ultimate { --icon: url('/img/ui/ultimate.svg'); }
+.dd-icon--skull { --icon: url('/img/ui/skull.svg'); }
+.dd-icon--lock { --icon: url('/img/ui/lock.svg'); }
+.dd-icon--question { --icon: url('/img/ui/question.svg'); }
+.dd-icon--warning { --icon: url('/img/ui/warning.svg'); }
+.dd-icon--info { --icon: url('/img/ui/info.svg'); }
+.dd-icon--check { --icon: url('/img/ui/check.svg'); }
+.dd-icon--x { --icon: url('/img/ui/x.svg'); }
+.dd-icon--close { --icon: url('/img/ui/close.svg'); }
+.dd-icon--not { --icon: url('/img/ui/not.svg'); }
+.dd-icon--arrow-up { --icon: url('/img/ui/arrow-up.svg'); }
+.dd-icon--arrow-down { --icon: url('/img/ui/arrow-down.svg'); }
+.dd-icon--arrow-up-double { --icon: url('/img/ui/arrow-up-double.svg'); }
+.dd-icon--arrow-down-double { --icon: url('/img/ui/arrow-down-double.svg'); }
+.dd-icon--caret-down { --icon: url('/img/ui/caret-down.svg'); }
+.dd-icon--caret-up { --icon: url('/img/ui/caret-up.svg'); }
+.dd-icon--arrow-right { --icon: url('/img/ui/arrow-right.svg'); }
+.dd-icon--calendar { --icon: url('/img/ui/calendar.svg'); }
+.dd-icon--share { --icon: url('/img/ui/share.svg'); }
+.dd-icon--copy { --icon: url('/img/ui/copy.svg'); }
+.dd-icon--refresh { --icon: url('/img/ui/refresh.svg'); }
+.dd-icon--star { --icon: url('/img/ui/star.svg'); }
+.dd-icon--star-outline { --icon: url('/img/ui/star-outline.svg'); }
+.dd-icon--search { --icon: url('/img/ui/search.svg'); }
+.dd-icon--gear { --icon: url('/img/ui/gear.svg'); }
+.dd-icon--globe { --icon: url('/img/ui/globe.svg'); }
+.dd-icon--book { --icon: url('/img/ui/book.svg'); }
+.dd-icon--graph { --icon: url('/img/ui/graph.svg'); }
+.dd-icon--grid { --icon: url('/img/ui/hero-grid.svg'); }
+.dd-icon--eye { --icon: url('/img/ui/eye.svg'); }
+.dd-icon--time-early { --icon: url('/img/ui/time-early.svg'); }
+.dd-icon--time-mid { --icon: url('/img/ui/time-mid.svg'); }
+.dd-icon--time-late { --icon: url('/img/ui/time-late.svg'); }
+.dd-icon--treasure { --icon: url('/img/ui/treasure.svg'); }
+.dd-icon--infinite { --icon: url('/img/ui/infinite.svg'); }
+.dd-icon--list { --icon: url('/img/ui/list.svg'); }
+.dd-icon--gun-bow { --icon: url('/img/ui/gun-bow.svg'); }
+.dd-icon--gun-laser { --icon: url('/img/ui/gun-laser.svg'); }
+.dd-icon--gun-minigun { --icon: url('/img/ui/gun-minigun.svg'); }
+.dd-icon--gun-pistol { --icon: url('/img/ui/gun-pistol.svg'); }
+.dd-icon--gun-projectile { --icon: url('/img/ui/gun-projectile.svg'); }
+.dd-icon--gun-rifle { --icon: url('/img/ui/gun-rifle.svg'); }
+.dd-icon--gun-shotgun { --icon: url('/img/ui/gun-shotgun.svg'); }
+.dd-icon--gun-smg { --icon: url('/img/ui/gun-smg.svg'); }
+.dd-icon--weapon { color: var(--dd-weapon); }
+.dd-icon--vitality { color: var(--dd-vitality); }
+.dd-icon--spirit-color { color: var(--dd-spirit); }
+.dd-icon--lg { font-size: 1.5rem; }
+.dd-icon--xl { font-size: 2rem; }
+
+/* --------------------------------------------------------------------------
+   8. Header, wordmark, navigation
+   -------------------------------------------------------------------------- */
+.dd-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--dd-z-header);
+  height: var(--dd-header-h);
+  border-bottom: 1px solid var(--dd-border);
+  background: rgb(17 15 14 / 0.82);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.dd-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-6);
+  height: 100%;
+  max-width: var(--dd-container);
+  margin-inline: auto;
+  padding-inline: var(--dd-gutter);
+}
+.dd-header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.dd-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  margin-left: auto;
+}
+.dd-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-radius: var(--dd-radius-md);
+  font-size: var(--dd-text-sm);
+  font-weight: 500;
+  color: var(--dd-text-muted);
+  text-decoration: none;
+}
+.dd-nav-link:hover,
+.dd-nav-link[aria-current='page'] {
+  color: var(--dd-text);
+  text-decoration: none;
+}
+
+/* Wordmark: <a class="dd-wordmark"><span class="dd-wordmark__sigil"></span>
+              <span class="dd-wordmark__text">deadlock<em>Dle</em></span></a> */
+.dd-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--dd-offwhite);
+  text-decoration: none;
+  line-height: 1;
+}
+.dd-wordmark:hover {
+  color: var(--dd-offwhite);
+  text-decoration: none;
+}
+.dd-wordmark__text {
+  font-family: var(--dd-font-display);
+  font-weight: 800;
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.dd-wordmark__text em {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--dd-primary);
+  margin-left: 0.04em;
+}
+/* Original sigil (not the Valve/DMM logo): brass ring + rotated square + eye dot */
+.dd-wordmark__sigil {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--dd-primary) 0 14%, transparent 15%),
+    radial-gradient(circle, transparent 0 40%, var(--dd-primary) 41% 47%, transparent 48%),
+    var(--dd-bg-deep);
+  box-shadow:
+    inset 0 0 0 2px var(--dd-primary),
+    0 0 12px rgb(var(--dd-primary-rgb) / 0.2);
+}
+.dd-wordmark__sigil::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border: 1.5px solid var(--dd-primary);
+  transform: rotate(45deg);
+}
+.dd-wordmark:hover .dd-wordmark__sigil::before {
+  transform: rotate(135deg);
+  transition: transform var(--dd-dur-slow) var(--dd-ease-out);
+}
+.dd-wordmark--lg .dd-wordmark__text {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+.dd-wordmark--lg .dd-wordmark__sigil {
+  width: clamp(2.5rem, 5vw, 3.5rem);
+  height: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+/* Language toggle (segmented) */
+.dd-lang-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius);
+  background: var(--dd-bg-deep);
+}
+.dd-lang-toggle button {
+  height: 1.75rem;
+  min-width: 2.25rem;
+  padding: 0 var(--dd-space-2);
+  border-radius: var(--dd-radius-md);
+  font-size: var(--dd-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--dd-text-subtle);
+  transition:
+    color var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-lang-toggle button:hover {
+  color: var(--dd-text);
+}
+.dd-lang-toggle button[aria-pressed='true'],
+.dd-lang-toggle button.is-active {
+  background: var(--dd-primary);
+  color: var(--dd-primary-fg);
+}
+
+/* Game-mode navigation (Classic / Ability / Quote / Item / Splash ...)
+   <nav class="dd-nav-mode"><a class="dd-nav-mode__item [is-active|is-done]">
+     <span class="dd-nav-mode__icon"><img|dd-icon></span>
+     <span class="dd-nav-mode__title">Классика</span>
+     <span class="dd-nav-mode__desc">Угадай героя по атрибутам</span>
+   </a></nav> */
+.dd-nav-mode {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--dd-space-3);
+}
+.dd-nav-mode--compact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+}
+.dd-nav-mode__item {
+  --dd-notch: 12px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--dd-space-3);
+  row-gap: 2px;
+  align-items: center;
+  padding: var(--dd-space-4);
+  border: 1px solid var(--dd-border);
+  background:
+    linear-gradient(180deg, rgb(var(--dd-primary-rgb) / 0.035), transparent 60%),
+    var(--dd-surface);
+  color: var(--dd-text);
+  text-decoration: none;
+  overflow: hidden;
+  clip-path: polygon(
+    var(--dd-notch) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch)),
+    calc(100% - var(--dd-notch)) 100%,
+    0 100%,
+    0 var(--dd-notch)
+  );
+  transition:
+    border-color var(--dd-dur) var(--dd-ease),
+    background-color var(--dd-dur) var(--dd-ease),
+    transform var(--dd-dur) var(--dd-ease-out);
+}
+.dd-nav-mode__item::before {
+  /* hover gloss */
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgb(var(--dd-primary-rgb) / 0.08), transparent);
+  transform: skewX(-12deg);
+  opacity: 0;
+  transition:
+    left 700ms var(--dd-ease),
+    opacity 700ms var(--dd-ease);
+  pointer-events: none;
+}
+.dd-nav-mode__item:hover {
+  border-color: rgb(var(--dd-primary-rgb) / 0.45);
+  color: var(--dd-text);
+  text-decoration: none;
+}
+.dd-nav-mode__item:hover::before {
+  left: 110%;
+  opacity: 1;
+}
+.dd-nav-mode__item:active {
+  transform: translateY(1px);
+}
+.dd-nav-mode__item.is-active,
+.dd-nav-mode__item[aria-current='page'] {
+  border-color: rgb(var(--dd-primary-rgb) / 0.7);
+  background:
+    linear-gradient(180deg, rgb(var(--dd-primary-rgb) / 0.1), transparent 70%),
+    var(--dd-surface-hover);
+  box-shadow: 0 0 14px rgb(var(--dd-primary-rgb) / 0.18);
+}
+.dd-nav-mode__icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.3);
+  background: radial-gradient(circle at 50% 35%, rgb(var(--dd-primary-rgb) / 0.12), var(--dd-bg-deep) 70%);
+  color: var(--dd-primary);
+  font-size: 1.375rem;
+}
+.dd-nav-mode__icon img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+.dd-nav-mode__title {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: var(--dd-text-lg);
+  line-height: 1.1;
+}
+.dd-nav-mode__desc {
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+  line-height: 1.35;
+}
+.dd-nav-mode__item.is-done::after {
+  /* solved check badge */
+  content: '';
+  position: absolute;
+  top: var(--dd-space-2);
+  right: var(--dd-space-3);
+  width: 0.9rem;
+  height: 0.9rem;
+  background-color: var(--dd-correct-edge);
+  -webkit-mask: url('/img/ui/check.svg') center / contain no-repeat;
+  mask: url('/img/ui/check.svg') center / contain no-repeat;
+  animation: dd-check-in var(--dd-dur-slow) var(--dd-ease-out) both;
+}
+.dd-nav-mode--compact .dd-nav-mode__item {
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+  padding: var(--dd-space-2);
+  --dd-notch: 8px;
+}
+.dd-nav-mode--compact .dd-nav-mode__icon {
+  grid-row: auto;
+}
+.dd-nav-mode--compact .dd-nav-mode__title,
+.dd-nav-mode--compact .dd-nav-mode__desc {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   9. Panels & cards
+   -------------------------------------------------------------------------- */
+.dd-panel {
+  position: relative;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-xl);
+  background: var(--dd-surface);
+  box-shadow: var(--dd-shadow-inset);
+  padding: var(--dd-space-6);
+}
+.dd-panel--deep {
+  background: rgb(11 10 9 / 0.6);
+}
+.dd-panel--glass {
+  background: rgb(22 20 18 / 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.dd-panel--notch {
+  border-radius: 0;
+  border-color: rgb(var(--hero) / 0.18);
+  background: rgb(11 10 9 / 0.6);
+  clip-path: polygon(
+    var(--dd-notch) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch)),
+    calc(100% - var(--dd-notch)) 100%,
+    0 100%,
+    0 var(--dd-notch)
+  );
+}
+.dd-panel--window {
+  border-color: var(--dd-hairline);
+  border-radius: var(--dd-radius-2xl);
+  background: var(--dd-bg);
+  box-shadow: var(--dd-shadow-window), var(--dd-shadow-inset);
+}
+.dd-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-3);
+  margin: calc(-1 * var(--dd-space-6)) calc(-1 * var(--dd-space-6)) var(--dd-space-5);
+  padding: var(--dd-space-3) var(--dd-space-6);
+  border-bottom: 1px solid rgb(38 38 38 / 0.6);
+}
+
+.dd-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgb(38 38 38 / 0.6);
+  border-radius: var(--dd-radius);
+  background: var(--dd-surface);
+  color: var(--dd-text);
+  text-decoration: none;
+  transition: border-color var(--dd-dur) var(--dd-ease);
+}
+a.dd-card:hover,
+button.dd-card:hover,
+.dd-card--interactive:hover {
+  border-color: rgb(var(--dd-primary-rgb) / 0.6);
+  color: var(--dd-text);
+  text-decoration: none;
+}
+.dd-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--dd-bg-deep);
+}
+.dd-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.dd-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--dd-bg) 0%, rgb(17 15 14 / 0.1) 45%, transparent);
+}
+.dd-card__body {
+  padding: var(--dd-space-3) var(--dd-space-4);
+}
+
+/* Stat tile (dl/dt/dd style) */
+.dd-stat {
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-xl);
+  background: var(--dd-surface);
+  padding: 1.375rem var(--dd-space-6);
+}
+.dd-stat__label {
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-muted);
+}
+.dd-stat__value {
+  margin-top: 0.625rem;
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: 2.75rem;
+  line-height: 1;
+}
+.dd-stat__hint {
+  margin-top: var(--dd-space-2);
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. Buttons
+   -------------------------------------------------------------------------- */
+.dd-btn {
+  --dd-btn-h: 2.75rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  height: var(--dd-btn-h);
+  padding-inline: 1.125rem;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius);
+  background: var(--dd-surface);
+  color: var(--dd-text);
+  font-family: var(--dd-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background-color var(--dd-dur-fast) var(--dd-ease),
+    border-color var(--dd-dur-fast) var(--dd-ease),
+    color var(--dd-dur-fast) var(--dd-ease),
+    box-shadow var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-btn:hover {
+  background: var(--dd-surface-hover);
+  border-color: var(--dd-border-hover);
+  color: var(--dd-text);
+  text-decoration: none;
+}
+.dd-btn:active {
+  transform: translateY(1px);
+}
+.dd-btn:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 2px;
+}
+.dd-btn:disabled,
+.dd-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.dd-btn .dd-icon,
+.dd-btn img {
+  width: 1rem;
+  height: 1rem;
+}
+
+.dd-btn--primary {
+  border-color: transparent;
+  background: var(--dd-primary);
+  color: var(--dd-primary-fg);
+}
+.dd-btn--primary:hover {
+  border-color: transparent;
+  background: var(--dd-primary-hover);
+  color: var(--dd-primary-fg);
+}
+.dd-btn--secondary {
+  border-color: transparent;
+  background: var(--dd-surface-secondary);
+  color: var(--dd-gold-deep);
+}
+.dd-btn--secondary:hover {
+  background: #383130;
+  color: var(--dd-primary);
+}
+.dd-btn--outline {
+  background: transparent;
+  border-color: rgb(var(--dd-primary-rgb) / 0.35);
+  color: var(--dd-primary);
+}
+.dd-btn--outline:hover {
+  background: rgb(var(--dd-primary-rgb) / 0.08);
+  border-color: rgb(var(--dd-primary-rgb) / 0.6);
+  color: var(--dd-primary-hover);
+}
+.dd-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--dd-text-muted);
+}
+.dd-btn--ghost:hover {
+  border-color: transparent;
+  background: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+.dd-btn--danger {
+  border-color: transparent;
+  background: var(--dd-danger);
+  color: var(--dd-text);
+}
+.dd-btn--danger:hover {
+  background: #991b1b;
+  border-color: transparent;
+}
+.dd-btn--souls {
+  border-color: rgb(var(--dd-souls-rgb) / 0.35);
+  background: rgb(var(--dd-souls-rgb) / 0.08);
+  color: var(--dd-souls);
+}
+.dd-btn--souls:hover {
+  border-color: rgb(var(--dd-souls-rgb) / 0.6);
+  background: rgb(var(--dd-souls-rgb) / 0.14);
+  color: var(--dd-souls);
+}
+.dd-btn--notch {
+  border-radius: 0;
+  clip-path: polygon(
+    var(--dd-notch-sm) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch-sm)),
+    calc(100% - var(--dd-notch-sm)) 100%,
+    0 100%,
+    0 var(--dd-notch-sm)
+  );
+}
+.dd-btn--sm {
+  --dd-btn-h: 2rem;
+  padding-inline: 0.75rem;
+  font-size: var(--dd-text-13);
+}
+.dd-btn--lg {
+  --dd-btn-h: 3.25rem;
+  padding-inline: 1.5rem;
+  font-size: var(--dd-text-base);
+}
+.dd-btn--icon {
+  width: var(--dd-btn-h);
+  padding: 0;
+}
+.dd-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   11. Guess input + autocomplete
+   <div class="dd-search">
+     <span class="dd-icon dd-icon--search dd-search__icon"></span>
+     <input class="dd-input dd-input--search" role="combobox" aria-expanded aria-controls>
+     <button class="dd-btn dd-btn--primary dd-search__submit">…</button>
+     <ul class="dd-autocomplete" role="listbox">
+       <li class="dd-autocomplete__option" role="option" aria-selected="true">
+         <img class="dd-autocomplete__avatar"><span class="dd-autocomplete__name">Абрамс</span>
+         <span class="dd-autocomplete__meta">Abrams</span></li></ul></div>
+   -------------------------------------------------------------------------- */
+.dd-input {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 var(--dd-space-4);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius);
+  background: rgb(11 10 9 / 0.78);
+  color: var(--dd-text);
+  font-size: var(--dd-text-base);
+  font-weight: 500;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition:
+    border-color var(--dd-dur-fast) var(--dd-ease),
+    box-shadow var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-input::placeholder {
+  color: var(--dd-text-subtle);
+  opacity: 1;
+}
+.dd-input:hover {
+  border-color: var(--dd-border-hover);
+}
+.dd-input:focus,
+.dd-input:focus-visible {
+  outline: none;
+  border-color: rgb(var(--dd-primary-rgb) / 0.7);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    var(--dd-ring);
+  background: var(--dd-bg-deep);
+}
+.dd-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dd-input[aria-invalid='true'],
+.dd-input.is-invalid {
+  border-color: var(--dd-wrong-edge);
+  animation: dd-shake 380ms var(--dd-ease) both;
+}
+
+.dd-search {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--dd-space-2);
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+.dd-search__field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.dd-search__icon {
+  position: absolute;
+  left: var(--dd-space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.125rem;
+  color: var(--dd-text-subtle);
+  pointer-events: none;
+}
+.dd-input--search {
+  padding-left: 2.875rem;
+}
+.dd-search__submit {
+  --dd-btn-h: 3.25rem;
+  flex: none;
+}
+
+.dd-autocomplete {
+  position: absolute;
+  z-index: var(--dd-z-dropdown);
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: min(22rem, 55vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: var(--dd-space-1);
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-surface-raised);
+  box-shadow: var(--dd-shadow-pop);
+  animation: dd-pop-in 180ms var(--dd-ease-out) both;
+}
+.dd-autocomplete__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  min-height: 3rem;
+  padding: var(--dd-space-1) var(--dd-space-3) var(--dd-space-1) var(--dd-space-2);
+  border-radius: var(--dd-radius-md);
+  cursor: pointer;
+  color: var(--dd-text-soft);
+  transition: background-color 100ms var(--dd-ease);
+}
+.dd-autocomplete__option:hover,
+.dd-autocomplete__option[aria-selected='true'],
+.dd-autocomplete__option.is-active {
+  background: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+.dd-autocomplete__option[aria-selected='true']::before,
+.dd-autocomplete__option.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--dd-primary);
+}
+.dd-autocomplete__option[aria-disabled='true'],
+.dd-autocomplete__option.is-guessed {
+  opacity: 0.4;
+  cursor: default;
+}
+.dd-autocomplete__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg-deep);
+  border: 1px solid rgb(var(--hero) / 0.35);
+}
+.dd-autocomplete__name {
+  font-weight: 600;
+  font-size: var(--dd-text-base);
+  line-height: 1.2;
+}
+.dd-autocomplete__name mark {
+  background: none;
+  color: var(--dd-primary);
+}
+.dd-autocomplete__meta {
+  margin-left: auto;
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+}
+.dd-autocomplete__empty {
+  padding: var(--dd-space-4);
+  text-align: center;
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   12. Guess board & attribute tiles
+   <div class="dd-board" style="--dd-cols:8">
+     <div class="dd-board__head"><span class="dd-label">Герой</span>…</div>
+     <div class="dd-board__row">
+       <div class="dd-tile dd-tile--hero"><img></div>
+       <div class="dd-tile dd-tile--correct is-revealing" style="--i:1">Мужской</div>
+       <div class="dd-tile dd-tile--wrong dd-tile--up is-revealing" style="--i:2">2024</div>
+   -------------------------------------------------------------------------- */
+.dd-board {
+  --dd-cols: 8;
+  --dd-tile-size: clamp(3.75rem, 9vw, 5.5rem);
+  display: grid;
+  gap: var(--dd-space-2);
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  overflow-x: auto;
+  padding-bottom: var(--dd-space-2);
+}
+.dd-board__head,
+.dd-board__row {
+  display: grid;
+  grid-template-columns: repeat(var(--dd-cols), var(--dd-tile-size));
+  gap: var(--dd-space-2);
+}
+.dd-board__head {
+  padding-bottom: var(--dd-space-2);
+  border-bottom: 1px solid rgb(var(--dd-primary-rgb) / 0.25);
+}
+.dd-board__head > * {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 2rem;
+  text-align: center;
+  font-size: var(--dd-text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dd-text-subtle);
+  line-height: 1.2;
+}
+.dd-board__row {
+  perspective: 900px;
+}
+
+.dd-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dd-tile-size, 5rem);
+  min-height: var(--dd-tile-size, 5rem);
+  padding: var(--dd-space-1);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-surface);
+  box-shadow: var(--dd-shadow-inset), var(--dd-shadow-sm);
+  color: var(--dd-offwhite);
+  font-size: var(--dd-text-13);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  backface-visibility: hidden;
+}
+/* paper grain on every tile (z-index -1 inside the tile's isolated stacking
+   context = above the fill, below the text) */
+.dd-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--dd-noise);
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.dd-tile > * {
+  position: relative;
+  z-index: 1;
+}
+.dd-tile__small {
+  display: block;
+  font-size: var(--dd-text-2xs);
+  font-weight: 500;
+  opacity: 0.85;
+}
+.dd-tile img.dd-tile__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0 auto 2px;
+  object-fit: contain;
+}
+
+.dd-tile--correct {
+  border-color: rgb(var(--dd-correct-rgb) / 0.75);
+  background: linear-gradient(180deg, var(--dd-correct) 0%, var(--dd-correct-2) 100%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    inset 0 0 0 1px rgb(var(--dd-correct-rgb) / 0.15),
+    0 0 18px -4px rgb(var(--dd-correct-rgb) / 0.45);
+}
+.dd-tile--partial {
+  border-color: rgb(var(--dd-partial-rgb) / 0.8);
+  background: linear-gradient(180deg, var(--dd-partial) 0%, var(--dd-partial-2) 100%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    inset 0 0 0 1px rgb(var(--dd-partial-rgb) / 0.15),
+    0 0 18px -4px rgb(var(--dd-partial-rgb) / 0.4);
+}
+.dd-tile--wrong {
+  border-color: rgb(var(--dd-wrong-rgb) / 0.7);
+  background: linear-gradient(180deg, var(--dd-wrong) 0%, var(--dd-wrong-2) 100%);
+  box-shadow:
+    var(--dd-shadow-inset),
+    inset 0 0 0 1px rgb(var(--dd-wrong-rgb) / 0.12),
+    0 0 18px -6px rgb(var(--dd-wrong-rgb) / 0.35);
+}
+/* Higher / lower: big watermark chevron behind the value (Loldle-style) */
+.dd-tile--up::before,
+.dd-tile--down::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  background-color: rgb(255 239 215 / 0.16);
+  -webkit-mask: url('/img/ui/arrow-up-double.svg') center / contain no-repeat;
+  mask: url('/img/ui/arrow-up-double.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.dd-tile--down::before {
+  -webkit-mask-image: url('/img/ui/arrow-down-double.svg');
+  mask-image: url('/img/ui/arrow-down-double.svg');
+}
+/* Hero portrait tile (first column) */
+.dd-tile--hero {
+  padding: 0;
+  border-color: rgb(var(--hero) / 0.6);
+  background: radial-gradient(circle at 50% 30%, rgb(var(--hero) / 0.35), var(--dd-bg-deep) 75%);
+}
+.dd-tile--hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dd-tile--hero::after {
+  opacity: 0.08;
+}
+/* Unrevealed placeholder */
+.dd-tile--empty {
+  border-style: dashed;
+  border-color: var(--dd-border-hover);
+  background: rgb(11 10 9 / 0.5);
+  color: var(--dd-text-subtle);
+  box-shadow: none;
+}
+
+/* Sequential flip reveal: add .is-revealing and set style="--i: <column index>" */
+.dd-tile.is-revealing {
+  animation: dd-flip-in var(--dd-flip-dur) var(--dd-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--dd-flip-stagger));
+}
+.dd-board__row.is-new {
+  animation: dd-rise 400ms var(--dd-ease-out) both;
+}
+/* Winning row: green glow pulse once every tile has flipped */
+.dd-board__row.is-win .dd-tile--correct {
+  animation: dd-win-pulse 1.6s var(--dd-ease-in-out) calc(var(--i, 0) * 80ms) 2;
+}
+.dd-board__row.is-win .dd-tile--correct.is-revealing {
+  animation:
+    dd-flip-in var(--dd-flip-dur) var(--dd-ease-out) calc(var(--i, 0) * var(--dd-flip-stagger)) both,
+    dd-win-pulse 1.6s var(--dd-ease-in-out)
+      calc(var(--dd-cols, 8) * var(--dd-flip-stagger) + 400ms + var(--i, 0) * 80ms) 2;
+}
+
+/* Standalone arrows, e.g. inside text or a legend */
+.dd-arrow-up,
+.dd-arrow-down,
+.dd-arrow {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: url('/img/ui/arrow-up-double.svg') center / contain no-repeat;
+  mask: url('/img/ui/arrow-up-double.svg') center / contain no-repeat;
+}
+.dd-arrow-down,
+.dd-arrow--down {
+  -webkit-mask-image: url('/img/ui/arrow-down-double.svg');
+  mask-image: url('/img/ui/arrow-down-double.svg');
+}
+
+/* Legend under the board: ■ correct ■ partial ■ wrong ↑ higher ↓ lower */
+.dd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2) var(--dd-space-5);
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-muted);
+}
+.dd-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+.dd-legend__swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.dd-legend__swatch--correct {
+  background: var(--dd-correct);
+  border-color: var(--dd-correct-edge);
+}
+.dd-legend__swatch--partial {
+  background: var(--dd-partial);
+  border-color: var(--dd-partial-edge);
+}
+.dd-legend__swatch--wrong {
+  background: var(--dd-wrong);
+  border-color: var(--dd-wrong-edge);
+}
+
+/* Small square result cells (ability / quote modes, share card) */
+.dd-guess-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius);
+  background: var(--dd-surface);
+  font-weight: 600;
+  animation: dd-rise 380ms var(--dd-ease-out) both;
+}
+.dd-guess-chip img {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--dd-radius-sm);
+  object-fit: cover;
+}
+.dd-guess-chip--correct {
+  border-color: var(--dd-correct-edge);
+  background: linear-gradient(90deg, rgb(var(--dd-correct-rgb) / 0.22), var(--dd-surface) 70%);
+}
+.dd-guess-chip--wrong {
+  border-color: rgb(var(--dd-wrong-rgb) / 0.6);
+  background: linear-gradient(90deg, rgb(var(--dd-wrong-rgb) / 0.18), var(--dd-surface) 70%);
+}
+
+/* Ability icon frame (ability images are light glyphs on transparent):
+   <span class="dd-ability" style="--hero: 201 60 38"><img src=…></span> */
+.dd-ability {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--dd-ability-size, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--dd-primary-rgb) / 0.55);
+  background: radial-gradient(circle at 50% 35%, rgb(var(--hero) / 0.35), var(--dd-bg-deep) 72%);
+  box-shadow:
+    inset 0 0 0 4px var(--dd-bg-deep),
+    inset 0 0 0 5px rgb(var(--dd-primary-rgb) / 0.2),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.dd-ability img {
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+}
+.dd-ability--ultimate {
+  border-color: var(--dd-gold);
+  box-shadow:
+    inset 0 0 0 4px var(--dd-bg-deep),
+    inset 0 0 0 5px rgb(255 237 121 / 0.35),
+    0 0 24px rgb(255 237 121 / 0.2),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* Shop item card — colored "paper" like the in-game shop:
+   <div class="dd-item dd-item--weapon"><img class="dd-item__icon"><span class="dd-item__name">…</span>
+     <span class="dd-item__cost"><span class="dd-icon dd-icon--souls"></span>800</span></div> */
+.dd-item {
+  --dd-item-rgb: var(--dd-weapon-rgb);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-2);
+  width: var(--dd-item-size, 8rem);
+  padding: var(--dd-space-4) var(--dd-space-3) var(--dd-space-3);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgb(var(--dd-item-rgb) / 0.55);
+  border-radius: var(--dd-radius-md);
+  background: linear-gradient(160deg, rgb(var(--dd-item-rgb) / 0.9), rgb(var(--dd-item-rgb) / 0.55));
+  color: #1a1410;
+  text-align: center;
+  box-shadow: var(--dd-shadow-pop);
+}
+.dd-item::before {
+  /* paper texture, multiplied over the category color */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/img/bg/paper.webp') center / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+.dd-item--weapon { --dd-item-rgb: 238 169 74; }
+.dd-item--vitality { --dd-item-rgb: 120 210 120; }
+.dd-item--spirit { --dd-item-rgb: 176 145 220; }
+.dd-item__icon {
+  width: 58%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: brightness(0) saturate(100%) opacity(0.82); /* game icons are white glyphs → ink */
+}
+.dd-item__name {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: var(--dd-text-sm);
+  line-height: 1.15;
+}
+.dd-item__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--dd-radius-sm);
+  background: rgb(17 15 14 / 0.85);
+  color: var(--dd-souls);
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   13. Badges / chips
+   -------------------------------------------------------------------------- */
+.dd-badge {
+  --dd-badge-rgb: var(--dd-primary-rgb);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid rgb(var(--dd-badge-rgb) / 0.4);
+  background: rgb(var(--dd-badge-rgb) / 0.1);
+  color: rgb(var(--dd-badge-rgb));
+  font-size: var(--dd-text-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  clip-path: polygon(
+    var(--dd-notch-sm) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch-sm)),
+    calc(100% - var(--dd-notch-sm)) 100%,
+    0 100%,
+    0 var(--dd-notch-sm)
+  );
+}
+.dd-badge img,
+.dd-badge .dd-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.dd-badge--pill {
+  clip-path: none;
+  border-radius: var(--dd-radius-pill);
+}
+.dd-badge--solid {
+  background: rgb(var(--dd-badge-rgb));
+  color: var(--dd-primary-fg);
+  border-color: transparent;
+}
+.dd-badge--weapon { --dd-badge-rgb: var(--dd-weapon-rgb); }
+.dd-badge--vitality { --dd-badge-rgb: var(--dd-vitality-rgb); }
+.dd-badge--spirit { --dd-badge-rgb: var(--dd-spirit-rgb); }
+.dd-badge--souls { --dd-badge-rgb: var(--dd-souls-rgb); }
+.dd-badge--teal { --dd-badge-rgb: var(--dd-teal-rgb); }
+.dd-badge--gold { --dd-badge-rgb: 255 237 121; }
+.dd-badge--correct { --dd-badge-rgb: var(--dd-correct-rgb); }
+.dd-badge--partial { --dd-badge-rgb: var(--dd-partial-rgb); }
+.dd-badge--wrong { --dd-badge-rgb: var(--dd-wrong-rgb); }
+.dd-badge--hero { --dd-badge-rgb: var(--hero); }
+.dd-badge--muted {
+  --dd-badge-rgb: 163 163 163;
+  color: var(--dd-text-muted);
+}
+/* Version-style pill: <a class="dd-pill"><span class="dd-pill__tag">v1</span>text</a> */
+.dd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.875rem 0.375rem 0.5rem;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-pill);
+  background: rgb(22 20 18 / 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-soft);
+  text-decoration: none;
+}
+.dd-pill:hover {
+  border-color: var(--dd-border-hover);
+  color: var(--dd-text);
+  text-decoration: none;
+}
+.dd-pill__tag {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-primary);
+  color: var(--dd-primary-fg);
+  font-size: var(--dd-text-xs);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   14. Hints (locked until N guesses)
+   <button class="dd-hint is-locked"><span class="dd-icon dd-icon--lock"></span>
+     <span class="dd-hint__title">Способность</span><span class="dd-hint__meta">через 3 попытки</span></button>
+   -------------------------------------------------------------------------- */
+.dd-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-3);
+}
+.dd-hint {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 7.5rem;
+  padding: var(--dd-space-3) var(--dd-space-4);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.35);
+  background: var(--dd-surface);
+  color: var(--dd-primary);
+  text-align: center;
+  clip-path: polygon(
+    var(--dd-notch-sm) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch-sm)),
+    calc(100% - var(--dd-notch-sm)) 100%,
+    0 100%,
+    0 var(--dd-notch-sm)
+  );
+  transition:
+    border-color var(--dd-dur) var(--dd-ease),
+    background-color var(--dd-dur) var(--dd-ease);
+}
+.dd-hint .dd-icon {
+  font-size: 1.25rem;
+}
+.dd-hint__title {
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  color: var(--dd-text);
+}
+.dd-hint__meta {
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+}
+.dd-hint:hover:not(.is-locked) {
+  border-color: rgb(var(--dd-primary-rgb) / 0.7);
+  background: var(--dd-surface-hover);
+}
+.dd-hint.is-locked {
+  border-style: dashed;
+  border-color: var(--dd-border-hover);
+  color: var(--dd-text-subtle);
+  cursor: not-allowed;
+}
+.dd-hint.is-unlocked {
+  animation: dd-pop-in 320ms var(--dd-ease-out) both;
+  box-shadow: var(--dd-glow-primary);
+}
+.dd-hint-reveal {
+  margin-top: var(--dd-space-3);
+  padding: var(--dd-space-4);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.25);
+  border-radius: var(--dd-radius-lg);
+  background: rgb(11 10 9 / 0.6);
+  color: var(--dd-text-soft);
+  animation: dd-rise 400ms var(--dd-ease-out) both;
+}
+
+/* Clue frame (ability icon / splash crop / quote) */
+.dd-clue {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: var(--dd-space-4);
+  padding: var(--dd-space-8) var(--dd-space-6);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.22);
+  background:
+    radial-gradient(70% 60% at 50% 0%, rgb(var(--dd-primary-rgb) / 0.07), transparent 70%),
+    rgb(11 10 9 / 0.65);
+  text-align: center;
+  clip-path: polygon(
+    var(--dd-notch) 0,
+    100% 0,
+    100% calc(100% - var(--dd-notch)),
+    calc(100% - var(--dd-notch)) 100%,
+    0 100%,
+    0 var(--dd-notch)
+  );
+}
+.dd-clue__quote {
+  font-family: var(--dd-font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  line-height: 1.35;
+  color: var(--dd-offwhite);
+  max-width: 34ch;
+}
+.dd-clue__quote::before {
+  content: '«';
+  color: var(--dd-primary);
+  margin-right: 0.1em;
+}
+.dd-clue__quote::after {
+  content: '»';
+  color: var(--dd-primary);
+  margin-left: 0.1em;
+}
+:lang(en) .dd-clue__quote::before {
+  content: '\201C';
+}
+:lang(en) .dd-clue__quote::after {
+  content: '\201D';
+}
+.dd-clue__image {
+  width: clamp(6rem, 22vw, 9rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+/* Progressive blur / grayscale reveal for splash & ability icons */
+.dd-clue__image.is-obscured {
+  filter: grayscale(1) blur(var(--dd-blur, 10px)) brightness(0.9);
+  transition: filter 600ms var(--dd-ease);
+}
+
+/* Attempt counter + progress */
+.dd-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(163 163 163 / 0.15);
+}
+.dd-progress__bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--dd-progress, 0));
+  background: linear-gradient(90deg, var(--dd-brass-dark), var(--dd-primary));
+  transition: transform 600ms var(--dd-ease-in-out);
+}
+
+/* --------------------------------------------------------------------------
+   15. Modal (works with native <dialog class="dd-modal">)
+   -------------------------------------------------------------------------- */
+.dd-modal {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(90dvh, 52rem);
+  padding: 0;
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius-2xl);
+  background:
+    linear-gradient(180deg, rgb(var(--dd-primary-rgb) / 0.05), transparent 30%),
+    url('/img/bg/smoke.webp') center / cover,
+    var(--dd-bg);
+  color: var(--dd-text);
+  box-shadow: var(--dd-shadow-window), var(--dd-shadow-inset);
+  overflow: auto;
+}
+.dd-modal[open] {
+  animation: dd-modal-in 380ms var(--dd-ease-out) both;
+}
+.dd-modal::backdrop {
+  background: rgb(5 4 4 / 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: dd-fade-in 250ms var(--dd-ease) both;
+}
+/* Non-dialog fallback overlay */
+.dd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dd-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--dd-space-4);
+  background: rgb(5 4 4 / 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: dd-fade-in 250ms var(--dd-ease) both;
+}
+.dd-modal-overlay > .dd-modal {
+  position: relative;
+  display: block;
+  animation: dd-modal-in 380ms var(--dd-ease-out) both;
+}
+.dd-modal__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-5) var(--dd-space-6) var(--dd-space-4);
+  border-bottom: 1px solid rgb(var(--dd-primary-rgb) / 0.14);
+  background: rgb(17 15 14 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.dd-modal__title {
+  font-family: var(--dd-font-display);
+  font-weight: 800;
+  font-size: var(--dd-text-2xl);
+  letter-spacing: -0.01em;
+}
+.dd-modal__body {
+  padding: var(--dd-space-6);
+  color: var(--dd-text-soft);
+  line-height: 1.6;
+}
+.dd-modal__body > * + * {
+  margin-top: var(--dd-space-4);
+}
+.dd-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dd-space-2);
+  padding: var(--dd-space-4) var(--dd-space-6) var(--dd-space-6);
+}
+.dd-modal__close {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--dd-radius-md);
+  color: var(--dd-text-muted);
+}
+.dd-modal__close:hover {
+  background: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+
+/* --------------------------------------------------------------------------
+   16. Toasts
+   <div class="dd-toaster" role="status" aria-live="polite">
+     <div class="dd-toast dd-toast--success"><span class="dd-toast__icon dd-icon dd-icon--check"></span>
+       <div><p class="dd-toast__title">Скопировано</p><p class="dd-toast__text">…</p></div>
+       <span class="dd-toast__progress"></span></div></div>
+   -------------------------------------------------------------------------- */
+.dd-toaster {
+  position: fixed;
+  z-index: var(--dd-z-toast);
+  left: 50%;
+  bottom: max(var(--dd-space-6), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--dd-space-2);
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.dd-toast {
+  --dd-toast-rgb: var(--dd-primary-rgb);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dd-space-3);
+  width: 100%;
+  overflow: hidden;
+  padding: var(--dd-space-3) var(--dd-space-4);
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius-xl);
+  background: var(--dd-surface-raised);
+  box-shadow: var(--dd-shadow-pop);
+  pointer-events: auto;
+  animation: dd-toast-in 450ms var(--dd-ease-out) both;
+}
+.dd-toast.is-leaving {
+  animation: dd-toast-out 250ms var(--dd-ease) both;
+}
+.dd-toast__icon {
+  margin-top: 2px;
+  font-size: 1.125rem;
+  color: rgb(var(--dd-toast-rgb));
+}
+.dd-toast__title {
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  color: var(--dd-text);
+}
+.dd-toast__text {
+  margin-top: 2px;
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-muted);
+}
+.dd-toast__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgb(var(--dd-toast-rgb) / 0.7);
+  transform-origin: left;
+  animation: dd-toast-progress var(--dd-toast-ms, 3000ms) linear both;
+}
+.dd-toast--success { --dd-toast-rgb: var(--dd-correct-rgb); }
+.dd-toast--error { --dd-toast-rgb: var(--dd-wrong-rgb); }
+.dd-toast--info { --dd-toast-rgb: var(--dd-teal-rgb); }
+.dd-toast--souls { --dd-toast-rgb: var(--dd-souls-rgb); }
+
+/* --------------------------------------------------------------------------
+   17. Win / result
+   -------------------------------------------------------------------------- */
+.dd-win {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgb(var(--hero) / 0.4);
+  border-radius: var(--dd-radius-2xl);
+  background:
+    linear-gradient(180deg, rgb(var(--hero) / 0.16), rgb(17 15 14 / 0.88) 55%, var(--dd-bg)),
+    var(--dd-bg);
+  box-shadow: var(--dd-shadow-window), 0 0 60px -20px rgb(var(--hero) / 0.5);
+  padding: var(--dd-space-8) var(--dd-space-6);
+  text-align: center;
+  animation: dd-modal-in 600ms var(--dd-ease-out) both;
+}
+.dd-win__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.35;
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 20%, transparent 85%);
+}
+.dd-win__portrait {
+  width: clamp(7rem, 24vw, 10rem);
+  margin: 0 auto var(--dd-space-4);
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.7));
+}
+.dd-win__starburst {
+  position: absolute;
+  top: -3rem;
+  left: 50%;
+  width: 16rem;
+  transform: translateX(-50%);
+  opacity: 0.15;
+  animation: dd-rotate 60s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+.dd-countdown {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-1);
+}
+.dd-countdown__time {
+  font-family: var(--dd-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--dd-text-3xl);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dd-souls);
+}
+.dd-emoji-grid {
+  display: inline-grid;
+  gap: 2px;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.dd-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-1);
+  color: var(--dd-gold);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   18. Tooltip, accordion, footer
+   -------------------------------------------------------------------------- */
+.dd-tooltip {
+  position: absolute;
+  z-index: var(--dd-z-dropdown);
+  max-width: 16rem;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius);
+  background: var(--dd-surface-raised);
+  box-shadow: var(--dd-shadow-pop);
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-soft);
+  animation: dd-pop-in 150ms var(--dd-ease-out) both;
+  pointer-events: none;
+}
+.dd-accordion {
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-surface);
+  padding-inline: var(--dd-space-5);
+}
+.dd-accordion + .dd-accordion {
+  margin-top: var(--dd-space-2);
+}
+.dd-accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-4);
+  min-height: 3.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.dd-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+.dd-accordion > summary::after {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  background-color: var(--dd-text-muted);
+  -webkit-mask: url('/img/ui/caret-down.svg') center / contain no-repeat;
+  mask: url('/img/ui/caret-down.svg') center / contain no-repeat;
+  transition: transform var(--dd-dur) var(--dd-ease);
+}
+.dd-accordion[open] > summary::after {
+  transform: rotate(180deg);
+}
+.dd-accordion__body {
+  padding-bottom: var(--dd-space-5);
+  color: var(--dd-text-muted);
+  line-height: 1.625;
+}
+
+.dd-footer {
+  position: relative;
+  margin-top: var(--dd-space-16);
+  border-top: 1px solid var(--dd-surface-secondary);
+  background: var(--dd-bg);
+  padding-block: var(--dd-space-12) var(--dd-space-10);
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+}
+.dd-footer::before {
+  /* skyline silhouette resting on the footer edge (image used as a mask,
+     tinted with a faint brass so it reads on the near-black page) */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: clamp(3rem, 8vw, 6rem);
+  background: linear-gradient(0deg, rgb(var(--dd-primary-rgb) / 0.1), rgb(var(--dd-primary-rgb) / 0.03));
+  -webkit-mask: url('/img/bg/skyline.webp') center bottom / auto 100% repeat-x;
+  mask: url('/img/bg/skyline.webp') center bottom / auto 100% repeat-x;
+  pointer-events: none;
+}
+.dd-footer a {
+  color: var(--dd-text-muted);
+}
+.dd-footer a:hover {
+  color: var(--dd-text);
+}
+.dd-footer__legal {
+  margin-top: var(--dd-space-6);
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+  max-width: 60ch;
+}
+
+/* --------------------------------------------------------------------------
+   19. Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes dd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dd-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dd-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+@keyframes dd-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes dd-sweep {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+@keyframes dd-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dd-flip-in {
+  0% {
+    opacity: 0;
+    transform: rotateX(-92deg);
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotateX(12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+@keyframes dd-win-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35) drop-shadow(0 0 10px rgb(105 231 153 / 0.5));
+  }
+}
+@keyframes dd-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes dd-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes dd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dd-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes dd-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   20. Responsive
+   Breakpoints: sm 640px · md 768px · lg 1024px · xl 1280px
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023.98px) {
+  .dd-header__nav {
+    display: none;
+  }
+}
+@media (max-width: 767.98px) {
+  :root {
+    --dd-flip-stagger: 220ms;
+  }
+  .dd-main {
+    padding-block: var(--dd-space-6) var(--dd-space-16);
+  }
+  .dd-panel {
+    padding: var(--dd-space-4);
+  }
+  .dd-panel__header {
+    margin: calc(-1 * var(--dd-space-4)) calc(-1 * var(--dd-space-4)) var(--dd-space-4);
+    padding-inline: var(--dd-space-4);
+  }
+  .dd-nav-mode {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dd-nav-mode__desc {
+    display: none;
+  }
+  .dd-board {
+    --dd-tile-size: 4rem;
+    width: 100%;
+    margin-inline: 0;
+    gap: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .dd-board__head,
+  .dd-board__row {
+    gap: 6px;
+  }
+  .dd-board__head > * {
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+  .dd-tile {
+    font-size: 0.65rem;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+  .dd-modal__header,
+  .dd-modal__body {
+    padding-inline: var(--dd-space-4);
+  }
+}
+@media (max-width: 639.98px) {
+  :root {
+    --dd-gutter: 1rem;
+    --dd-header-h: 3.5rem;
+  }
+  .dd-wordmark__text {
+    font-size: 1.1875rem;
+  }
+  .dd-search {
+    flex-direction: column;
+  }
+  .dd-search__submit {
+    width: 100%;
+  }
+  .dd-hint {
+    min-width: 0;
+    flex: 1 1 30%;
+  }
+  .dd-stat__value {
+    font-size: 2.25rem;
+  }
+  .dd-hide-sm,
+  .dd-header .dd-btn__label {
+    display: none !important;
+  }
+  .dd-header__actions {
+    gap: var(--dd-space-1);
+  }
+}
+@media (min-width: 640px) {
+  .dd-show-sm {
+    display: none !important;
+  }
+}
+@media (hover: none) {
+  .dd-sweep::before,
+  .dd-nav-mode__item::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .dd-sigil,
+  .dd-win__starburst {
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .dd-tile--correct,
+  .dd-tile--partial,
+  .dd-tile--wrong {
+    border-width: 3px;
+  }
+  .dd-tile--correct {
+    border-style: solid;
+  }
+  .dd-tile--partial {
+    border-style: dashed;
+  }
+  .dd-tile--wrong {
+    border-style: dotted;
+  }
+}

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Validate dataset
+        run: node scripts/build-data.mjs --check
+      - name: Unit tests
+        run: npm test
+      - name: Build (typecheck + bundle)
+        run: npm run build
+      - name: Upload preview build
+        uses: actions/upload-artifact@v7
+        with:
+          name: deadlockdle-dist
+          path: dist
+          retention-days: 7

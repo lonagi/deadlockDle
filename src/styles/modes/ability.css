@@ -1,0 +1,268 @@
+/* Ability mode ("Умение"). Built on theme.css: .dd-ability frame, .dd-clue__image(.is-obscured),
+   .dd-badge, .dd-btn. Everything here is prefixed dd-ability-. */
+
+/* ---------- clue: big neutral frame + rotated / blurred glyph ---------- */
+.dd-ability-clue {
+  --dd-ability-size: clamp(9rem, 34vw, 11.5rem);
+  margin-block: var(--dd-space-1);
+  transition:
+    border-color var(--dd-dur-slow) var(--dd-ease),
+    box-shadow var(--dd-dur-slow) var(--dd-ease);
+}
+
+.dd-ability-clue .dd-ability-clue__glyph.dd-clue__image {
+  width: 62%;
+  height: 62%;
+  background: center / contain no-repeat;
+  opacity: 0;
+  transform: rotate(var(--dd-ability-rot, 0deg));
+  filter: blur(var(--dd-blur, 0px)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+  transition:
+    transform 600ms var(--dd-ease-out),
+    filter 600ms var(--dd-ease),
+    opacity var(--dd-dur-slow) var(--dd-ease);
+}
+
+.dd-ability-clue .dd-ability-clue__glyph.dd-clue__image.is-loaded {
+  opacity: 1;
+}
+
+/* Blur challenge: the glyph stays white (grayscale is meaningless for white glyphs). */
+.dd-ability-clue .dd-ability-clue__glyph.dd-clue__image.is-obscured {
+  filter: blur(var(--dd-blur, 0px)) brightness(0.95);
+}
+
+.dd-ability-clue.is-revealed {
+  border-color: rgb(var(--hero) / 0.85);
+}
+
+/* ---------- challenge switches ---------- */
+.dd-ability-switches {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-ability-switches__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-ability-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  height: 2.25rem;
+  padding: 0 var(--dd-space-3) 0 var(--dd-space-2);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-surface);
+  color: var(--dd-text-muted);
+  font-size: var(--dd-text-13);
+  font-weight: 600;
+  transition:
+    border-color var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease),
+    color var(--dd-dur-fast) var(--dd-ease);
+}
+
+.dd-ability-switch:hover:not(.is-locked) {
+  border-color: var(--dd-border-hover);
+  background: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+
+.dd-ability-switch:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 2px;
+}
+
+.dd-ability-switch.is-on {
+  border-color: rgb(var(--dd-primary-rgb) / 0.45);
+  color: var(--dd-text);
+}
+
+.dd-ability-switch.is-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dd-ability-switch__track {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 1.125rem;
+  border: 1px solid var(--dd-border-hover);
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-bg-deep);
+  transition:
+    background-color var(--dd-dur) var(--dd-ease),
+    border-color var(--dd-dur) var(--dd-ease);
+}
+
+.dd-ability-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--dd-text-subtle);
+  transition:
+    transform var(--dd-dur) var(--dd-ease-out),
+    background-color var(--dd-dur) var(--dd-ease);
+}
+
+.dd-ability-switch.is-on .dd-ability-switch__track {
+  border-color: transparent;
+  background: rgb(var(--dd-primary-rgb) / 0.3);
+}
+
+.dd-ability-switch.is-on .dd-ability-switch__thumb {
+  transform: translateX(0.875rem);
+  background: var(--dd-primary);
+}
+
+.dd-ability-switches__note {
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+}
+
+/* ---------- win panel: challenges kept + bonus ---------- */
+.dd-ability-kept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  margin-bottom: var(--dd-space-4);
+}
+
+.dd-ability-bonus {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-3);
+  width: 100%;
+  padding: var(--dd-space-5) var(--dd-space-4);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.22);
+  border-radius: var(--dd-radius-lg);
+  background: rgb(11 10 9 / 0.6);
+  text-align: center;
+}
+
+.dd-ability-bonus__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-4);
+  text-align: left;
+}
+
+.dd-ability-bonus__icon {
+  --dd-ability-size: 4.25rem;
+  flex: none;
+}
+
+.dd-ability-bonus__glyph {
+  width: 62%;
+  height: 62%;
+  background: center / contain no-repeat;
+}
+
+.dd-ability-bonus__q {
+  font-family: var(--dd-font-display);
+  font-weight: 700;
+  font-size: var(--dd-text-lg, 1.25rem);
+  line-height: 1.2;
+  color: var(--dd-text);
+}
+
+.dd-ability-bonus__hint {
+  margin-top: 0.25rem;
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+}
+
+.dd-ability-bonus__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dd-space-2);
+  width: 100%;
+}
+
+.dd-btn.dd-ability-bonus__opt {
+  height: auto;
+  min-height: var(--dd-btn-h);
+  padding-block: var(--dd-space-2);
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* After the pick the buttons are disabled; keep them readable instead of the 45% default. */
+.dd-btn.dd-ability-bonus__opt:disabled {
+  opacity: 1;
+}
+
+.dd-btn.dd-ability-bonus__opt.is-correct {
+  border-color: var(--dd-correct-edge);
+  background: linear-gradient(180deg, var(--dd-correct), var(--dd-correct-2));
+  color: var(--dd-offwhite);
+}
+
+.dd-btn.dd-ability-bonus__opt.is-wrong {
+  border-color: var(--dd-wrong-edge);
+  background: linear-gradient(180deg, var(--dd-wrong), var(--dd-wrong-2, var(--dd-wrong)));
+  color: var(--dd-offwhite);
+}
+
+.dd-btn.dd-ability-bonus__opt.is-dim {
+  opacity: 0.5;
+}
+
+.dd-ability-bonus__reveal {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-2);
+  margin-top: var(--dd-space-2);
+  animation: dd-rise 400ms var(--dd-ease-out) both;
+}
+
+.dd-ability-bonus__name {
+  font-family: var(--dd-font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.1;
+  color: rgb(var(--hero));
+}
+
+.dd-ability-bonus__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-ability-bonus__desc {
+  max-width: 46ch;
+  color: var(--dd-text-soft);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+@media (max-width: 639.98px) {
+  .dd-ability-bonus {
+    padding-inline: var(--dd-space-3);
+  }
+
+  .dd-ability-bonus__head {
+    gap: var(--dd-space-3);
+  }
+
+  .dd-ability-bonus__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

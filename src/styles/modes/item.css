@@ -1,0 +1,317 @@
+/* Item mode ("Предмет") — guess the shop item from its blurred shop picture.
+   Builds on theme.css (.dd-clue, .dd-board/.dd-tile, .dd-item, .dd-badge, .dd-progress). */
+
+/* ---------- clue picture ---------- */
+.dd-item-mode-frame {
+  /* Neutral brass until solved; set to the category rgb afterwards (never before — it would leak the category). */
+  --dd-item-mode-rgb: var(--dd-primary-rgb);
+  position: relative;
+  width: clamp(9.5rem, 44vw, 12.5rem);
+  aspect-ratio: 1;
+  margin-top: var(--dd-space-1);
+  padding: 6px;
+  border: 1px solid rgb(var(--dd-item-mode-rgb) / 0.45);
+  border-radius: var(--dd-radius-lg);
+  background:
+    linear-gradient(180deg, rgb(var(--dd-item-mode-rgb) / 0.14), rgb(var(--dd-item-mode-rgb) / 0.04)),
+    var(--dd-bg-deep);
+  box-shadow:
+    var(--dd-shadow-inset),
+    inset 0 0 0 5px var(--dd-bg-deep),
+    inset 0 0 0 6px rgb(var(--dd-item-mode-rgb) / 0.22),
+    0 14px 36px rgba(0, 0, 0, 0.55);
+  transition:
+    border-color var(--dd-dur-slow) var(--dd-ease),
+    box-shadow var(--dd-dur-slow) var(--dd-ease);
+}
+.dd-item-mode-frame.is-solved {
+  box-shadow:
+    var(--dd-shadow-inset),
+    inset 0 0 0 5px var(--dd-bg-deep),
+    inset 0 0 0 6px rgb(var(--dd-item-mode-rgb) / 0.35),
+    0 0 32px -6px rgb(var(--dd-item-mode-rgb) / 0.55),
+    0 14px 36px rgba(0, 0, 0, 0.55);
+}
+/* Well that clips the blurred picture (a CSS blur fades the edges; the oversized
+   art box below pushes that fade outside the well). */
+.dd-item-mode-frame::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-bg-deep);
+}
+.dd-item-mode-art {
+  position: absolute;
+  inset: 6px;
+  overflow: hidden;
+  border-radius: var(--dd-radius-md);
+  isolation: isolate;
+}
+.dd-item-mode-art::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--dd-blur, 0px) * -2);
+  background-image: inherit;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: grayscale(var(--dd-item-mode-gray, 1)) blur(var(--dd-blur, 0px));
+  opacity: 0;
+  transition:
+    filter 700ms var(--dd-ease),
+    inset 700ms var(--dd-ease),
+    opacity 300ms var(--dd-ease);
+}
+.dd-item-mode-art.is-loaded::before {
+  opacity: 1;
+}
+/* The art element itself only carries the background-image for ::before to inherit. */
+.dd-item-mode-art {
+  background-size: 0 0;
+  background-repeat: no-repeat;
+}
+/* faint vignette + grain over the picture */
+.dd-item-mode-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 55%, rgb(11 10 9 / 0.45) 100%),
+    var(--dd-noise);
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.dd-item-mode-frame.is-solved .dd-item-mode-art::after {
+  opacity: 0.25;
+}
+
+.dd-item-mode-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dd-space-2);
+  width: min(100%, 12.5rem);
+}
+.dd-item-mode-progress {
+  width: 100%;
+}
+
+/* ---------- guess board ---------- */
+/* Only 4 columns and a flexible first column on mobile: the board always fits, so it needs no
+   scroller. (With overflow:auto the 3D tile flip overflows by a few px, scrollbars appear and
+   then keep themselves alive by shrinking the client area.) */
+.dd-item-mode-board {
+  overflow: visible;
+}
+.dd-item-mode-board .dd-board__head,
+.dd-item-mode-board .dd-board__row {
+  /* wide enough for the longest unbreakable word ("Трансцендентная") next to the art */
+  grid-template-columns: calc(var(--dd-tile-size) * 2.7) repeat(3, var(--dd-tile-size));
+}
+.dd-item-mode-board .dd-board__head > :first-child {
+  justify-content: flex-start;
+  padding-left: var(--dd-space-2);
+}
+
+/* First column: the guessed item (its own shop art + name) */
+.dd-item-mode-name {
+  --dd-item-mode-cat: var(--dd-primary-rgb);
+  width: auto;
+  justify-content: flex-start;
+  gap: var(--dd-space-2);
+  padding: 4px var(--dd-space-2) 4px 4px;
+  border-color: rgb(var(--dd-item-mode-cat) / 0.5);
+  background: radial-gradient(circle at 0% 50%, rgb(var(--dd-item-mode-cat) / 0.2), var(--dd-bg-deep) 75%);
+  text-align: left;
+  hyphens: manual;
+}
+.dd-item-mode-name--weapon { --dd-item-mode-cat: var(--dd-weapon-rgb); }
+.dd-item-mode-name--vitality { --dd-item-mode-cat: var(--dd-vitality-rgb); }
+.dd-item-mode-name--spirit { --dd-item-mode-cat: var(--dd-spirit-rgb); }
+.dd-item-mode-name::after {
+  opacity: 0.08;
+}
+.dd-board__row.is-win .dd-item-mode-name {
+  border-color: rgb(var(--dd-correct-rgb) / 0.75);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 0 18px -4px rgb(var(--dd-correct-rgb) / 0.45);
+}
+.dd-item-mode-name__art {
+  flex: none;
+  width: calc(var(--dd-tile-size) * 0.72);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--dd-radius-sm);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+.dd-item-mode-name__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dd-item-mode-name__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-family: var(--dd-font-display);
+  /* 14px at the full 88px tile, down to ~11px on small tablets */
+  font-size: clamp(0.6875rem, calc(var(--dd-tile-size) * 0.16), 0.875rem);
+  font-weight: 700;
+  line-height: 1.25; /* room for Playfair's descenders inside the line-clamp box */
+  overflow-wrap: break-word;
+}
+
+/* Category tile: category icon + label in the category hue */
+.dd-item-mode-cat {
+  --dd-item-mode-cat: var(--dd-primary-rgb);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dd-item-mode-cat--weapon { --dd-item-mode-cat: var(--dd-weapon-rgb); }
+.dd-item-mode-cat--vitality { --dd-item-mode-cat: var(--dd-vitality-rgb); }
+.dd-item-mode-cat--spirit { --dd-item-mode-cat: var(--dd-spirit-rgb); }
+.dd-item-mode-cat .dd-tile__icon {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+.dd-item-mode-cat__label {
+  color: color-mix(in srgb, rgb(var(--dd-item-mode-cat)) 50%, var(--dd-offwhite));
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+/* Tier tile: big tier number + souls cost chip */
+.dd-item-mode-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dd-item-mode-tier__value {
+  font-family: var(--dd-font-display);
+  font-size: var(--dd-text-xl);
+  font-weight: 700;
+  line-height: 1;
+}
+.dd-item-mode-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: var(--dd-radius-sm);
+  background: rgb(11 10 9 / 0.72);
+  color: var(--dd-souls);
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.dd-item-mode-cost .dd-icon {
+  font-size: 0.95em;
+}
+
+/* ---------- win card ---------- */
+.dd-item-mode-card {
+  --dd-item-size: min(100%, 24rem);
+  display: flex;
+  align-items: stretch;
+  gap: var(--dd-space-2);
+  margin-inline: auto;
+  padding: var(--dd-space-4);
+  text-align: left;
+}
+.dd-item-mode-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dd-space-3);
+}
+.dd-item-mode-card .dd-item__name {
+  font-size: var(--dd-text-lg);
+}
+.dd-item-mode-card .dd-item__cost .dd-icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+.dd-item-mode-card__tags {
+  font-size: var(--dd-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(26 20 16 / 0.72);
+}
+.dd-item-mode-card__stats {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: var(--dd-space-2) 0 0;
+  border-top: 1px solid rgb(26 20 16 / 0.25);
+  list-style: none;
+  font-size: var(--dd-text-13);
+  line-height: 1.3;
+}
+.dd-item-mode-card__stats b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.dd-item-mode-card__stats .is-elevated {
+  font-size: var(--dd-text-sm);
+}
+.dd-item-mode-card__desc {
+  padding-top: var(--dd-space-2);
+  border-top: 1px solid rgb(26 20 16 / 0.25);
+  font-size: var(--dd-text-13);
+  line-height: 1.4;
+  color: rgb(26 20 16 / 0.85);
+}
+
+/* Shop art in the win panel gets a framed tile instead of a free-floating portrait */
+.dd-item-mode-win .dd-win__portrait {
+  width: clamp(7rem, 30vw, 9.5rem);
+  border: 1px solid rgb(var(--hero) / 0.55);
+  border-radius: var(--dd-radius-lg);
+  box-shadow: 0 0 28px -6px rgb(var(--hero) / 0.5);
+}
+.dd-item-mode-win {
+  display: contents;
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 767.98px) {
+  .dd-item-mode-board .dd-board__head,
+  .dd-item-mode-board .dd-board__row {
+    grid-template-columns: minmax(0, 1fr) repeat(3, var(--dd-tile-size));
+  }
+  .dd-item-mode-board .dd-board__head > :first-child {
+    justify-content: center;
+    padding-left: 0;
+  }
+  /* narrow first column: small art on top, the name below on the full cell width */
+  .dd-item-mode-name {
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px;
+    background: radial-gradient(circle at 50% 0%, rgb(var(--dd-item-mode-cat) / 0.22), var(--dd-bg-deep) 75%);
+    text-align: center;
+  }
+  .dd-item-mode-name__art {
+    width: 1.875rem;
+  }
+  .dd-item-mode-name__text {
+    max-width: 100%;
+    font-family: var(--dd-font-sans);
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+  .dd-item-mode-tier__value {
+    font-size: var(--dd-text-base);
+  }
+}

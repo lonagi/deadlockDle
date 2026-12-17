@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-17T00:52:43.378Z",
+  "source": "https://deadlock.wiki (CC BY-NC-SA 4.0)",
+  "heroes": {
+    "Paradox": {
+      "species": [
+        "Human"
+      ],
+      "detail": "Scottish woman (thief of the Paradox Organization)",
+      "confidence": "medium",
+      "evidence": "[Paradox/Lore] \"Paradox is a Scottish \"bored rich woman\" who gladly gave up her identity to join the Paradox Organization.\" | [Paradox/Lore] \"Her real appearance is unknown, since her uniform covers her entire body.\" | [Paradox/Voice lines] \"You may be clever, Paradox, but in the end, you're only human.\"",
+      "page": "Paradox/Lore"
+    },
+    "Dynamo": {
+      "species": [
+        "Human",
+        "Construct"
+      ],
+      "detail": "former human whose body was atomized into a dying star; now in a robotic body",
+      "confidence": "medium",
+      "evidence": "[Dynamo/Lore] \"Dynamo's wish and motivation in the ritual is to get his human body back.\" | [Bebop/Lore] \"Though he was originally a human, Dynamo relates to Bebop due to them both having robotic bodies.\" | [hero_dynamo_lore (in-game lore text on the /Lore page)] \"having his body atomized and reduced to a tiny dying star\" | [Dynamo/Voice lines] \"Not a robot.\"",
+      "page": "Dynamo/Lore"
+    },
+    "Haze": {
+      "species": [
+        "Unknown"
+      ],
+      "detail": "supernatural OSIC 'Sandman' agent; species explicitly unknown",
+      "confidence": "low",
+      "evidence": "[Haze/Lore] \"Haze is a supernatural athletic woman with smoky pitch-black skin, with a yellow accent under her face. It's unknown what species or race she belongs to.\"",
+      "page": "Haze/Lore"
+    },
+    "Bebop": {
+      "species": [
+        "Construct"
+      ],
+      "detail": "golem (\"scrap golem\")",
+      "confidence": "high",
+      "evidence": "[Bebop/Lore] \"Bebop is nicknamed as \"the scrap golem\".\" | [Bebop/Lore] \"As a golem, Bebop doesn't sleep.\" | [Bebop/Lore] \"He's a tall futuristic robot with a red, gray and black chassis.\"",
+      "page": "Bebop/Lore"
+    },
+    "Mo & Krill": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "Mo: mole man; Krill: small bipedal furry creature of unknown species",
+      "confidence": "high",
+      "evidence": "[Mo & Krill/Lore] \"Mo is a mole man.\" | [Mo & Krill/Lore] \"Krill's species is unknown, although he does have fur.\" | [Mo & Krill/Lore] \"Krill is a small bipedal creature with human-like hair, and rides on Mo's back.\" | [Magical creatures] \"Mole men were created by the influx of magic from the first Maelstrom, evolving from regular moles into mole men.\"",
+      "page": "Mo & Krill/Lore"
+    },
+    "Shiv": {
+      "species": [
+        "Unknown"
+      ],
+      "detail": "\"young man with reddish skin\"; species never stated (a removed 'Beast' monster form existed pre-release)",
+      "confidence": "low",
+      "evidence": "[Shiv/Lore] \"Shiv appears as a slender young man with reddish skin, black eyes, thick eyebrows, a tall black pompadour, and sideburns.\" | [Shiv/Lore] \"Before his release, Shiv used to have a monster form for his ultimate.\" | [Shiv/Lore] \"Drifter thinks Shiv \"used to be a man\" and calls him a disappointment.\"",
+      "page": "Shiv/Lore"
+    },
+    "Ivy": {
+      "species": [
+        "Construct"
+      ],
+      "detail": "gargoyle (stone statue that came to life)",
+      "confidence": "high",
+      "evidence": "[Ivy/Lore] \"She is a gargoyle, and was made of stone before she came to life, being able to transform back into stone during Stone Form.\" | [Magical creatures] \"Gargoyles (e.g. Ivy) who are statues who gained life through unknown means\" | [hero_tengu_lore (in-game lore text on the /Lore page)] \"The gargoyle didn't know what was happening when it sprang to life\"",
+      "page": "Ivy/Lore"
+    },
+    "Yamato": {
+      "species": [
+        "Human"
+      ],
+      "detail": "Japanese woman (Kaori), born into a crime syndicate",
+      "confidence": "medium",
+      "evidence": "[Yamato/Lore] \"Born into a Japanese crime syndicate, Kaori used to lead the Seventh Moon with her brother, Yamato, before a brutal coup took his life and forced her out of the country.\" | [Yamato/Lore] \"She's a tall cyborg-like Japanese woman with gray skin, fully black eyes, long tied purple hair, and a tall forehead.\"",
+      "page": "Yamato/Lore"
+    },
+    "Viscous": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "psychic sea anemone from The Deep (in an ectoplasmic goo body)",
+      "confidence": "high",
+      "evidence": "[Viscous/Lore] \"Viscous is a psychic sea anemone from The Deep who left the ocean to seek help after the Adversary arrived and started killing everyone.\" | [Viscous/Lore] \"Constructing an ectoplasmic goo body to traverse the surface, Viscous seeks the Patrons in order to save the Deep.\"",
+      "page": "Viscous/Lore"
+    },
+    "Pocket": {
+      "species": [
+        "Human"
+      ],
+      "detail": "Arin Fairfax, heir to Fairfax Industries",
+      "confidence": "high",
+      "evidence": "[Pocket/Lore] \"Arin Fairfax was the eldest heir to Fairfax Industries, set to one day take over the organization.\" | [Pocket/Lore] \"Pocket is a slim, light-skinned person of presumably mixed Asian-White descent\" | [Rat King/Voice lines] \"Killed the mole man's pet human!\"",
+      "page": "Pocket/Lore"
+    },
+    "Vyper": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "gorgon",
+      "confidence": "high",
+      "evidence": "[Vyper/Lore] \"Vyper is a gorgon.\" | [Vyper/Lore] \"She's an androgynous, skinny lizard-like creature with a long tail, lime-green skin and greenish-white chest, with black accents around her chest and face, and black hands and feet.\"",
+      "page": "Vyper/Lore"
+    },
+    "Rem": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "dream-world creature (\"familiar\", \"figment\", \"night terror\"); exact species unknown",
+      "confidence": "medium",
+      "evidence": "[Rem/Lore] \"As a creature from the dream world, Rem's exact species is unknown.\" | [Rem/Lore] \"Most characters don't seem to know what Rem is, although he's referred to as a \"familiar\", a \"figment\", and a \"night terror\".\" | [Rem/Lore] \"Rem is a small bipedal furry creature with the proportions of a human toddler.\"",
+      "page": "Rem/Lore"
+    },
+    "Silver": {
+      "species": [
+        "Werewolf"
+      ],
+      "detail": "werewolf (lycanthrope)",
+      "confidence": "high",
+      "evidence": "[Silver/Lore] \"Silver has been a werewolf for as long as she can remember.\" | [Silver/Lore] \"She doesn't care to know if she's a human that turns into a wolf or a wolf that turns into a human.\"",
+      "page": "Silver/Lore"
+    },
+    "Celeste": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "unicorn",
+      "confidence": "high",
+      "evidence": "[Celeste/Lore] \"Not much is known about Celeste's life before joining the sideshow, although she has been hiding her identity as a unicorn her whole life.\" | [Celeste/Lore] \"It's currently unknown if unicorns look like humans or if Celeste is just using a disguise.\" | [Magical creatures] \"Celeste is a known unicorn.\"",
+      "page": "Celeste/Lore"
+    },
+    "Rat King": {
+      "species": [
+        "Creature"
+      ],
+      "detail": "anthropomorphic rat (\"cryptid ruler of the New York Warrens\")",
+      "confidence": "high",
+      "evidence": "[Rat King/Lore] \"Rat King is a tall, hunched over gray and white anthropomorphic rat, with olive green eyes with yellow sclera, and a large nose, front teeth and ears.\" | [hero_ratking_lore (in-game lore text on the /Lore page)] \"The cryptid ruler of the New York Warrens\" | [Rat King/Lore] \"Rat King loathes humans.\"",
+      "page": "Rat King/Lore"
+    },
+    "Nurse Harrow": {
+      "species": [
+        "Human"
+      ],
+      "detail": "woman, nurse at the Marble Hill Possession Ward",
+      "confidence": "medium",
+      "evidence": "[Nurse Harrow/Lore] \"Nurse Harrow is a tall, white woman with an hourglass figure, sharp face, and dark red hair with a white streak on the left side that is tied into a bun with a Caduceus pin.\" | [Viscous/Voice lines] \"Human medicine is good, but it's not The Cube!\"",
+      "page": "Nurse Harrow/Lore"
+    }
+  }
+}
