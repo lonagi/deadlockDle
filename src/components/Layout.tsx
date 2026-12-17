@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useI18n, type Lang } from '../lib/i18n'
 import { href } from '../lib/router'
 import { REPO_URL } from '../lib/assets'
-import { isSolved } from '../lib/game'
+import { isSolved, useProgressVersion } from '../lib/game'
 import { MODES } from '../modes/registry'
 import { Modal } from './Modal'
 import { IconGear, IconHome } from './icons'
@@ -16,6 +16,7 @@ interface LayoutProps {
 export function Layout({ route, day, children }: LayoutProps) {
   const { t, L, lang, setLang } = useI18n()
   const [settings, setSettings] = useState(false)
+  useProgressVersion() // re-render the solved marks after a win
   const onModePage = MODES.some((m) => m.id === route)
 
   const resetAll = () => {
@@ -55,7 +56,7 @@ export function Layout({ route, day, children }: LayoutProps) {
         <div className="dd-container dd-container--narrow">
           {onModePage && (
             <nav className="dd-nav-mode dd-nav-mode--compact dd-modebar" aria-label={lang === 'ru' ? 'Режимы' : 'Modes'}>
-              <a className="dd-nav-mode__item" href={href('')} title={t('backHome')} aria-label={t('backHome')}>
+              <a className="dd-nav-mode__item dd-modebar__home" href={href('')} title={t('backHome')} aria-label={t('backHome')}>
                 <span className="dd-nav-mode__icon">
                   <IconHome size={20} />
                 </span>

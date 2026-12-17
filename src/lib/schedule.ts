@@ -10,6 +10,8 @@ interface ScheduleFile {
 }
 
 export const pools = poolsFromData(heroes, items)
+/** Everything that CAN be served (looser than `pools`, which new schedules draw from). */
+const servable = poolsFromData(heroes, items, 1)
 
 const heroById = new Map<number, Hero>(heroes.map((h) => [h.id, h]))
 const itemById = new Map<number, Item>(items.map((i) => [i.id, i]))
@@ -18,7 +20,7 @@ const itemById = new Map<number, Item>(items.map((i) => [i.id, i]))
 export function answerId(mode: ModeId, day: number): number {
   const pool = pools[mode]
   const fromSchedule = (schedule as ScheduleFile).modes[mode]?.[day]
-  if (fromSchedule != null && pool.includes(fromSchedule)) return fromSchedule
+  if (fromSchedule != null && servable[mode].includes(fromSchedule)) return fromSchedule
   return pool[pickIndex(`${mode}:${day}`, pool.length)]
 }
 

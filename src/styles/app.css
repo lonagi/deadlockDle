@@ -132,11 +132,19 @@
 }
 
 .dd-art-crop {
-  width: clamp(9rem, 32vw, 12rem);
-  aspect-ratio: 1;
+  position: relative;
+  width: clamp(9rem, 32vw, 11rem);
+  aspect-ratio: 280 / 380;
+  overflow: hidden;
   border-radius: var(--dd-radius-lg);
   border: 1px solid rgb(var(--dd-primary-rgb) / 0.3);
-  background-color: var(--dd-bg-deep);
+  background: radial-gradient(circle at 50% 35%, rgb(var(--dd-primary-rgb) / 0.08), var(--dd-bg-deep) 70%);
+}
+
+.dd-art-crop__img {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
@@ -351,4 +359,59 @@
 
 .dd-autocomplete__avatar:is(span) {
   display: block;
+}
+
+.dd-crash {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+/* Hero-tinted text must stay readable for dark hero colours (e.g. Calico, Mirage):
+   mix the hue with off-white instead of using it raw (raw stays on borders/glows). */
+.dd-winpanel .dd-hero-name,
+.dd-badge--hero {
+  color: color-mix(in oklab, rgb(var(--hero)) 55%, var(--dd-offwhite));
+}
+
+/* Board: on desktop it fits, so let the tile flip overflow freely (no scrollbar flash);
+   on phones it is wider than the screen anyway and keeps horizontal scrolling. */
+@media (min-width: 768px) {
+  .dd-board {
+    overflow: visible;
+  }
+}
+
+/* Phones: one compact row of mode buttons, so the puzzle stays above the fold. */
+@media (max-width: 639.98px) {
+  .dd-modebar {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: var(--dd-space-4);
+  }
+  .dd-modebar .dd-nav-mode__item {
+    padding: 4px;
+  }
+  .dd-modebar .dd-nav-mode__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .dd-modebar .dd-nav-mode__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* The wordmark already links home. */
+  .dd-modebar__home {
+    display: none;
+  }
+}
+
+/* The guess button is icon-only, so keep it next to the input on phones (saves a row). */
+@media (max-width: 639.98px) {
+  .dd-mode .dd-search {
+    flex-direction: row;
+  }
+  .dd-mode .dd-search__submit {
+    width: var(--dd-btn-h);
+  }
 }

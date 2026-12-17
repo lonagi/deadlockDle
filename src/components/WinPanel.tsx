@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { asset, heroRgb } from '../lib/assets'
 import { triesLabel, useI18n } from '../lib/i18n'
 import { buildShareText, copyText } from '../lib/share'
@@ -34,6 +35,7 @@ interface WinPanelProps {
 export function WinPanel({ mode, day, tries, answerName, portrait, background, color, answerCaption, shareRows, shareExtra, children, className }: WinPanelProps) {
   const { t, L, lang } = useI18n()
   const [toast, setToast] = useState<null | boolean>(null)
+  const toastTimer = useRef<number | undefined>(undefined)
   const def = modeById.get(mode)!
   // Next unsolved mode after this one (wrapping), if any.
   const idx = MODES.findIndex((m) => m.id === mode)
@@ -50,7 +52,8 @@ export function WinPanel({ mode, day, tries, answerName, portrait, background, c
       route: mode,
     })
     setToast(await copyText(text))
-    window.setTimeout(() => setToast(null), 2800)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 2800)
   }
 
   const style = color ? ({ '--hero': heroRgb(color) } as CSSProperties) : undefined
@@ -82,7 +85,10 @@ export function WinPanel({ mode, day, tries, answerName, portrait, background, c
         )}
       </div>
       <Countdown />
-      {toast !== null && (
+      {toast !== null &&
+        // Portal: the win panel keeps a transform from its entrance animation, which would make it
+        // the containing block of this position:fixed toast (and clip it).
+        createPortal(
         <div className="dd-toaster" role="status" aria-live="polite">
           <div className={`dd-toast ${toast ? 'dd-toast--success' : 'dd-toast--error'}`}>
             <div>
@@ -90,7 +96,8 @@ export function WinPanel({ mode, day, tries, answerName, portrait, background, c
             </div>
             <span className="dd-toast__progress" />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   )

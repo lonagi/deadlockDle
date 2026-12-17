@@ -38,7 +38,6 @@ const dict = {
   language: { ru: 'Язык', en: 'Language' },
   close: { ru: 'Закрыть', en: 'Close' },
   hints: { ru: 'Подсказки', en: 'Clues' },
-  hintIn: { ru: 'через {n}', en: 'in {n}' },
   reveal: { ru: 'Показать', en: 'Reveal' },
   hide: { ru: 'Скрыть', en: 'Hide' },
   guesses: { ru: 'Попытки', en: 'Guesses' },
@@ -80,6 +79,12 @@ export function triesLabel(n: number, lang: Lang): string {
   return `${n} ${n === 1 ? 'try' : 'tries'}`
 }
 
+/** "через N попытку/попытки/попыток" — accusative form for countdowns ("in N tries"). */
+export function triesAfter(n: number, lang: Lang): string {
+  if (lang === 'ru') return `через ${n} ${pluralRu(n, 'попытку', 'попытки', 'попыток')}`
+  return `in ${n} ${n === 1 ? 'try' : 'tries'}`
+}
+
 interface I18nValue {
   lang: Lang
   setLang: (lang: Lang) => void
@@ -109,6 +114,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    document.title = lang === 'ru' ? 'deadlockDle — угадай героя Deadlock' : 'deadlockDle — guess the Deadlock hero'
   }, [lang])
 
   const setLang = useCallback((next: Lang) => {

@@ -21,11 +21,14 @@
 ## Как это работает
 
 - **Без сервера.** Это статический сайт (Vite + React + TypeScript) на GitHub Pages.
-- **Ответ дня** берётся из заранее сгенерированного расписания `src/schedule/schedule.json` (`scripts/gen-schedule.mjs`). Ответы не повторяются, пока не пройдёт ~75% пула. При обновлении данных прошедшие дни, сегодняшний и завтрашний день не меняются — ответ никогда не сменится посреди дня.
+- **Ответ дня** берётся из заранее сгенерированного расписания `src/schedule/schedule.json` (`scripts/gen-schedule.mjs`). В каждом режиме ответ не повторяется в течение ~35% размера пула (15 дней для 44 героев).
+- **Обновление данных не меняет уже назначенные ответы:** генератор оставляет как есть прошедшие дни, сегодняшний и следующие 30 дней (`FROZEN_DAYS = 30`), а CI не пропускает PR, который меняет уже наступивший день (`scripts/check-schedule.mjs`). Поэтому PR с обновлением данных нужно влить в `main` в течение 30 дней (иначе — запустить обновление заново).
+- **Известное ограничение:** подсказка дня (какая реплика, аудиоклип или фрагмент арта показывается) выбирается из текущих данных героя. Если посреди дня задеплоить обновление, в котором у загаданного героя изменились реплики, подсказка может смениться (сам ответ останется прежним).
 - **Данные** собираются скриптами:
-  - `scripts/fetch-api.mjs` — герои, умения, предметы и картинки из [deadlock-api.com](https://deadlock-api.com) (RU + EN);
+  - `scripts/fetch-api.mjs` — герои, умения, предметы и картинки из [deadlock-api.com](https://deadlock-api.com) (RU + EN); картинка перекачивается, когда меняется её URL в API (`data/raw/image-sources.json`);
   - `scripts/fetch-wiki.mjs` — даты выхода, расы, реплики и озвучка с [deadlock.wiki](https://deadlock.wiki);
-  - `scripts/build-data.mjs` — слияние и проверка → `src/data/*.json`.
+  - `scripts/optimize-images.mjs` — уменьшает слишком большие картинки;
+  - `scripts/build-data.mjs` — слияние и проверка → `src/data/*.json`. Эмодзи (`data/raw/emoji.json`) и расы (`data/raw/species-overrides.json`) заполняются вручную: новый герой без них не ломает сборку, а попадает в `data/raw/curation-todo.md` (без эмодзи он не участвует в режиме «Эмодзи»).
 
 ## Разработка
 
@@ -37,17 +40,18 @@ npm run lint       # oxlint
 npm run build      # typecheck + сборка в dist/
 ```
 
-Обновить данные вручную:
+Обновить данные вручную (то же, что делает еженедельный workflow):
 
 ```bash
-node scripts/fetch-api.mjs && node scripts/fetch-wiki.mjs && node scripts/build-data.mjs && node scripts/gen-schedule.mjs
+npm run data:refresh   # fetch-api → fetch-wiki → optimize-images → build-data → gen-schedule
+npm run data           # только пересобрать src/data/*.json из data/raw
 ```
 
 ## Ветки и CI/CD
 
 - `main` — продакшн (ветка по умолчанию). Каждый пуш в `main` собирается и публикуется на GitHub Pages (`.github/workflows/deploy.yml`).
 - `dev` — разработка. Пуши в `dev` и пулл-реквесты в `main`/`dev` проходят CI: lint, проверка данных, тесты, сборка (`.github/workflows/ci.yml`).
-- Раз в неделю `.github/workflows/data-refresh.yml` обновляет данные из API/вики и открывает PR в `dev`.
+- Раз в неделю `.github/workflows/data-refresh.yml` обновляет данные из API/вики и открывает PR в `dev`. В описании PR — что нужно докурировать вручную (`data/raw/curation-todo.md`), собранный сайт прикладывается к запуску артефактом для проверки.
 
 Поток работы: фича → PR в `dev` → проверка → PR `dev` → `main` → автодеплой.
 

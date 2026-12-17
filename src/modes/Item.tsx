@@ -1,7 +1,7 @@
 import '../styles/modes/item.css'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Item as ShopItem, ItemCategory } from '../data/types'
-import { triesLabel, useI18n, type Lang, type Localized } from '../lib/i18n'
+import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
 import { answerItem, getItem } from '../lib/schedule'
 import { itemCandidates } from '../lib/candidates'
@@ -106,6 +106,15 @@ function useHiddenImageUrl(src: string): string | null {
   return loaded && loaded.src === src ? loaded.url : null
 }
 
+/** "+13m" / "-1.5s" → "+13 м" / "-1,5 с" in Russian (the data has English units and decimal points). */
+function localizeStat(text: string, lang: Lang): string {
+  if (lang !== 'ru') return text
+  return text
+    .replace(/(\d)\.(\d)/g, '$1,$2')
+    .replace(/(\d)\s?m\b/g, '$1 м')
+    .replace(/(\d)\s?s\b/g, '$1 с')
+}
+
 export default function Item({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerItem(day)
@@ -116,7 +125,9 @@ export default function Item({ day }: ModeProps) {
   // Shop-kind icons ARE the coloured shop art (= the clue picture), so they must not appear in the
   // dropdown; they get an empty dark tile instead, which keeps the names aligned with the glyph rows.
   const candidates = useMemo(
-    () => itemCandidates(lang).map((c) => (getItem(c.id)?.iconKind === 'shop' ? { ...c, icon: BLANK_AVATAR } : c)),
+    // No pictures in the dropdown: shop art is the clue itself, and the generic glyphs often repeat
+    // the clue's central symbol, so either would let players match the blurred picture visually.
+    () => itemCandidates(lang).map((c) => ({ ...c, icon: BLANK_AVATAR })),
     [lang],
   )
 
@@ -191,8 +202,8 @@ export default function Item({ day }: ModeProps) {
                     ? 'Цвет открыт'
                     : 'Colour revealed'
                   : lang === 'ru'
-                    ? `Цвет — через ${triesLabel(colorIn, lang)}`
-                    : `Colour in ${triesLabel(colorIn, lang)}`}
+                    ? `Цвет — ${triesAfter(colorIn, lang)}`
+                    : `Colour ${triesAfter(colorIn, lang)}`}
               </span>
             </div>
           )}
@@ -339,7 +350,7 @@ function ItemCard({ item, lang }: { item: ShopItem; lang: Lang }) {
         <ul className="dd-item-mode-card__stats">
           {stats.map((s, i) => (
             <li key={i} className={s.elevated ? 'is-elevated' : undefined}>
-              <b>{s.text}</b> {s.label[lang] || s.label.en}
+              <b>{localizeStat(s.text, lang)}</b> {s.label[lang] || s.label.en}
             </li>
           ))}
         </ul>

@@ -1,13 +1,14 @@
 import type { CSSProperties } from 'react'
 import { useI18n } from '../lib/i18n'
 import { href } from '../lib/router'
-import { isSolved } from '../lib/game'
+import { isSolved, useProgressVersion } from '../lib/game'
 import { puzzleNumber } from '../lib/daily'
 import { Countdown } from '../components/Countdown'
 import { MODES } from './registry'
 
 export default function Home({ day }: { day: number }) {
   const { t, L, lang } = useI18n()
+  useProgressVersion() // re-render the solved marks after a win
   const solvedCount = MODES.filter((m) => isSolved(m.id, day)).length
   return (
     <div className="dd-home">

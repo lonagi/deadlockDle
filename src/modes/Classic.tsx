@@ -1,8 +1,8 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Hero } from '../data/types'
-import { triesLabel, useI18n, type Lang, type Localized } from '../lib/i18n'
+import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools, variant } from '../lib/schedule'
+import { answerHero, getHero, variant } from '../lib/schedule'
 import { usableQuotes } from '../lib/pools'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
@@ -10,6 +10,7 @@ import { compareDate, compareExact, compareNumber, compareSet, type Verdict } fr
 import { GENDER_LABEL, HERO_TYPE_LABEL, formatMonthYear, speciesLabel } from '../lib/labels'
 import { MARK_EMOJI } from '../lib/share'
 import { useBlobUrl } from '../lib/useBlobUrl'
+import { pickFocus, type Focus } from '../lib/artFocus'
 import { ModeShell } from '../components/ModeShell'
 import { GuessInput } from '../components/GuessInput'
 import { WinPanel } from '../components/WinPanel'
@@ -74,11 +75,34 @@ const CLASSIC_COLUMNS: Column[] = [
 /** Guess count at which each clue unlocks. */
 const HINT_AT = { quote: 5, ability: 9, art: 13 } as const
 
+/** Zoom of the Classic "Art" clue (a fragment of the portrait). */
+const ART_ZOOM = 3.4
+
+/** Picks a focus point whose zoomed-in fragment is mostly opaque (portraits have transparent corners). */
+function useArtFocus(url: string | null, candidates: Focus[]): Focus | null {
+  const [found, setFound] = useState<{ url: string; focus: Focus } | null>(null)
+  useEffect(() => {
+    if (!url) return
+    let alive = true
+    fetch(url)
+      .then((r) => r.blob())
+      .then((blob) => pickFocus(blob, candidates, ART_ZOOM, 0.6))
+      .catch(() => candidates[0])
+      .then((focus) => {
+        if (alive) setFound({ url, focus })
+      })
+    return () => {
+      alive = false
+    }
+  }, [url, candidates])
+  return url && found && found.url === url ? found.focus : null
+}
+
 export default function Classic({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('classic', day)
   const game = useDailyGame('classic', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.classic), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<null | 'quote' | 'ability' | 'art'>(null)
   /** Id of the guess made in this session, so only that row plays the flip animation. */
   const [freshId, setFreshId] = useState<number | null>(null)
@@ -94,10 +118,15 @@ export default function Classic({ day }: ModeProps) {
   // Loaded only once the clue is opened, so the network log doesn't show the hero before that.
   const abilityUrl = useBlobUrl(ability && hint === 'ability' ? asset(ability.icon) : null)
   const artUrl = useBlobUrl(artSrc && hint === 'art' ? asset(artSrc) : null)
-  const artFocus = {
-    x: 25 + variant('classic', day, 'art-x', 50),
-    y: 15 + variant('classic', day, 'art-y', 40),
-  }
+  const artCandidates = useMemo(
+    () =>
+      Array.from({ length: 10 }, (_, k) => ({
+        x: 25 + variant('classic', day, `art-x-${k}`, 51),
+        y: 15 + variant('classic', day, `art-y-${k}`, 41),
+      })),
+    [day],
+  )
+  const artFocus = useArtFocus(artUrl, artCandidates)
 
   const onGuess = (id: number) => {
     setFreshId(id)
@@ -140,7 +169,7 @@ export default function Classic({ day }: ModeProps) {
                     {unlocked ? <h.Icon size={20} /> : <IconLock size={18} />}
                     <span className="dd-hint__title">{L(h.label)}</span>
                     <span className="dd-hint__meta">
-                      {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : t('hintIn', { n: triesLabel(left, lang) })}
+                      {unlocked ? (hint === h.key ? t('hide') : t('reveal')) : triesAfter(left, lang)}
                     </span>
                   </button>
                 )
@@ -161,16 +190,18 @@ export default function Classic({ day }: ModeProps) {
           )}
           {hint === 'art' && artSrc && (
             <div className="dd-hint-reveal">
-              <div
-                className="dd-art-crop"
-                style={{
-                  backgroundImage: artUrl ? `url(${artUrl})` : undefined,
-                  backgroundSize: '380%',
-                  backgroundPosition: `${artFocus.x}% ${artFocus.y}%`,
-                }}
-                role="img"
-                aria-label={lang === 'ru' ? 'Фрагмент арта' : 'Art fragment'}
-              />
+              <div className="dd-art-crop" role="img" aria-label={lang === 'ru' ? 'Фрагмент арта' : 'Art fragment'}>
+                {artUrl && artFocus && (
+                  <div
+                    className="dd-art-crop__img"
+                    style={{
+                      backgroundImage: `url(${artUrl})`,
+                      transform: `scale(${ART_ZOOM})`,
+                      transformOrigin: `${artFocus.x}% ${artFocus.y}%`,
+                    }}
+                  />
+                )}
+              </div>
             </div>
           )}
         </>

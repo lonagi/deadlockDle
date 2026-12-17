@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Ability as HeroAbility, Hero } from '../data/types'
 import { useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools, variant } from '../lib/schedule'
+import { answerHero, getHero, variant } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
@@ -92,7 +92,7 @@ export default function Ability({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('ability', day)
   const game = useDailyGame('ability', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.ability), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
 
   const ability = answer.abilities[variant('ability', day, 'slot', answer.abilities.length)]
   const angle = ROTATIONS[variant('ability', day, 'rot', ROTATIONS.length)]
@@ -118,7 +118,9 @@ export default function Ability({ day }: ModeProps) {
   const marks = guessed.map((h) => MARK_EMOJI[h.id === answer.id ? 'correct' : 'wrong'])
   const shareRows: string[] = []
   for (let i = 0; i < marks.length; i += SHARE_ROW) shareRows.push(marks.slice(i, i + SHARE_ROW).join(''))
-  const kept = [extra.rot && `🔄 ${L(TEXT.rotation).toLowerCase()}`, extra.blur && `🌫️ ${L(TEXT.blur).toLowerCase()}`].filter(Boolean)
+  // Only rotation counts as a challenge: it is on from the start. Blur is opt-in after the clue
+  // has already been seen sharp, so it is just extra difficulty, never a share-text badge.
+  const kept = [extra.rot && `🔄 ${L(TEXT.rotation).toLowerCase()}`].filter(Boolean)
   const shareExtra = [kept.length ? kept.join(' · ') : '', bonusDone ? `${L(TEXT.bonusShare)}: ${bonusCorrect ? '✅' : '❌'}` : '']
     .filter(Boolean)
     .join('\n')
@@ -211,7 +213,6 @@ export default function Ability({ day }: ModeProps) {
             {kept.length ? (
               <>
                 {extra.rot && <span className="dd-badge dd-badge--gold">🔄 {L(TEXT.rotation)}</span>}
-                {extra.blur && <span className="dd-badge dd-badge--gold">🌫️ {L(TEXT.blur)}</span>}
               </>
             ) : (
               <span className="dd-badge dd-badge--muted">{L(TEXT.none)}</span>
@@ -355,7 +356,7 @@ function AbilityHelp({ lang }: { lang: Lang }) {
           <li><b>Rotation</b> — on by default: the icon is turned 90°, 180° or 270°. You can switch it off any time, but not back on.</li>
           <li><b>Blur</b> — off by default. Turn it on before your first guess: the icon starts blurred by {BLUR_START} px and sharpens by 1 px after every miss.</li>
         </ul>
-        <p>The challenges you kept on until the end are added to your share text.</p>
+        <p>If you keep Rotation on until the end, it is added to your share text. Blur is just extra difficulty.</p>
         <h3>Bonus</h3>
         <p>After you find the hero, name the ability among the hero's four. One attempt — then you see its slot and description.</p>
       </>
@@ -370,7 +371,7 @@ function AbilityHelp({ lang }: { lang: Lang }) {
         <li><b>Поворот</b> — включён по умолчанию: иконка повёрнута на 90°, 180° или 270°. Выключить можно в любой момент, но включить обратно — нельзя.</li>
         <li><b>Размытие</b> — выключено по умолчанию. Включи до первой попытки: иконка размыта на {BLUR_START} px и становится чётче на 1 px после каждой ошибки.</li>
       </ul>
-      <p>Испытания, которые остались включены до конца, попадут в текст «Поделиться».</p>
+      <p>Если «Поворот» остался включён до конца, это попадёт в текст «Поделиться». Размытие — просто дополнительная сложность.</p>
       <h3>Бонус</h3>
       <p>Когда угадаешь героя, назови это умение среди его четырёх. Одна попытка — после неё откроются слот и описание умения.</p>
     </>

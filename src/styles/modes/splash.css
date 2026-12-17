@@ -320,3 +320,11 @@
     width: 4.5rem;
   }
 }
+
+/* Phones: leave room for the guess input on the first screen. */
+@media (max-width: 639.98px) {
+  .dd-splash-frame,
+  .dd-splash-zoom {
+    width: min(64vw, 300px, max(11rem, calc((100svh - 30rem) * 280 / 380)));
+  }
+}

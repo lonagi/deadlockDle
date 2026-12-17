@@ -9,13 +9,16 @@ export function currentRoute(): string {
 export function navigate(route: string): void {
   const target = `#/${route.replace(/^\/+/, '')}`
   if (window.location.hash !== target) window.location.hash = target
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  else window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 export function useRoute(): string {
   const [route, setRoute] = useState(currentRoute)
   useEffect(() => {
-    const onChange = () => setRoute(currentRoute())
+    const onChange = () => {
+      setRoute(currentRoute())
+      window.scrollTo({ top: 0 })
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])

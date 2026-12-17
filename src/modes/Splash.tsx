@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Hero, HeroImages } from '../data/types'
 import { useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, pools, variant } from '../lib/schedule'
+import { answerHero, getHero, variant } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
+import { pickFocus, type Focus } from '../lib/artFocus'
 import { ModeShell } from '../components/ModeShell'
 import { GuessInput } from '../components/GuessInput'
 import { GuessList, type GuessRow } from '../components/GuessList'
@@ -28,11 +29,6 @@ const ZOOM_STEPS = [4.2, 3.6, 3.1, 2.7, 2.35, 2.05, 1.8, 1.55, 1.35, 1.15, 1] as
 
 const zoomAt = (wrong: number): number => ZOOM_STEPS[Math.min(wrong, ZOOM_STEPS.length - 1)]
 
-/** Focus point of the zoom, in percent of the image. */
-interface Focus {
-  x: number
-  y: number
-}
 
 /** Candidate focus points for the day (all from variant()); the first one that isn't mostly transparent wins. */
 const FOCUS_CANDIDATES = 12
@@ -44,54 +40,6 @@ function focusCandidates(day: number): Focus[] {
     x: 30 + variant('splash', day, `focus-x-${i}`, 41), // 30..70 %
     y: 18 + variant('splash', day, `focus-y-${i}`, 38), // 18..55 %
   }))
-}
-
-/** Share of opaque pixels inside the window that is visible at zoom `s` around focus `f`. */
-function coverage(rgba: Uint8ClampedArray, w: number, h: number, f: Focus, s: number): number {
-  // transform-origin at the focus point keeps it in place, so the window is [f - f/s, f + (100 - f)/s].
-  const x0 = Math.max(0, Math.floor(((f.x - f.x / s) / 100) * w))
-  const x1 = Math.min(w, Math.ceil(((f.x + (100 - f.x) / s) / 100) * w))
-  const y0 = Math.max(0, Math.floor(((f.y - f.y / s) / 100) * h))
-  const y1 = Math.min(h, Math.ceil(((f.y + (100 - f.y) / s) / 100) * h))
-  let opaque = 0
-  let total = 0
-  for (let y = y0; y < y1; y += 2) {
-    for (let x = x0; x < x1; x += 2) {
-      total++
-      if (rgba[(y * w + x) * 4 + 3] > 128) opaque++
-    }
-  }
-  return total ? opaque / total : 0
-}
-
-/** Reads the image's pixels and returns the first candidate whose zoomed-in view is mostly opaque. */
-async function pickFocus(blob: Blob, candidates: Focus[]): Promise<Focus> {
-  // createImageBitmap, not HTMLImageElement.decode(): decode() can stall in background/hidden tabs.
-  const bitmap = await createImageBitmap(blob)
-  const w = bitmap.width
-  const h = bitmap.height
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx || !w || !h) {
-    bitmap.close()
-    return candidates[0]
-  }
-  ctx.drawImage(bitmap, 0, 0)
-  bitmap.close()
-  const { data } = ctx.getImageData(0, 0, w, h)
-  let best = candidates[0]
-  let bestCov = -1
-  for (const f of candidates) {
-    const cov = coverage(data, w, h, f, ZOOM_STEPS[0])
-    if (cov >= MIN_COVERAGE) return f
-    if (cov > bestCov) {
-      bestCov = cov
-      best = f
-    }
-  }
-  return best
 }
 
 interface LoadedArt {
@@ -109,7 +57,7 @@ async function loadArt(src: string, candidates: Focus[]): Promise<Omit<LoadedArt
   try {
     // Never keep the player waiting on the analysis: after 2.5 s use the first candidate.
     focus = await Promise.race([
-      pickFocus(blob, candidates),
+      pickFocus(blob, candidates, ZOOM_STEPS[0], MIN_COVERAGE),
       new Promise<Focus>((resolve) => window.setTimeout(() => resolve(candidates[0]), 2500)),
     ])
   } catch {
@@ -148,13 +96,12 @@ function useArt(src: string, candidates: Focus[]): LoadedArt | null {
 const formatZoom = (z: number, lang: Lang) =>
   `×${z.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 })}`
 
-const BW_SHARE: Localized = { ru: '⬛⬜ Чёрно-белое', en: '⬛⬜ Grayscale' }
 
 export default function Splash({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerHero('splash', day)
   const game = useDailyGame('splash', day, answer.id)
-  const candidates = useMemo(() => heroCandidates(lang, pools.splash), [lang])
+  const candidates = useMemo(() => heroCandidates(lang), [lang])
   const focusList = useMemo(() => focusCandidates(day), [day])
   const [missTick, setMissTick] = useState(0)
   const [justSolved, setJustSolved] = useState(false)
@@ -171,22 +118,20 @@ export default function Splash({ day }: ModeProps) {
   const zoom = game.solved ? 1 : zoomAt(wrong)
   const progress = (ZOOM_STEPS[0] - zoom) / (ZOOM_STEPS[0] - 1)
 
+  // Grayscale is an opt-in difficulty toggle. The art has always been seen in colour before it
+  // can be switched on, so it is never claimed as a "challenge" in the share text.
   const bw = game.state.extra.bw === true
-  /** Set once a guess was made (or the art was seen) in colour. */
-  const bwBroken = game.state.extra.bwBroken === true
-  const bwChallenge = game.solved && bw && !bwBroken
   const showGray = bw && !game.solved
 
   const onGuess = (id: number) => {
     const correct = game.addGuess(id)
-    if (!bw) game.setExtra({ bwBroken: true })
     if (correct) setJustSolved(true)
     else setMissTick((n) => n + 1)
   }
 
   const toggleBw = () => {
     const next = !bw
-    game.setExtra(next || game.guesses.length === 0 ? { bw: next } : { bw: next, bwBroken: true })
+    game.setExtra({ bw: next })
   }
 
   const rows: GuessRow[] = guessed.map((g, i) => ({
@@ -299,16 +244,8 @@ export default function Splash({ day }: ModeProps) {
           color={answer.color}
           answerCaption={L(KIND_LABEL[kind])}
           shareRows={shareRows}
-          shareExtra={bwChallenge ? L(BW_SHARE) : undefined}
         >
           <PortraitGallery images={answer.images} name={L(answer.name)} active={kind} lang={lang} />
-          {bwChallenge && (
-            <p className="dd-splash-win__bw">
-              <span className="dd-badge dd-badge--gold">
-                {lang === 'ru' ? 'Испытание «Чёрно-белое» пройдено' : 'Grayscale challenge complete'}
-              </span>
-            </p>
-          )}
         </WinPanel>
       )}
 
@@ -349,7 +286,7 @@ function SplashHelp({ lang }: { lang: Lang }) {
         </ul>
         <h3>Challenge</h3>
         <p>
-          Turn on <b>Grayscale</b> to hide the colours until you win. If it stays on for every guess, your share text says so.
+          Turn on <b>Grayscale</b> to hide the colours until you win. It only makes the puzzle harder.
         </p>
       </>
     )
@@ -365,7 +302,7 @@ function SplashHelp({ lang }: { lang: Lang }) {
       </ul>
       <h3>Испытание</h3>
       <p>
-        Включи <b>«Чёрно-белое»</b>, чтобы скрыть цвета до победы. Если режим был включён на всех попытках, это попадёт в текст «Поделиться».
+        Включи <b>«Чёрно-белое»</b>, чтобы скрыть цвета до победы. Это просто дополнительная сложность.
       </p>
     </>
   )

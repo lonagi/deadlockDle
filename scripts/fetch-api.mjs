@@ -2,27 +2,35 @@
 // deadlockDle: fetch hero / ability / shop-item data + images from the Deadlock API.
 //
 // Usage (from the project root):
-//   node scripts/fetch-api.mjs              # fetch data, download missing images
+//   node scripts/fetch-api.mjs              # fetch data, download missing or changed images
 //   node scripts/fetch-api.mjs --force      # re-download every image
 //   node scripts/fetch-api.mjs --no-images  # only rebuild data/raw/api-*.json
 //
 // Output:
 //   data/raw/api-heroes.json   (44 playable heroes + their 4 abilities)
 //   data/raw/api-items.json    (shopable upgrades)
+//   data/raw/image-sources.json (local image path -> upstream URL it was downloaded from)
 //   public/img/heroes/<slug>/{icon,card,critical,gloat,vertical,minimap,background}.webp + name.svg
 //   public/img/abilities/<heroSlug>/<slot>.webp
 //   public/img/items/<slug>.webp  and  public/img/items/shop/<slug>.webp
 //
+// Image files are keyed by path (abilities by slot, heroes/items by slug), so an existing file is
+// reused only when image-sources.json says it came from the same upstream URL; when Valve swaps
+// an ability in a slot or changes art (new URL), the file is downloaded again. File size/content
+// is deliberately not compared: scripts/optimize-images.mjs downscales some files afterwards.
+// If image-sources.json does not exist yet, files already on disk are trusted as-is and recorded.
+//
 // Only Node built-ins are used. Downloaded files are treated as untrusted data:
 // they are written to disk after a magic-byte check and never executed.
 
-import { mkdir, writeFile, rename, stat, unlink } from 'node:fs/promises';
+import { mkdir, writeFile, rename, stat, unlink, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const RAW_DIR = path.join(ROOT, 'data', 'raw');
+const SOURCES_FILE = path.join(RAW_DIR, 'image-sources.json');
 
 const API = 'https://api.deadlock-api.com/v1/assets';
 const USER_AGENT = 'deadlockDle-data-fetcher/0.1';
@@ -153,13 +161,48 @@ function pickImage(obj, base) {
 // ---------------------------------------------------------------- downloads
 
 const downloads = []; // {url, rel}
-const stats = { downloaded: 0, skipped: 0, failed: [], suspicious: [] };
+const stats = { downloaded: 0, refreshed: [], skipped: 0, failed: [], suspicious: [] };
+
+/** Previous image-sources.json (rel -> url), or null when it does not exist yet (bootstrap). */
+let prevSources = null;
+/** rel -> url of every file on disk after this run; written back to image-sources.json. */
+const sources = new Map();
+
+async function loadSources() {
+  let text;
+  try {
+    text = await readFile(SOURCES_FILE, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+  let files;
+  try {
+    files = JSON.parse(text.replace(/^\uFEFF/, '')).files;
+  } catch (err) {
+    throw new Error(`data/raw/image-sources.json is not valid JSON (${err.message}); delete it to re-bootstrap or run with --force`);
+  }
+  if (!files || typeof files !== 'object') throw new Error('data/raw/image-sources.json: "files" object missing; delete it to re-bootstrap or run with --force');
+  return new Map(Object.entries(files).filter(([, v]) => typeof v === 'string'));
+}
+
+async function writeSources() {
+  const files = Object.fromEntries([...sources].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const out = {
+    notes: 'Written by scripts/fetch-api.mjs. Local image path (relative to public/) -> upstream URL the file was downloaded from. An existing file is re-downloaded when its upstream URL changes.',
+    count: sources.size,
+    files,
+  };
+  await writeFile(SOURCES_FILE, JSON.stringify(out, null, 2) + '\n');
+}
 
 /** Register an image download; returns the relative web path (no leading slash). */
 function queueImage(src, relNoExt) {
   if (!src) return null;
   const rel = `${relNoExt}.${src.ext}`;
-  downloads.push({ url: src.url, rel });
+  const queued = downloads.find((d) => d.rel === rel);
+  if (!queued) downloads.push({ url: src.url, rel });
+  else if (queued.url !== src.url) console.warn(`  two images map to ${rel}; keeping ${queued.url}, ignoring ${src.url}`);
   return rel;
 }
 
@@ -183,9 +226,16 @@ async function exists(file) {
 
 async function downloadOne({ url, rel }) {
   const dest = path.join(PUBLIC_DIR, ...rel.split('/'));
-  if (!FORCE && (await exists(dest))) {
-    stats.skipped++;
-    return;
+  const onDisk = await exists(dest);
+  if (!FORCE && onDisk) {
+    // No manifest yet (first run after it was introduced): trust the file and record its source.
+    const knownUrl = prevSources ? prevSources.get(rel) : url;
+    if (knownUrl === url) {
+      sources.set(rel, url);
+      stats.skipped++;
+      return;
+    }
+    stats.refreshed.push(rel); // upstream URL changed (or unknown): download again
   }
   try {
     const res = await fetchWithRetry(url);
@@ -199,9 +249,12 @@ async function downloadOne({ url, rel }) {
     const tmp = `${dest}.part`;
     await writeFile(tmp, buf);
     await rename(tmp, dest);
+    sources.set(rel, url);
     stats.downloaded++;
   } catch (err) {
     stats.failed.push({ rel, url, error: String(err.message || err) });
+    // The old file (if any) is still on disk: keep describing it, so the next run retries.
+    if (onDisk && prevSources?.has(rel)) sources.set(rel, prevSources.get(rel));
     try {
       await unlink(`${dest}.part`);
     } catch {
@@ -450,9 +503,16 @@ async function main() {
 
   // ---------------- downloads
   if (!NO_IMAGES) {
+    prevSources = await loadSources();
+    if (!prevSources) console.log('  data/raw/image-sources.json not found: trusting images already on disk and recording their sources');
     console.log(`Downloading ${downloads.length} images (concurrency ${CONCURRENCY}${FORCE ? ', --force' : ''})...`);
     await pool(downloads, CONCURRENCY, downloadOne);
-    console.log(`  downloaded ${stats.downloaded}, skipped (already present) ${stats.skipped}, failed ${stats.failed.length}`);
+    await writeSources();
+    console.log(
+      `  downloaded ${stats.downloaded} (${stats.refreshed.length} replaced because the upstream image changed), ` +
+        `skipped (unchanged) ${stats.skipped}, failed ${stats.failed.length}`,
+    );
+    for (const rel of stats.refreshed) console.log(`  upstream changed: ${rel}`);
     for (const f of stats.failed) console.warn(`  FAILED ${f.rel}: ${f.error}`);
     if (stats.suspicious.length) console.warn(`  SVGs with script-like content (use only via <img>): ${stats.suspicious.join(', ')}`);
     // Null-out paths that could not be downloaded so the app never references a missing file.

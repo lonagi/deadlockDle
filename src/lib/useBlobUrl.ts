@@ -23,7 +23,12 @@ export function useBlobUrl(src: string | null | undefined): string | null {
       })
     return () => {
       alive = false
-      if (made) URL.revokeObjectURL(made)
+      if (made) {
+        const revoked = made
+        URL.revokeObjectURL(revoked)
+        // Forget the revoked URL so re-opening the same asset doesn't render a dead blob.
+        setLoaded((cur) => (cur && cur.url === revoked ? null : cur))
+      }
     }
   }, [src])
   return src && loaded && loaded.src === src ? loaded.url : null
