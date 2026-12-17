@@ -91,8 +91,9 @@ export default function Classic({ day }: ModeProps) {
   const ability = answer.abilities.length ? answer.abilities[variant('classic', day, 'ability', answer.abilities.length)] : undefined
   const artSrc = answer.images.card || answer.images.critical || answer.images.gloat
   // Clue images go through blob: URLs so the hero slug in the file path never reaches the DOM.
-  const abilityUrl = useBlobUrl(ability ? asset(ability.icon) : null)
-  const artUrl = useBlobUrl(artSrc ? asset(artSrc) : null)
+  // Loaded only once the clue is opened, so the network log doesn't show the hero before that.
+  const abilityUrl = useBlobUrl(ability && hint === 'ability' ? asset(ability.icon) : null)
+  const artUrl = useBlobUrl(artSrc && hint === 'art' ? asset(artSrc) : null)
   const artFocus = {
     x: 25 + variant('classic', day, 'art-x', 50),
     y: 15 + variant('classic', day, 'art-y', 40),
