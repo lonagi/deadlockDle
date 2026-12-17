@@ -9,10 +9,23 @@
     <meta property="og:title" content="deadlockDle — угадай героя Deadlock" />
     <meta property="og:description" content="Ежедневные квизы по Deadlock в стиле Loldle. Новые загадки каждый день." />
     <meta property="og:type" content="website" />
+    <style>
+      .dd-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#110f0e;color:#ffefd7;font-family:Georgia,'Times New Roman',serif}
+      .dd-boot__mark{font-size:2.4rem;font-weight:800;letter-spacing:-.02em}
+      .dd-boot__mark em{color:#efe0be;font-style:italic}
+      .dd-boot__text{font:500 .85rem system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a8580;animation:dd-boot-pulse 1.2s ease-in-out infinite}
+      @keyframes dd-boot-pulse{50%{opacity:.4}}
+    </style>
     <title>deadlockDle — угадай героя Deadlock</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app script runs (React replaces it), so a slow first load isn't a blank page. -->
+      <div class="dd-boot" aria-busy="true">
+        <div class="dd-boot__mark">deadlock<em>Dle</em></div>
+        <div class="dd-boot__text">Загрузка… · Loading…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -97,9 +97,8 @@
   padding: var(--dd-space-1) var(--dd-space-2);
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-pill);
-  background: rgb(22 20 18 / 0.78);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* solid instead of backdrop-filter: cheaper to paint on low-end devices */
+  background: rgb(22 20 18 / 0.94);
 }
 
 .dd-toolbar__puzzle {
@@ -413,5 +412,49 @@
   }
   .dd-mode .dd-search__submit {
     width: var(--dd-btn-h);
+  }
+}
+
+.dd-crash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+}
+
+@media (max-width: 639.98px) {
+  /* Home cards: keep a one-line description on phones so "Art"/"Emoji" are self-explanatory. */
+  .dd-home__modes .dd-nav-mode__desc {
+    display: block;
+    grid-column: 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dd-home__modes {
+    grid-template-columns: 1fr;
+  }
+  /* Mode bar: all 8 buttons (incl. Home) in one row. */
+  .dd-modebar {
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dd-modebar__home {
+    display: grid;
+  }
+  .dd-modebar .dd-nav-mode__item {
+    padding: 3px;
+  }
+  .dd-modebar .dd-nav-mode__icon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+/* Narrow phones: the other-language name next to each suggestion squeezes long names. */
+@media (max-width: 419.98px) {
+  .dd-autocomplete__meta {
+    display: none;
   }
 }

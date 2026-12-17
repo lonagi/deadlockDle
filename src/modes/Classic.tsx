@@ -151,7 +151,9 @@ export default function Classic({ day }: ModeProps) {
       prompt={
         <>
           <h1 className="dd-h3">{lang === 'ru' ? 'Угадай сегодняшнего героя Deadlock!' : "Guess today's Deadlock hero!"}</h1>
-          <p className="dd-muted">{lang === 'ru' ? 'Введите любого героя, чтобы начать.' : 'Type any hero to begin.'}</p>
+          {game.guesses.length === 0 && (
+            <p className="dd-muted">{lang === 'ru' ? 'Введите любого героя, чтобы начать.' : 'Type any hero to begin.'}</p>
+          )}
           {hints.length > 0 && (
             <div className="dd-hints">
               {hints.map((h) => {

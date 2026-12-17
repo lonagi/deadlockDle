@@ -1,15 +1,23 @@
-/* Item mode ("Предмет") — guess the shop item from its blurred shop picture.
-   Builds on theme.css (.dd-clue, .dd-board/.dd-tile, .dd-item, .dd-badge, .dd-progress). */
+/* Item mode ("Предмет") — guess the shop item from a zoomed-in, grayscale crop of its shop picture.
+   Builds on theme.css (.dd-clue, .dd-board/.dd-tile, .dd-item, .dd-badge, .dd-progress, .dd-label). */
 
 /* ---------- clue picture ---------- */
+/* The art is a CSS background on a div inside the well, scaled around a per-day focus point via
+   --dd-item-mode-zoom / --dd-item-mode-fx / --dd-item-mode-fy; the well clips it to a square.
+   Grayscale (--dd-item-mode-gray: 1) until the colour step, full colour once solved. */
+.dd-item-mode-frame,
+.dd-item-mode-status {
+  width: clamp(10rem, 52vw, 14rem);
+  /* On short phones keep the frame, zoom meter and guess input on one screen. */
+  width: min(52vw, 14rem, max(9rem, calc(100svh - 30rem)));
+}
 .dd-item-mode-frame {
   /* Neutral brass until solved; set to the category rgb afterwards (never before — it would leak the category). */
   --dd-item-mode-rgb: var(--dd-primary-rgb);
   position: relative;
-  width: clamp(9.5rem, 44vw, 12.5rem);
+  isolation: isolate;
   aspect-ratio: 1;
   margin-top: var(--dd-space-1);
-  padding: 6px;
   border: 1px solid rgb(var(--dd-item-mode-rgb) / 0.45);
   border-radius: var(--dd-radius-lg);
   background:
@@ -32,70 +40,112 @@
     0 0 32px -6px rgb(var(--dd-item-mode-rgb) / 0.55),
     0 14px 36px rgba(0, 0, 0, 0.55);
 }
-/* Well that clips the blurred picture (a CSS blur fades the edges; the oversized
-   art box below pushes that fade outside the well). */
-.dd-item-mode-frame::before {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: var(--dd-radius-md);
-  background: var(--dd-bg-deep);
-}
-.dd-item-mode-art {
+
+/* Square window onto the art: its box is exactly the picture, so the crop matches artFocus's maths. */
+.dd-item-mode-frame__well {
   position: absolute;
   inset: 6px;
   overflow: hidden;
   border-radius: var(--dd-radius-md);
+  background: var(--dd-bg-deep);
   isolation: isolate;
 }
-.dd-item-mode-art::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--dd-blur, 0px) * -2);
-  background-image: inherit;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  filter: grayscale(var(--dd-item-mode-gray, 1)) blur(var(--dd-blur, 0px));
-  opacity: 0;
-  transition:
-    filter 700ms var(--dd-ease),
-    inset 700ms var(--dd-ease),
-    opacity 300ms var(--dd-ease);
-}
-.dd-item-mode-art.is-loaded::before {
-  opacity: 1;
-}
-/* The art element itself only carries the background-image for ::before to inherit. */
-.dd-item-mode-art {
-  background-size: 0 0;
-  background-repeat: no-repeat;
-}
 /* faint vignette + grain over the picture */
-.dd-item-mode-art::after {
+.dd-item-mode-frame__well::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 45%, transparent 55%, rgb(11 10 9 / 0.45) 100%),
-    var(--dd-noise);
-  opacity: 0.6;
-  mix-blend-mode: multiply;
+  z-index: 2;
   pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 60%, rgb(11 10 9 / 0.4) 100%),
+    var(--dd-noise);
+  opacity: 0.55;
+  mix-blend-mode: multiply;
 }
-.dd-item-mode-frame.is-solved .dd-item-mode-art::after {
-  opacity: 0.25;
+.dd-item-mode-frame.is-solved .dd-item-mode-frame__well::after {
+  opacity: 0.2;
 }
 
-.dd-item-mode-status {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--dd-space-2);
-  width: min(100%, 12.5rem);
+.dd-item-mode-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  transform: scale(var(--dd-item-mode-zoom, 1));
+  transform-origin: var(--dd-item-mode-fx, 50%) var(--dd-item-mode-fy, 50%);
+  filter: grayscale(var(--dd-item-mode-gray, 1)) contrast(calc(1 + var(--dd-item-mode-gray, 1) * 0.06));
+  transition:
+    transform 900ms var(--dd-ease-out),
+    filter 700ms var(--dd-ease);
+  animation: dd-fade-in 400ms var(--dd-ease) both;
 }
-.dd-item-mode-progress {
-  width: 100%;
+
+/* Loading shimmer while the picture and its focus point are prepared (same look as .dd-skeleton). */
+.dd-item-mode-frame.is-loading .dd-item-mode-frame__well::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 1;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(163 163 163 / 0.1), transparent);
+  animation: dd-sweep 1.6s var(--dd-ease-in-out) infinite;
+}
+
+/* Red flash on a wrong guess (remounted with a new key each miss). */
+.dd-item-mode-frame__miss {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px var(--dd-wrong-edge),
+    inset 0 0 36px rgb(var(--dd-wrong-rgb) / 0.45);
+  animation: dd-item-mode-miss 900ms var(--dd-ease) both;
+}
+
+/* Right after the winning guess: slower pull-back to the whole picture + a short glow. */
+.dd-item-mode-frame.is-revealing .dd-item-mode-art {
+  transition:
+    transform 1400ms var(--dd-ease-out),
+    filter 900ms var(--dd-ease);
+}
+.dd-item-mode-frame.is-revealing {
+  animation: dd-item-mode-glow 1.8s var(--dd-ease-in-out) 200ms both;
+}
+
+/* ---------- zoom meter + colour badge ---------- */
+.dd-item-mode-status {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--dd-space-2);
+}
+.dd-item-mode-status__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dd-space-2);
+}
+.dd-item-mode-status__zoom {
+  font-family: var(--dd-font-mono);
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dd-souls);
+}
+.dd-item-mode-status .dd-badge {
+  justify-self: center;
+}
+
+/* ---------- dropdown ---------- */
+/* Shop art is opaque and square: show it edge to edge, with a hairline instead of the hero tint. */
+.dd-autocomplete__avatar.dd-item-mode-avatar {
+  border-color: rgb(0 0 0 / 0.55);
+  box-shadow: 0 0 0 1px rgb(var(--dd-primary-rgb) / 0.12);
 }
 
 /* ---------- guess board ---------- */
@@ -127,9 +177,8 @@
   text-align: left;
   hyphens: manual;
 }
-.dd-item-mode-name--weapon { --dd-item-mode-cat: var(--dd-weapon-rgb); }
-.dd-item-mode-name--vitality { --dd-item-mode-cat: var(--dd-vitality-rgb); }
-.dd-item-mode-name--spirit { --dd-item-mode-cat: var(--dd-spirit-rgb); }
+/* The name tile stays neutral (gold): category colours like vitality green would read as a
+   "correct" verdict next to the real verdict tiles. The Category column carries the colour. */
 .dd-item-mode-name::after {
   opacity: 0.08;
 }
@@ -152,6 +201,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* fallback for an item without shop art: its white glyph on a dark tile */
+.dd-item-mode-name__art.is-glyph {
+  padding: 3px;
+  background: var(--dd-bg-deep);
+}
+.dd-item-mode-name__art.is-glyph img {
+  object-fit: contain;
 }
 .dd-item-mode-name__text {
   display: -webkit-box;
@@ -280,6 +337,28 @@
 }
 .dd-item-mode-win {
   display: contents;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes dd-item-mode-miss {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dd-item-mode-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  45% {
+    filter: brightness(1.18);
+  }
 }
 
 /* ---------- mobile ---------- */

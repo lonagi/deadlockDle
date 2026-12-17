@@ -1,11 +1,14 @@
 import '../styles/modes/item.css'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { items as ALL_ITEMS } from '../data'
 import type { Item as ShopItem, ItemCategory } from '../data/types'
 import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerItem, getItem } from '../lib/schedule'
+import { answerItem, getItem, variant } from '../lib/schedule'
 import { itemCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
+import { useBlobUrl } from '../lib/useBlobUrl'
+import { pickFocus, type Focus } from '../lib/artFocus'
 import { compareExact, compareNumber, type Verdict } from '../lib/compare'
 import { ITEM_CATEGORY_LABEL } from '../lib/labels'
 import { MARK_EMOJI } from '../lib/share'
@@ -14,12 +17,24 @@ import { GuessInput } from '../components/GuessInput'
 import { WinPanel } from '../components/WinPanel'
 import type { ModeProps } from './registry'
 
-/** Blur (px) of the clue picture after N wrong guesses; the last value is reached after 8 misses. */
-const ITEM_BLUR = [16, 12, 9, 7, 5, 3.5, 2, 1, 0] as const
+/** Zoom of the clue picture after N wrong guesses (the last value repeats): a close-up that pulls back to the whole picture. */
+const ITEM_ZOOM = [5, 4.2, 3.5, 2.9, 2.4, 2, 1.7, 1.4, 1.2, 1] as const
+const zoomAt = (wrong: number): number => ITEM_ZOOM[Math.min(wrong, ITEM_ZOOM.length - 1)]
 /** Wrong guesses after which the clue picture turns from grayscale to colour. */
-const ITEM_COLOR_AT = 4
-/** Transparent 1×1 SVG: an empty avatar tile (asset() passes data: URLs through unchanged). */
-const BLANK_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E"
+const ITEM_COLOR_AT = 3
+
+/** Candidate focus points for the day (all from variant()); see chooseFocus(). */
+const FOCUS_CANDIDATES = 12
+/** Share of opaque pixels the first (most zoomed-in) view must have (shop art is opaque, so this is a safety net). */
+const MIN_COVERAGE = 0.65
+/**
+ * Luminance standard deviation (0–255) the first view needs, so the close-up shows part of the drawing
+ * and not a patch of the flat tile background (which would be a plain grey square).
+ */
+const MIN_DETAIL = 26
+
+/** Every item has its own coloured shop art; if one ever lacks it, the dropdown falls back to dark glyph tiles. */
+const ALL_HAVE_SHOP_ART = ALL_ITEMS.every((it) => !!it.shopImage)
 
 /** Category hues for the win panel tint (same values as --dd-weapon / --dd-vitality / --dd-spirit in theme.css). */
 const CATEGORY_HEX: Record<ItemCategory, string> = {
@@ -43,6 +58,11 @@ const tierShort = (tier: number, lang: Lang): string => `${lang === 'ru' ? 'Т' 
 const tierLong = (tier: number, lang: Lang): string => `${lang === 'ru' ? 'Тир' : 'Tier'} ${tier}`
 const categoryLabel = (c: ItemCategory, lang: Lang): string => ITEM_CATEGORY_LABEL[c]?.[lang] ?? c
 const typeLabel = (it: ShopItem, lang: Lang): string => (it.isActive ? TYPE_LABEL.active : TYPE_LABEL.passive)[lang]
+/** Picture used for an item in lists: the unique coloured shop art, else the generic glyph. */
+const itemArt = (it: ShopItem): string => it.shopImage ?? it.icon
+
+const formatZoom = (z: number, lang: Lang): string =>
+  `×${z.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 })}`
 
 interface Column {
   key: 'category' | 'tier' | 'type'
@@ -75,37 +95,6 @@ function columnText(key: Column['key'], it: ShopItem, lang: Lang): string {
   return typeLabel(it, lang)
 }
 
-/**
- * The clue picture is loaded as a blob: URL, so the item slug never appears in the DOM
- * (style attribute) or in "open image in new tab" before the puzzle is solved.
- * Falls back to the plain URL if fetching fails.
- */
-function useHiddenImageUrl(src: string): string | null {
-  const [loaded, setLoaded] = useState<{ src: string; url: string } | null>(null)
-  useEffect(() => {
-    if (!src) return
-    let cancelled = false
-    let objectUrl: string | null = null
-    const ctrl = new AbortController()
-    fetch(src, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((blob) => {
-        if (cancelled) return
-        objectUrl = URL.createObjectURL(blob)
-        setLoaded({ src, url: objectUrl })
-      })
-      .catch(() => {
-        if (!cancelled) setLoaded({ src, url: src })
-      })
-    return () => {
-      cancelled = true
-      ctrl.abort()
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
-    }
-  }, [src])
-  return loaded && loaded.src === src ? loaded.url : null
-}
-
 /** "+13m" / "-1.5s" → "+13 м" / "-1,5 с" in Russian (the data has English units and decimal points). */
 function localizeStat(text: string, lang: Lang): string {
   if (lang !== 'ru') return text
@@ -115,48 +104,179 @@ function localizeStat(text: string, lang: Lang): string {
     .replace(/(\d)\s?s\b/g, '$1 с')
 }
 
+// ---------------------------------------------------------------------------
+// Clue: a zoomed-in crop of the answer's shop art
+// ---------------------------------------------------------------------------
+
+function focusCandidates(day: number): Focus[] {
+  return Array.from({ length: FOCUS_CANDIDATES }, (_, i) => ({
+    // At ×5 the visible window spans 20–80 % of the tile: the drawing, not the frame edge.
+    x: 25 + variant('item', day, `focus-x-${i}`, 51), // 25..75 %
+    y: 25 + variant('item', day, `focus-y-${i}`, 51), // 25..75 %
+  }))
+}
+
+interface Luma {
+  lum: Float32Array
+  w: number
+  h: number
+}
+
+async function readLuma(blob: Blob): Promise<Luma | null> {
+  const bitmap = await createImageBitmap(blob)
+  const w = bitmap.width
+  const h = bitmap.height
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx || !w || !h) {
+    bitmap.close()
+    return null
+  }
+  ctx.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  const { data } = ctx.getImageData(0, 0, w, h)
+  const lum = new Float32Array(w * h)
+  for (let i = 0; i < lum.length; i++) {
+    lum[i] = 0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] + 0.0722 * data[i * 4 + 2]
+  }
+  return { lum, w, h }
+}
+
+/** Luminance spread inside the window visible at zoom `s` around focus `f` (same window as artFocus.coverage). */
+function detailAt({ lum, w, h }: Luma, f: Focus, s: number): number {
+  const x0 = Math.max(0, Math.floor(((f.x - f.x / s) / 100) * w))
+  const x1 = Math.min(w, Math.ceil(((f.x + (100 - f.x) / s) / 100) * w))
+  const y0 = Math.max(0, Math.floor(((f.y - f.y / s) / 100) * h))
+  const y1 = Math.min(h, Math.ceil(((f.y + (100 - f.y) / s) / 100) * h))
+  let n = 0
+  let sum = 0
+  let sumSq = 0
+  for (let y = y0; y < y1; y += 2) {
+    for (let x = x0; x < x1; x += 2) {
+      const v = lum[y * w + x]
+      n++
+      sum += v
+      sumSq += v * v
+    }
+  }
+  if (!n) return 0
+  const mean = sum / n
+  return Math.sqrt(Math.max(0, sumSq / n - mean * mean))
+}
+
+/**
+ * The day's focus point: the variant() candidates whose close-up shows enough of the drawing come first
+ * (else all of them, most detailed first), then pickFocus() takes the first one that isn't mostly transparent.
+ * Pure function of the day and the image, so every player gets the same crop.
+ */
+async function chooseFocus(blob: Blob, candidates: Focus[]): Promise<Focus> {
+  let ordered = candidates
+  try {
+    const luma = await readLuma(blob)
+    if (luma) {
+      const scored = candidates.map((f) => ({ f, d: detailAt(luma, f, ITEM_ZOOM[0]) }))
+      const rich = scored.filter((c) => c.d >= MIN_DETAIL).map((c) => c.f)
+      ordered = rich.length ? rich : [...scored].sort((a, b) => b.d - a.d).map((c) => c.f)
+    }
+  } catch {
+    /* keep the variant() order */
+  }
+  return pickFocus(blob, ordered, ITEM_ZOOM[0], MIN_COVERAGE)
+}
+
+interface Clue {
+  /** blob: URL from useBlobUrl, so the item slug never shows up in the DOM. */
+  url: string
+  focus: Focus
+}
+
+/** Picks the focus point for an already-loaded clue picture; null until it is known (the art stays hidden meanwhile). */
+function useClue(url: string | null, candidates: Focus[]): Clue | null {
+  const [clue, setClue] = useState<Clue | null>(null)
+  useEffect(() => {
+    if (!url) return
+    let alive = true
+    const analysed = fetch(url)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((blob) => chooseFocus(blob, candidates))
+    // Never keep the player waiting on the analysis: after 2.5 s use the first candidate.
+    let timer = 0
+    const fallback = new Promise<Focus>((resolve) => {
+      timer = window.setTimeout(() => resolve(candidates[0]), 2500)
+    })
+    Promise.race([analysed, fallback])
+      .catch(() => candidates[0])
+      .then((focus) => {
+        if (alive) setClue({ url, focus })
+      })
+    return () => {
+      alive = false
+      window.clearTimeout(timer)
+    }
+  }, [url, candidates])
+  return url && clue && clue.url === url ? clue : null
+}
+
 export default function Item({ day }: ModeProps) {
   const { t, L, lang } = useI18n()
   const answer = answerItem(day)
   const game = useDailyGame('item', day, answer.id)
   // Only the row added in this session flips in; rows restored from storage render static.
   const [freshId, setFreshId] = useState<number | null>(null)
+  const [missTick, setMissTick] = useState(0)
+  const [justSolved, setJustSolved] = useState(false)
 
-  // Shop-kind icons ARE the coloured shop art (= the clue picture), so they must not appear in the
-  // dropdown; they get an empty dark tile instead, which keeps the names aligned with the glyph rows.
+  // Every item shows its own shop picture, like champion icons on Loldle. The clue is only a
+  // grayscale close-up of the answer's picture, so the list can't be matched at a glance.
   const candidates = useMemo(
-    // No pictures in the dropdown: shop art is the clue itself, and the generic glyphs often repeat
-    // the clue's central symbol, so either would let players match the blurred picture visually.
-    () => itemCandidates(lang).map((c) => ({ ...c, icon: BLANK_AVATAR })),
+    () => itemCandidates(lang).map((c) => {
+      const it = getItem(c.id)
+      return it ? { ...c, icon: itemArt(it) } : c
+    }),
     [lang],
   )
 
   const guessed = game.guesses.map((id) => getItem(id)).filter((it): it is ShopItem => !!it)
   const yesterday = day > 0 ? answerItem(day - 1) : undefined
 
-  const misses = game.solved ? game.guesses.length - 1 : game.guesses.length
-  const step = Math.min(misses, ITEM_BLUR.length - 1)
-  const blur = game.solved ? 0 : ITEM_BLUR[step]
-  const colored = game.solved || misses >= ITEM_COLOR_AT
-  const colorIn = ITEM_COLOR_AT - misses
+  const wrong = game.solved ? game.guesses.length - 1 : game.guesses.length
+  const zoom = game.solved ? 1 : zoomAt(wrong)
+  const progress = (ITEM_ZOOM[0] - zoom) / (ITEM_ZOOM[0] - 1)
+  const colored = game.solved || wrong >= ITEM_COLOR_AT
+  const colorIn = ITEM_COLOR_AT - wrong
 
-  const artPath = answer.shopImage ?? answer.icon
-  const hiddenUrl = useHiddenImageUrl(game.solved ? '' : asset(artPath))
-  const clueUrl = game.solved ? asset(artPath) : hiddenUrl
+  const artPath = itemArt(answer)
+  const focusList = useMemo(() => focusCandidates(day), [day])
+  const clueUrl = useBlobUrl(asset(artPath))
+  const clue = useClue(clueUrl, focusList)
 
   const onGuess = (id: number) => {
     setFreshId(id)
-    game.addGuess(id)
+    if (game.addGuess(id)) setJustSolved(true)
+    else setMissTick((n) => n + 1)
   }
 
   const shareRows = guessed.map((g) => ITEM_COLUMNS.map((c) => MARK_EMOJI[c.verdict(g, answer).mark]).join(''))
   const lastId = game.guesses[game.guesses.length - 1]
 
-  const clueStyle = {
-    '--dd-blur': `${blur}px`,
+  const frameStyle = {
+    '--dd-item-mode-zoom': zoom,
+    '--dd-item-mode-fx': `${clue?.focus.x ?? 50}%`,
+    '--dd-item-mode-fy': `${clue?.focus.y ?? 50}%`,
     '--dd-item-mode-gray': colored ? 0 : 1,
     ...(game.solved ? { '--dd-item-mode-rgb': `var(--dd-${answer.category}-rgb)` } : null),
   } as CSSProperties
+
+  const frameClass = [
+    'dd-item-mode-frame',
+    clue ? '' : 'is-loading',
+    game.solved ? 'is-solved' : '',
+    justSolved ? 'is-revealing' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <ModeShell
@@ -167,33 +287,36 @@ export default function Item({ day }: ModeProps) {
         <>
           <h1 className="dd-h3">{lang === 'ru' ? 'Угадай сегодняшний предмет из магазина!' : "Guess today's shop item!"}</h1>
           <p className="dd-muted">
-            {lang === 'ru' ? 'Картинка становится чётче с каждой попыткой.' : 'The picture gets sharper with every guess.'}
+            {lang === 'ru'
+              ? 'Это кусочек картинки предмета. Каждая ошибка отдаляет её.'
+              : "This is a close-up of the item's picture. Every wrong guess zooms out."}
           </p>
-          <div className={`dd-item-mode-frame${game.solved ? ' is-solved' : ''}`} style={clueStyle}>
-            <div
-              className={`dd-item-mode-art${clueUrl ? ' is-loaded' : ''}`}
-              style={clueUrl ? { backgroundImage: `url(${clueUrl})` } : undefined}
-              role="img"
-              aria-label={
-                game.solved
-                  ? L(answer.name)
-                  : lang === 'ru'
-                    ? 'Размытое изображение предмета'
-                    : 'Blurred item picture'
-              }
-            />
+          <div
+            className={frameClass}
+            style={frameStyle}
+            role="img"
+            aria-label={
+              game.solved
+                ? L(answer.name)
+                : lang === 'ru'
+                  ? 'Фрагмент картинки предмета'
+                  : "Fragment of the item's picture"
+            }
+          >
+            <div className="dd-item-mode-frame__well" aria-hidden="true">
+              {clue && <div className="dd-item-mode-art" style={{ backgroundImage: `url(${clue.url})` }} />}
+            </div>
+            {missTick > 0 && <span key={missTick} className="dd-item-mode-frame__miss" aria-hidden="true" />}
           </div>
           {!game.solved && (
             <div className="dd-item-mode-status">
-              <div
-                className="dd-progress dd-item-mode-progress"
-                style={{ '--dd-progress': step / (ITEM_BLUR.length - 1) } as CSSProperties}
-                role="progressbar"
-                aria-label={lang === 'ru' ? 'Чёткость картинки' : 'Picture clarity'}
-                aria-valuemin={0}
-                aria-valuemax={ITEM_BLUR.length - 1}
-                aria-valuenow={step}
-              >
+              <div className="dd-item-mode-status__row">
+                <span className="dd-label">{lang === 'ru' ? 'Приближение' : 'Zoom'}</span>
+                <span className="dd-item-mode-status__zoom" aria-live="polite">
+                  {formatZoom(zoom, lang)}
+                </span>
+              </div>
+              <div className="dd-progress" style={{ '--dd-progress': progress } as CSSProperties} aria-hidden="true">
                 <div className="dd-progress__bar" />
               </div>
               <span className={`dd-badge dd-badge--pill ${colored ? 'dd-badge--gold' : 'dd-badge--muted'}`}>
@@ -210,11 +333,7 @@ export default function Item({ day }: ModeProps) {
         </>
       }
       help={<ItemHelp lang={lang} />}
-      yesterday={
-        yesterday
-          ? { label: t('yesterdayItem'), name: L(yesterday.name), icon: yesterday.shopImage ?? yesterday.icon }
-          : undefined
-      }
+      yesterday={yesterday ? { label: t('yesterdayItem'), name: L(yesterday.name), icon: itemArt(yesterday) } : undefined}
     >
       {!game.solved && (
         <GuessInput
@@ -222,7 +341,7 @@ export default function Item({ day }: ModeProps) {
           excluded={game.guesses}
           onGuess={onGuess}
           placeholder={t('placeholderItem')}
-          avatarClassName="is-glyph"
+          avatarClassName={ALL_HAVE_SHOP_ART ? 'dd-item-mode-avatar' : 'is-glyph'}
         />
       )}
 
@@ -268,8 +387,8 @@ export default function Item({ day }: ModeProps) {
                   role="cell"
                   title={L(g.name)}
                 >
-                  <span className="dd-item-mode-name__art" aria-hidden="true">
-                    <img src={asset(g.shopImage ?? g.icon)} alt="" loading="lazy" />
+                  <span className={`dd-item-mode-name__art${g.shopImage ? '' : ' is-glyph'}`} aria-hidden="true">
+                    <img src={asset(itemArt(g))} alt="" loading="lazy" />
                   </span>
                   <span className="dd-item-mode-name__text">{L(g.name)}</span>
                 </div>
@@ -384,18 +503,25 @@ function Legend({ lang }: { lang: Lang }) {
 }
 
 function ItemHelp({ lang }: { lang: Lang }) {
+  const steps = ITEM_ZOOM.length - 1
   if (lang === 'en') {
     return (
       <>
         <p>Guess today's item from the Deadlock shop. A new item every day at midnight Moscow time (UTC+3).</p>
-        <p>
-          You see the item's shop picture — blurred and in black and white. Every wrong guess makes it sharper, and after{' '}
-          {ITEM_COLOR_AT} wrong guesses it turns to colour (the colour gives away the category).
-        </p>
+        <ul>
+          <li>
+            You see a close-up of the item's shop picture at {formatZoom(ITEM_ZOOM[0], 'en')} zoom, in black and white.
+          </li>
+          <li>Every wrong guess zooms the picture out; after {steps} misses the whole picture is visible.</li>
+          <li>
+            After {ITEM_COLOR_AT} wrong guesses the picture turns to colour (the colour also hints at the category).
+          </li>
+          <li>The suggestion list shows every item's shop picture — compare its shapes with the fragment.</li>
+        </ul>
         <p>Each guess also shows how its properties compare to the answer:</p>
         <ul>
           <li><b className="dd-c-correct">Green</b> — exact match.</li>
-          <li><b className="dd-c-wrong">Red</b> — no match. ⬆️⬇️ arrows on the tier show whether the answer's tier is higher or lower.</li>
+          <li><b className="dd-c-wrong">Red</b> — no match. The ↑ / ↓ arrow on the tier shows whether the answer's tier is higher or lower.</li>
         </ul>
         <h3>Columns</h3>
         <ul>
@@ -410,14 +536,18 @@ function ItemHelp({ lang }: { lang: Lang }) {
   return (
     <>
       <p>Угадай сегодняшний предмет из магазина Deadlock. Новый предмет — каждый день в полночь по Москве (UTC+3).</p>
-      <p>
-        Перед тобой картинка предмета из магазина — размытая и чёрно-белая. С каждой ошибкой она становится чётче, а после{' '}
-        {ITEM_COLOR_AT} неверных попыток появляется цвет (а с ним и подсказка о категории).
-      </p>
+      <ul>
+        <li>
+          Перед тобой кусочек картинки предмета из магазина — в приближении {formatZoom(ITEM_ZOOM[0], 'ru')} и чёрно-белый.
+        </li>
+        <li>Каждая неверная попытка отдаляет картинку; после {steps} промахов она видна целиком.</li>
+        <li>После {ITEM_COLOR_AT} неверных попыток появляется цвет (а с ним и подсказка о категории).</li>
+        <li>В списке подсказок у каждого предмета есть его картинка — сравнивай её с фрагментом.</li>
+      </ul>
       <p>Каждая попытка также показывает, насколько свойства предмета совпадают с ответом:</p>
       <ul>
         <li><b className="dd-c-correct">Зелёный</b> — точное совпадение.</li>
-        <li><b className="dd-c-wrong">Красный</b> — не совпадает. Стрелки ⬆️⬇️ у тира показывают, выше или ниже тир ответа.</li>
+        <li><b className="dd-c-wrong">Красный</b> — не совпадает. Стрелка ↑ / ↓ у тира показывает, выше или ниже тир ответа.</li>
       </ul>
       <h3>Колонки</h3>
       <ul>

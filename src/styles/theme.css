@@ -2085,15 +2085,13 @@ button.dd-card:hover,
   display: grid;
   place-items: center;
   padding: var(--dd-space-4);
-  background: rgb(5 4 4 / 0.72);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  animation: dd-fade-in 250ms var(--dd-ease) both;
+  background: rgb(5 4 4 / 0.8);
+  animation: dd-fade-in 150ms var(--dd-ease) both;
 }
 .dd-modal-overlay > .dd-modal {
   position: relative;
   display: block;
-  animation: dd-modal-in 380ms var(--dd-ease-out) both;
+  animation: dd-modal-in 220ms var(--dd-ease-out) both;
 }
 .dd-modal__header {
   position: sticky;
@@ -2465,15 +2463,15 @@ button.dd-card:hover,
   }
 }
 @keyframes dd-modal-in {
+  /* No filter: blur() here — blurring a large panel is expensive and, on slow devices or
+     throttled tabs, left the page looking empty while the animation ran. */
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.97);
-    filter: blur(6px);
+    transform: translateY(16px) scale(0.98);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes dd-toast-in {

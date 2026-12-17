@@ -389,12 +389,11 @@ export default function Voice({ day }: ModeProps) {
       )}
 
       <GuessList
-        rows={guessed.map((g) => ({
-          id: g.id,
-          label: L(g.name),
-          icon: g.images.icon,
-          correct: g.id === answer.id,
-        }))}
+        rows={guessed.map((g) => {
+          const label = L(g.name)
+          const other = g.name[lang === 'ru' ? 'en' : 'ru']
+          return { id: g.id, label, icon: g.images.icon, correct: g.id === answer.id, meta: other && other !== label ? other : undefined }
+        })}
       />
     </ModeShell>
   )
