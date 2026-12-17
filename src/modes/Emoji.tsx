@@ -121,7 +121,7 @@ export default function Emoji({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Какого героя описывают эти эмодзи?' : 'Which hero do these emoji describe?'}</h1>
+          <h2 className="dd-h3">{lang === 'ru' ? 'Какого героя описывают эти эмодзи?' : 'Which hero do these emoji describe?'}</h2>
           <div className="dd-emoji-clue">
             <p className="dd-label dd-emoji-count">
               {lang === 'ru' ? 'Открыто' : 'Revealed'}{' '}

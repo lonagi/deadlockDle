@@ -295,7 +295,7 @@ export default function Voice({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Чей это голос?' : 'Whose voice is this?'}</h1>
+          <h2 className="dd-h3">{lang === 'ru' ? 'Чей это голос?' : 'Whose voice is this?'}</h2>
           <p className="dd-muted">
             {lang === 'ru' ? 'Послушайте реплику и угадайте героя Deadlock.' : 'Play the voice line and guess the Deadlock hero.'}
           </p>

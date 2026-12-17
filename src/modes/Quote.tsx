@@ -120,7 +120,7 @@ function QuoteGame({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Какой герой это говорит?' : 'Which hero says this?'}</h1>
+          <h2 className="dd-h3">{lang === 'ru' ? 'Какой герой это говорит?' : 'Which hero says this?'}</h2>
           {quote ? (
             <figure className="dd-quote-clue">
               <IconQuote size={28} className="dd-quote-clue__mark" />

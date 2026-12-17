@@ -220,7 +220,7 @@
   /* 14px at the full 88px tile, down to ~11px on small tablets */
   font-size: clamp(0.6875rem, calc(var(--dd-tile-size) * 0.16), 0.875rem);
   font-weight: 700;
-  line-height: 1.25; /* room for Playfair's descenders inside the line-clamp box */
+  line-height: 1.25; /* room for descenders inside the line-clamp box */
   overflow-wrap: break-word;
 }
 
@@ -299,8 +299,6 @@
 .dd-item-mode-card__tags {
   font-size: var(--dd-text-2xs);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: rgb(26 20 16 / 0.72);
 }
 .dd-item-mode-card__stats {

@@ -19,7 +19,13 @@ export default function App() {
       {/* key: a new boundary per route, so navigating away from a crashed view recovers */}
       <ErrorBoundary key={route}>
         {/* key: remount on a new day or round so every puzzle starts from fresh state */}
-        {Mode ? <Mode key={`${route}:${day}:${round}`} day={day} round={round} /> : <Home day={day} />}
+        {Mode ? (
+          <div className="dd-container dd-container--narrow">
+            <Mode key={`${route}:${day}:${round}`} day={day} round={round} />
+          </div>
+        ) : (
+          <Home day={day} />
+        )}
       </ErrorBoundary>
     </Layout>
   )

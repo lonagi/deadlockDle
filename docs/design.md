@@ -2,9 +2,16 @@
 
 Fan-made daily guessing game for Valve's **Deadlock**. The look follows
 [deadlockmods.app](https://deadlockmods.app/ru) (the user's reference) plus the game's own UI:
-**dark occult 1900s / art-deco New York** — warm near-black surfaces, cream-gold primary,
-brass ornaments, teal/souls-green accents, paper grain, notched ("clipped") corners and a
-high-contrast serif for headlines.
+warm near-black **flat** surfaces (`#110F0E` page, `#161412` cards, 1px `#262626` borders,
+12px radius), a cream-gold primary (`#EFE0BE`), muted 13px sentence-case eyebrows, big left-aligned
+display headlines and the Deadlock city art faded into the top of every page.
+
+> **Redesign (Dec 2026).** The first version mixed in Deadlock-UI flourishes (paper grain, notched
+> corners, glows, uppercase tracked labels, a full-page photo backdrop, Playfair Display). They are
+> gone: the site now copies deadlockmods.app's composition 1:1 — text-link header with a cream CTA,
+> landing hero with an "app preview" window, stat cards, tool-style mode cards, FAQ accordion,
+> column footer. Where this document still mentions grain or notches, the tokens remain only for
+> compatibility (`--dd-noise: none`, notch clip-paths were replaced by border-radius).
 
 - Implementation: [`src/styles/theme.css`](../src/styles/theme.css) — plain CSS, framework-agnostic,
   every class prefixed `dd-`, every token prefixed `--dd-`.
@@ -121,13 +128,13 @@ uses emoji, and `forced-colors` mode switches the borders to solid / dashed / do
 
 | Role | Family | Weight / style | Notes |
 | --- | --- | --- | --- |
-| Display (headlines, wordmark, hero names, mode titles, modal titles, quotes) | **Playfair Display** (OFL, variable 400–900, normal + italic; Latin, Latin-ext, Cyrillic) | 800 headlines, 700 section titles, *italic 800* hero names | Closest open-licence match to DMM's *Forevs Demo* (sharp, high-contrast, tight). Tracking `-0.02em`, leading `.94–1.1` |
+| Display (headlines, wordmark, hero names, mode titles, stat values) | **Piazzolla** as `DD Display` (OFL, variable; **Latin + Latin-ext only**) → Cyrillic falls back to `system-ui` bold (Segoe UI / SF Pro) | 700 | DMM uses *Forevs Demo* (OH no Type; demo licence = testing only, no Cyrillic), so on deadlockmods.app/ru the Russian headlines are the system bold sans and only Latin words are Forevs. We reproduce exactly that with a free face. Tracking `-0.02em` on the hero, leading `.94–1.1` |
 | UI / body | **Geist** (OFL, variable 100–900; Latin, Latin-ext, Cyrillic) | 400 body, 500 nav/inputs, 600 buttons/labels, 700 eyebrows | Same as deadlockmods.app |
 | Numbers | `ui-monospace, SFMono-Regular, Menlo, Consolas…` | 400–600, `tabular-nums` | Countdown, costs, stats (DMM uses system mono too) |
 
-Font files: `src/styles/fonts/{geist,playfair-display}-{latin,latin-ext,cyrillic}-wght-*.woff2`
-(from Fontsource / Google Fonts) with `OFL-Geist.txt` and `OFL-PlayfairDisplay.txt`. Subsets are
-split with `unicode-range`, so a Russian page downloads only the Cyrillic + Latin files (~100 KB upright, ~160 KB with italics).
+Font files: `src/styles/fonts/geist-*-wght-normal.woff2` and
+`piazzolla-{latin,latin-ext}-opsz-wght.woff2` (Google Fonts) with `OFL-Geist.txt` and
+`OFL-Piazzolla.txt`. Subsets are split with `unicode-range`.
 
 Scale (tokens):
 
@@ -176,12 +183,10 @@ All examples are markup sketches; React should mirror the class names.
 
 ### 5.1 Page background
 
-Automatic: `body::before` paints the B/W NYC cityscape (`--dd-bg-image`) dimmed to ~28%, a gold
-radial glow top-right, a dark vignette and side fades, and fades out toward the bottom;
-`body::after` adds fixed grain. Content sits above (body is `isolation: isolate`).
-Opt out per page with `<body class="dd-no-backdrop">`. Optional extras: `.dd-sigil` (slow
-rotating brass ring ornament, absolutely positioned behind a hero section), `.dd-grain` on any
-positioned block.
+Flat `--dd-bg`. `Layout` renders `<div class="dd-page-art">` at the top of `<main>`: the city art
+(`--dd-bg-image`, warmed with `sepia`) at 25% opacity, masked with
+`radial-gradient(110% 90% at 80% 20%, #000 15%, transparent 70%)` and faded into the page colour —
+the same treatment as deadlockmods.app's hero background.
 
 ### 5.2 Header + wordmark
 
@@ -197,11 +202,11 @@ positioned block.
   </div></div></header>
 ```
 
-Sticky, 64px, `rgb(17 15 14 / .82)` + 10px backdrop blur, bottom border `--dd-border`.
-Wordmark = Playfair 800 "deadlock" in off-white + italic 700 "Dle" in primary; the sigil is an
-original CSS emblem (brass ring, rotated square, centre dot; the square turns 90° on hover).
-`.dd-wordmark--lg` for the landing hero. Under 1024px `.dd-header__nav` hides (use a menu);
-under 640px `.dd-btn__label` inside the header hides (icon-only buttons).
+Static (not sticky), 64px, `--dd-bg` with a bottom border, like deadlockmods.app. The nav holds
+the seven modes as text links (14px/500 muted, `aria-current` = filled), with a green check after
+solved ones; on the right: a `RU ▾` language menu (`.dd-lang`), settings, and a cream
+"Играть · <next unsolved mode>" button. Under 1100px the links move to a scrollable second row.
+Wordmark = display 700 "deadlock" + "Dle" in primary; the sigil is an original CSS emblem.
 
 ### 5.3 Mode navigation
 

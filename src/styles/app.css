@@ -1,85 +1,393 @@
 /* App-specific glue on top of theme.css (the "dd-" design system).
-   Only layout/composition lives here; colors, type and components come from the theme. */
+   Only layout/composition lives here; colors, type and components come from the theme.
+   Composition follows deadlockmods.app: 1280px container, left-aligned display headings,
+   muted 13px eyebrows, flat #161412 cards with 1px borders, cream primary actions. */
 
 /* ---------- shell ---------- */
-.dd-modebar {
-  margin-bottom: var(--dd-space-6);
+.dd-main {
+  isolation: isolate;
+  padding-block: 0;
 }
-
-.dd-modebar .dd-nav-mode__item.is-done::after {
-  top: 3px;
-  right: 3px;
-  width: 0.7rem;
-  height: 0.7rem;
+.dd-main > .dd-container--narrow {
+  padding-block: var(--dd-space-12) var(--dd-space-24);
 }
-
-.dd-footer__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.dd-footer__legal {
-  margin-inline: auto;
-}
-
-.dd-footer__brand {
-  font-family: var(--dd-font-display);
-  font-weight: 700;
-  color: var(--dd-text-soft);
+.dd-header__cta-mode {
+  font-weight: 500;
+  opacity: 0.7;
 }
 
 .dd-modal--wide {
   width: min(44rem, calc(100vw - 2rem));
 }
 
-/* ---------- home ---------- */
-.dd-home {
+/* ---------- footer (deadlockmods: about + link columns + bottom line) ---------- */
+.dd-footer {
+  margin-top: 0;
+  padding-block: var(--dd-space-16) 0;
+  border-top: 1px solid var(--dd-border);
+  background: var(--dd-bg);
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+}
+.dd-footer::before {
+  content: none;
+}
+.dd-footer__inner {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--dd-space-6);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--dd-space-12);
+  padding-bottom: var(--dd-space-12);
 }
-
-.dd-home__hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--dd-space-4);
-  padding-top: var(--dd-space-6);
-  text-align: center;
+.dd-footer__about {
+  display: grid;
+  gap: var(--dd-space-3);
+  max-width: 24rem;
+  font-size: var(--dd-text-13);
+  line-height: 1.55;
 }
-
-.dd-home__sigil {
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+.dd-footer__about .dd-wordmark {
+  margin-bottom: var(--dd-space-2);
 }
-
-.dd-home__title {
-  margin: 0;
+.dd-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(8rem, auto));
+  gap: var(--dd-space-10);
 }
-
-.dd-home__lead {
-  max-width: 46ch;
+.dd-footer__col h3 {
+  margin-bottom: var(--dd-space-3);
+  font-family: var(--dd-font-display);
+  font-size: var(--dd-text-base);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--dd-text);
 }
-
-.dd-home__progress {
-  width: min(100%, 26rem);
+.dd-footer__col ul {
   display: grid;
   gap: var(--dd-space-2);
+  list-style: none;
+}
+.dd-footer__col a,
+.dd-footer__link {
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text);
+  opacity: 0.6;
+  transition: opacity var(--dd-dur-fast) var(--dd-ease);
+}
+.dd-footer__col a:hover,
+.dd-footer__link:hover {
+  color: var(--dd-text);
+  opacity: 1;
+  text-decoration: none;
+}
+.dd-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  padding-block: var(--dd-space-6);
+  border-top: 1px solid var(--dd-border);
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-subtle);
+}
+
+/* ---------- home: hero ---------- */
+.dd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dd-space-12);
+  align-items: center;
+  padding-block: var(--dd-space-16) var(--dd-space-12);
+}
+@media (min-width: 1024px) {
+  .dd-hero {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    min-height: calc(100dvh - var(--dd-header-h) - 9rem);
+    padding-block: var(--dd-space-16);
+  }
+}
+.dd-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.dd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dd-space-2);
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius-pill);
+  background: rgb(28 26 24 / 0.8);
+  font-size: var(--dd-text-13);
+  line-height: 1.5;
+  color: var(--dd-text-soft);
+}
+.dd-pill__tag {
+  padding: 2px 8px;
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-primary);
+  color: var(--dd-primary-fg);
+  font-size: var(--dd-text-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.dd-hero__title {
+  margin-top: var(--dd-space-8);
+  font-family: var(--dd-font-display);
+  font-size: clamp(2.875rem, 4.9vw, 4.75rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--dd-text);
+  text-wrap: balance;
+}
+.dd-hero__lead {
+  max-width: 28rem;
+  margin-top: var(--dd-space-6);
+  font-size: var(--dd-text-base);
+  line-height: 1.5;
+  color: var(--dd-text-muted);
+}
+.dd-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-6);
+  margin-top: var(--dd-space-8);
+}
+.dd-btn--cta {
+  --dd-btn-h: 2.75rem;
+  padding: 0 1.125rem 0 0.875rem;
+  font-size: 0.9375rem;
+}
+.dd-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--dd-text);
+}
+.dd-link-arrow svg {
+  transition: transform var(--dd-dur) var(--dd-ease);
+}
+.dd-link-arrow:hover svg {
+  transform: translateX(3px);
+}
+.dd-hero__meta {
+  margin-top: var(--dd-space-6);
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-subtle);
+}
+
+/* App-preview window with a sample Classic game (deadlockmods shows its app here) */
+.dd-hero__preview {
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--dd-space-8);
+}
+.dd-window {
+  overflow: hidden;
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius-2xl);
+  background: var(--dd-bg);
+  box-shadow: var(--dd-shadow-window);
+}
+.dd-window__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  height: 2.5rem;
+  padding-inline: var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-muted);
+}
+.dd-window__chip {
+  padding: 3px 10px;
+  border-radius: var(--dd-radius-md);
+  background: var(--dd-primary);
+  color: var(--dd-primary-fg);
+  font-weight: 600;
+}
+.dd-window__dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.dd-window__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dd-border-strong);
+}
+.dd-window__body {
+  padding: var(--dd-space-5);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(var(--dd-primary-rgb) / 0.05), transparent 60%),
+    var(--dd-bg);
+}
+.dd-sample {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.dd-sample__head,
+.dd-sample__row {
+  display: grid;
+  grid-template-columns: 2.5rem repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.dd-sample__head span {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--dd-text-subtle);
   text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.dd-home__modes {
+.dd-sample__hero {
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--dd-radius-md);
+  background: rgb(var(--hero) / 0.25);
+}
+.dd-sample__hero img {
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dd-sample__tile {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--dd-radius-md);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--dd-offwhite);
+}
+.dd-sample__tile.is-correct {
+  border-color: rgb(var(--dd-correct-rgb) / 0.45);
+  background: var(--dd-correct);
+}
+.dd-sample__tile.is-partial {
+  border-color: rgb(var(--dd-partial-rgb) / 0.45);
+  background: var(--dd-partial);
+}
+.dd-sample__tile.is-wrong {
+  border-color: rgb(var(--dd-wrong-rgb) / 0.4);
+  background: var(--dd-wrong);
+}
+.dd-sample__tile.is-up::after {
+  content: ' ↑';
+}
+.dd-sample__tile.is-down::after {
+  content: ' ↓';
+}
+.dd-hero__toast {
+  position: absolute;
+  left: clamp(-2.5rem, -3vw, 0rem);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  max-width: 20rem;
+  padding: var(--dd-space-3) var(--dd-space-4);
+  border: 1px solid var(--dd-hairline);
+  border-radius: var(--dd-radius-xl);
+  background: #241f1d; /* toast-background hsl(15 10% 13%) */
+  box-shadow: var(--dd-shadow-pop);
+  font-size: var(--dd-text-13);
+  line-height: 1.4;
+}
+.dd-hero__toast b {
+  display: block;
+  font-weight: 600;
+  color: var(--dd-text);
+}
+.dd-hero__toast-sub {
+  color: var(--dd-text-muted);
+}
+.dd-hero__toast-icon {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dd-success);
+  color: var(--dd-bg);
 }
 
-.dd-home .dd-divider {
-  width: min(100%, 24rem);
-  margin-block: var(--dd-space-2);
+/* ---------- home: stat cards ---------- */
+.dd-statband__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--dd-space-4);
+  margin: 0;
+}
+.dd-statband dd {
+  margin: 0;
+}
+.dd-stat__of {
+  font-size: 0.55em;
+  color: var(--dd-text-subtle);
+}
+.dd-stat__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- home: sections ---------- */
+.dd-section {
+  padding-block: var(--dd-space-16) var(--dd-space-10);
+}
+.dd-section__title {
+  margin-top: var(--dd-space-2);
+  font-family: var(--dd-font-display);
+  font-size: clamp(2rem, 3.6vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--dd-text);
+  text-wrap: balance;
+}
+.dd-section__lead {
+  max-width: 36rem;
+  margin-top: var(--dd-space-4);
+  color: var(--dd-text-muted);
+}
+.dd-section .dd-nav-mode {
+  margin-top: var(--dd-space-10);
+}
+.dd-faq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-12);
+  padding-bottom: var(--dd-space-24);
+}
+.dd-faq__intro {
+  flex: 1 1 18rem;
+  max-width: 24rem;
+}
+.dd-faq__intro .dd-muted {
+  margin-top: var(--dd-space-4);
+}
+.dd-faq__intro a {
+  color: var(--dd-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--dd-primary-rgb) / 0.6);
+}
+.dd-faq__list {
+  flex: 1 1 30rem;
+  min-width: 0;
 }
 
 /* ---------- mode frame ---------- */
@@ -89,35 +397,47 @@
   align-items: center;
   gap: var(--dd-space-5);
 }
-
+.dd-mode-head {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--dd-space-4);
+  margin-bottom: var(--dd-space-2);
+}
+.dd-mode-head__title {
+  margin-top: var(--dd-space-1);
+  font-family: var(--dd-font-display);
+  font-size: clamp(2rem, 3.6vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--dd-text);
+}
 .dd-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--dd-space-2);
-  padding: var(--dd-space-1) var(--dd-space-2);
-  border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-pill);
-  /* solid instead of backdrop-filter: cheaper to paint on low-end devices */
-  background: rgb(22 20 18 / 0.94);
+  gap: var(--dd-space-1);
 }
-
-.dd-toolbar__puzzle {
-  padding-inline: var(--dd-space-2);
-}
-
 .dd-streak {
-  padding-inline: var(--dd-space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 2rem;
+  padding-inline: var(--dd-space-2);
+  border-radius: var(--dd-radius-md);
+  font-size: var(--dd-text-13);
+  font-weight: 600;
   color: var(--dd-text-subtle);
 }
-
 .dd-streak.is-hot {
-  color: var(--dd-gold);
+  color: var(--dd-gold-deep);
 }
 
 .dd-prompt {
-  width: min(100%, 38rem);
+  width: 100%;
   gap: var(--dd-space-3);
-  padding: var(--dd-space-6);
+  padding: var(--dd-space-8) var(--dd-space-6);
 }
 
 .dd-prompt > .dd-hints {
@@ -163,7 +483,7 @@
 
 /* ---------- guess input ---------- */
 .dd-mode .dd-search {
-  max-width: 30rem;
+  max-width: none;
   z-index: var(--dd-z-dropdown);
 }
 
@@ -200,7 +520,7 @@
 /* ---------- win panel ---------- */
 .dd-winpanel {
   isolation: isolate;
-  width: min(100%, 38rem);
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -380,30 +700,6 @@
   }
 }
 
-/* Phones: one compact row of mode buttons, so the puzzle stays above the fold. */
-@media (max-width: 639.98px) {
-  .dd-modebar {
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: 6px;
-    margin-bottom: var(--dd-space-4);
-  }
-  .dd-modebar .dd-nav-mode__item {
-    padding: 4px;
-  }
-  .dd-modebar .dd-nav-mode__icon {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-  .dd-modebar .dd-nav-mode__icon svg {
-    width: 18px;
-    height: 18px;
-  }
-  /* The wordmark already links home. */
-  .dd-modebar__home {
-    display: none;
-  }
-}
 
 /* The guess button is icon-only, so keep it next to the input on phones (saves a row). */
 @media (max-width: 639.98px) {
@@ -422,35 +718,6 @@
   gap: var(--dd-space-2);
 }
 
-@media (max-width: 639.98px) {
-  /* Home cards: keep a one-line description on phones so "Art"/"Emoji" are self-explanatory. */
-  .dd-home__modes .dd-nav-mode__desc {
-    display: block;
-    grid-column: 2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .dd-home__modes {
-    grid-template-columns: 1fr;
-  }
-  /* Mode bar: all 8 buttons (incl. Home) in one row. */
-  .dd-modebar {
-    gap: 3px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .dd-modebar__home {
-    display: grid;
-  }
-  .dd-modebar .dd-nav-mode__item {
-    padding: 3px;
-  }
-  .dd-modebar .dd-nav-mode__icon {
-    width: 2rem;
-    height: 2rem;
-  }
-}
 
 /* Narrow phones: the other-language name next to each suggestion squeezes long names. */
 @media (max-width: 419.98px) {
@@ -461,11 +728,11 @@
 
 /* ---------- inline "How to play" (never a pop-up) ---------- */
 .dd-help-inline {
-  width: min(100%, 38rem);
+  width: 100%;
   padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-4);
   border: 1px solid var(--dd-border);
-  border-radius: var(--dd-radius-lg);
-  background: rgb(11 10 9 / 0.55);
+  border-radius: var(--dd-radius-xl);
+  background: var(--dd-surface);
   font-size: var(--dd-text-sm);
   color: var(--dd-text-muted);
   animation: dd-rise 220ms var(--dd-ease-out) both;
@@ -513,10 +780,10 @@
 }
 
 .dd-round-note {
-  margin: calc(-1 * var(--dd-space-2)) 0 0;
-  font-size: var(--dd-text-xs);
-  letter-spacing: 0.06em;
-  color: var(--dd-gold-deep);
+  align-self: flex-start;
+  margin: calc(-1 * var(--dd-space-3)) 0 0;
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-muted);
 }
 
 /* Classic board: the "Abilities" column (tags) is wider than the others. */
@@ -564,4 +831,71 @@
 }
 .dd-round-note__link:hover {
   color: var(--dd-primary-hover);
+}
+
+/* Header on narrower screens: the mode links move to a second, horizontally scrollable row. */
+@media (max-width: 1099.98px) {
+  .dd-header__inner {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+    padding-top: var(--dd-space-3);
+  }
+  .dd-header__inner > .dd-wordmark,
+  .dd-header__actions {
+    height: 2.5rem;
+  }
+  .dd-header__nav {
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--dd-gutter));
+    margin-inline: calc(-1 * var(--dd-gutter));
+    margin-top: var(--dd-space-3);
+    padding: 6px var(--dd-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid var(--dd-border);
+  }
+  .dd-header__nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 639.98px) {
+  .dd-header__cta-mode {
+    display: none;
+  }
+  .dd-hero {
+    padding-top: var(--dd-space-10);
+  }
+  .dd-hero__toast {
+    position: relative;
+    left: auto;
+    margin: calc(-1 * var(--dd-space-6)) var(--dd-space-3) 0;
+  }
+  .dd-hero__preview {
+    padding-bottom: 0;
+  }
+  .dd-window__body {
+    padding: var(--dd-space-3);
+    overflow-x: auto;
+  }
+  .dd-sample {
+    min-width: 34rem;
+  }
+  .dd-footer__cols {
+    grid-template-columns: repeat(2, minmax(8rem, auto));
+    gap: var(--dd-space-8);
+  }
+  .dd-main > .dd-container--narrow {
+    padding-top: var(--dd-space-8);
+  }
+  .dd-statband__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dd-space-3);
+  }
+  .dd-statband .dd-stat {
+    padding: var(--dd-space-4);
+  }
+  .dd-statband .dd-stat__value {
+    font-size: 1.875rem;
+  }
 }

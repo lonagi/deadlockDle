@@ -401,7 +401,6 @@ function parseVoiceLines(wikitext) {
   let hasTranslation = false;
   let rowContext = null; // persists across rows (rowspan)
   let rowAudios = []; // audio entries in current row
-  let rowHadCell = false;
 
   const pushCell = (cellRaw) => {
     const cell = cellRaw.replace(/^\s*(?:(?:rowspan|colspan|style|class)\s*=\s*"[^"]*"\s*)+\|/i, '').trim();
@@ -424,7 +423,6 @@ function parseVoiceLines(wikitext) {
         out.push(entry);
         rowAudios.push(entry);
       }
-      rowHadCell = true;
       return;
     }
     const plain = oneLine(cleanWiki(cell));
@@ -434,7 +432,6 @@ function parseVoiceLines(wikitext) {
     } else if (!rowAudios.length) {
       rowContext = plain || rowContext;
     }
-    rowHadCell = true;
   };
 
   for (const rawLine of lines) {
@@ -452,7 +449,6 @@ function parseVoiceLines(wikitext) {
       hasTranslation = false;
       rowContext = null;
       rowAudios = [];
-      rowHadCell = false;
       continue;
     }
     if (!inTable) {
@@ -470,7 +466,6 @@ function parseVoiceLines(wikitext) {
     }
     if (/^\s*\|-/.test(line)) {
       rowAudios = [];
-      rowHadCell = false;
       continue;
     }
     if (/^\s*!/.test(line)) {

@@ -47,10 +47,8 @@
   font-size: clamp(0.5625rem, 2.5cqi, 0.6875rem);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.08em;
   text-align: center;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--dd-text-subtle);
 }
@@ -172,8 +170,6 @@
 .dd-emoji-win__cap {
   font-size: var(--dd-text-2xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--dd-text-subtle);
 }
 .dd-emoji-win__item.is-used .dd-emoji-win__cell {
@@ -210,8 +206,6 @@
   font-family: var(--dd-font-sans);
   font-size: var(--dd-text-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--dd-primary);
 }
 .dd-emoji-legend dd {
