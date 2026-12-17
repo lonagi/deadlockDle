@@ -169,7 +169,7 @@ export default function Ability({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{L(TEXT.title)}</h1>
+          <h2 className="dd-h3">{L(TEXT.title)}</h2>
           {!started ? (
             <>
               <p className="dd-muted">{L(TEXT.intro)}</p>

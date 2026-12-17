@@ -218,7 +218,7 @@ export default function Splash({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Чей это портрет?' : 'Whose portrait is this?'}</h1>
+          <h2 className="dd-h3">{lang === 'ru' ? 'Чей это портрет?' : 'Whose portrait is this?'}</h2>
           <p className="dd-muted">
             {lang === 'ru'
               ? 'Каждая неверная попытка отдаляет изображение.'

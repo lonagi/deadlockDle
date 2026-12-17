@@ -50,29 +50,35 @@ export function ModeShell({ mode, day, round = 0, stats, prompt, help, yesterday
 
   return (
     <div className="dd-mode">
-      <div className="dd-toolbar">
-        <button type="button" className="dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm" onClick={() => setShowStats(true)} title={t('stats')} aria-label={t('stats')}>
-          <IconStats size={20} />
-        </button>
-        <span className={`dd-streak${streak > 0 ? ' is-hot' : ''}`} title={`${t('streak')}: ${streak}`}>
-          <IconFlame size={20} />
-          {streak}
-        </span>
-        <span className="dd-label dd-toolbar__puzzle">
-          {L(def.title)} · #{puzzleNumber(day)}
-          {round > 0 && ` · ${lang === 'ru' ? 'загадка' : 'puzzle'} ${round + 1}`}
-        </span>
-        <button
-          type="button"
-          className={`dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm${pulse ? ' dd-help-hint' : ''}`}
-          onClick={toggleHelp}
-          title={t('help')}
-          aria-label={t('help')}
-          aria-expanded={showHelp}
-        >
-          <IconHelp size={20} />
-        </button>
-      </div>
+      <header className="dd-mode-head">
+        <div className="dd-mode-head__text">
+          <p className="dd-eyebrow">
+            {round > 0
+              ? `${lang === 'ru' ? 'Дополнительная загадка' : 'Extra puzzle'} ${round + 1} · #${puzzleNumber(day)}`
+              : `${lang === 'ru' ? 'Загадка дня' : 'Daily puzzle'} #${puzzleNumber(day)}`}
+          </p>
+          <h1 className="dd-mode-head__title">{L(def.title)}</h1>
+        </div>
+        <div className="dd-toolbar">
+          <span className={`dd-streak${streak > 0 ? ' is-hot' : ''}`} title={`${t('streak')}: ${streak}`}>
+            <IconFlame size={18} />
+            {streak}
+          </span>
+          <button type="button" className="dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm" onClick={() => setShowStats(true)} title={t('stats')} aria-label={t('stats')}>
+            <IconStats size={18} />
+          </button>
+          <button
+            type="button"
+            className={`dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm${pulse ? ' dd-help-hint' : ''}`}
+            onClick={toggleHelp}
+            title={t('help')}
+            aria-label={t('help')}
+            aria-expanded={showHelp}
+          >
+            <IconHelp size={18} />
+          </button>
+        </div>
+      </header>
 
       {round > 0 ? (
         <p className="dd-round-note">

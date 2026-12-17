@@ -287,7 +287,7 @@ export default function Item({ day, round }: ModeProps) {
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">
+          <h2 className="dd-h3">
             {round > 0
               ? lang === 'ru'
                 ? 'Угадай предмет из магазина!'
@@ -295,7 +295,7 @@ export default function Item({ day, round }: ModeProps) {
               : lang === 'ru'
                 ? 'Угадай сегодняшний предмет из магазина!'
                 : "Guess today's shop item!"}
-          </h1>
+          </h2>
           <p className="dd-muted">
             {lang === 'ru'
               ? 'Это кусочек картинки предмета. Каждая ошибка отдаляет её.'

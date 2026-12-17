@@ -106,14 +106,7 @@
   background:
     radial-gradient(80% 70% at 50% 0%, rgb(var(--hero, var(--dd-primary-rgb)) / 0.12), transparent 70%),
     rgb(11 10 9 / 0.6);
-  clip-path: polygon(
-    var(--dd-notch-sm) 0,
-    100% 0,
-    100% calc(100% - var(--dd-notch-sm)),
-    calc(100% - var(--dd-notch-sm)) 100%,
-    0 100%,
-    0 var(--dd-notch-sm)
-  );
+  border-radius: var(--dd-radius);
 }
 
 .dd-quote-reveal__text {
