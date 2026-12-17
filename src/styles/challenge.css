@@ -1,0 +1,235 @@
+/* Challenge picker (components/ChallengeGate.tsx): the start card shown instead of the clue
+   before a puzzle starts, and the read-only gold badges once the choice is locked.
+   Built on theme.css tokens + .dd-btn / .dd-badge / .dd-eyebrow / .dd-label. */
+
+/* ---------- start card ---------- */
+.dd-challenge-gate {
+  display: grid;
+  gap: var(--dd-space-4);
+  width: min(100%, 27rem);
+  margin-top: var(--dd-space-1);
+  padding: var(--dd-space-5);
+  border: 1px solid rgb(var(--dd-primary-rgb) / 0.28);
+  border-radius: var(--dd-radius-lg);
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(var(--dd-primary-rgb) / 0.08), transparent 72%),
+    rgb(22 20 18 / 0.88);
+  box-shadow:
+    var(--dd-shadow-inset),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  text-align: center;
+  animation: dd-rise 400ms var(--dd-ease-out) both;
+}
+
+.dd-challenge-gate__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-2);
+}
+
+.dd-challenge-gate__title {
+  margin: 0;
+  font-family: var(--dd-font-display);
+  font-weight: 800;
+  font-size: var(--dd-text-2xl);
+  line-height: 1.1;
+  letter-spacing: var(--dd-tracking-display);
+  color: var(--dd-offwhite);
+}
+
+.dd-challenge-gate__sub {
+  max-width: 36ch;
+  margin: 0;
+  font-size: var(--dd-text-13);
+  line-height: 1.5;
+  color: var(--dd-text-muted);
+}
+
+.dd-challenge-gate__list {
+  display: grid;
+  gap: var(--dd-space-2);
+  list-style: none;
+}
+
+/* One challenge = one big switch row: icon chip · name + description · toggle track. */
+.dd-challenge-opt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--dd-space-3);
+  width: 100%;
+  padding: var(--dd-space-3);
+  border: 1px solid var(--dd-border-strong);
+  border-radius: var(--dd-radius);
+  background: var(--dd-bg-deep);
+  color: var(--dd-text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dd-dur-fast) var(--dd-ease),
+    background-color var(--dd-dur-fast) var(--dd-ease),
+    color var(--dd-dur-fast) var(--dd-ease);
+}
+
+.dd-challenge-opt:hover {
+  border-color: var(--dd-border-hover);
+  background-color: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+
+.dd-challenge-opt:focus-visible {
+  outline: 2px solid var(--dd-primary);
+  outline-offset: 2px;
+}
+
+.dd-challenge-opt.is-on {
+  border-color: rgb(255 237 121 / 0.42);
+  background:
+    linear-gradient(90deg, rgb(255 237 121 / 0.09), transparent 75%),
+    var(--dd-bg-deep);
+  color: var(--dd-text);
+}
+
+.dd-challenge-opt__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--dd-border-hover);
+  border-radius: var(--dd-radius);
+  background: var(--dd-surface);
+  color: var(--dd-text-subtle);
+  transition:
+    border-color var(--dd-dur) var(--dd-ease),
+    background-color var(--dd-dur) var(--dd-ease),
+    color var(--dd-dur) var(--dd-ease);
+}
+
+.dd-challenge-opt.is-on .dd-challenge-opt__icon {
+  border-color: rgb(255 237 121 / 0.4);
+  background: rgb(255 237 121 / 0.08);
+  color: var(--dd-gold);
+}
+
+.dd-challenge-opt__text {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.dd-challenge-opt__name {
+  font-size: var(--dd-text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dd-text);
+}
+
+.dd-challenge-opt__desc {
+  font-size: var(--dd-text-xs);
+  line-height: 1.45;
+  color: var(--dd-text-subtle);
+}
+
+.dd-challenge-opt__track {
+  position: relative;
+  flex: none;
+  width: 2.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--dd-border-hover);
+  border-radius: var(--dd-radius-pill);
+  background: var(--dd-surface);
+  transition:
+    background-color var(--dd-dur) var(--dd-ease),
+    border-color var(--dd-dur) var(--dd-ease);
+}
+
+.dd-challenge-opt__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--dd-text-subtle);
+  transition:
+    transform var(--dd-dur) var(--dd-ease-out),
+    background-color var(--dd-dur) var(--dd-ease);
+}
+
+.dd-challenge-opt.is-on .dd-challenge-opt__track {
+  border-color: transparent;
+  background: var(--dd-gold);
+}
+
+.dd-challenge-opt.is-on .dd-challenge-opt__thumb {
+  transform: translateX(1rem);
+  background: var(--dd-primary-fg);
+}
+
+.dd-challenge-gate__start {
+  margin-top: var(--dd-space-1);
+}
+
+.dd-challenge-gate__note {
+  margin: 0;
+  font-size: var(--dd-text-xs);
+  line-height: 1.45;
+  color: var(--dd-text-subtle);
+}
+
+/* ---------- locked challenges (during the puzzle / in the win panel) ---------- */
+.dd-challenge-badges {
+  display: grid;
+  justify-items: center;
+  gap: var(--dd-space-1);
+}
+
+.dd-challenge-badges__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2);
+  margin: 0;
+}
+
+.dd-challenge-badges__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.dd-challenge-badge .dd-challenge-glyph {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+@media (max-width: 639.98px) {
+  .dd-challenge-gate {
+    gap: var(--dd-space-3);
+    padding: var(--dd-space-4) var(--dd-space-3);
+  }
+
+  .dd-challenge-gate__title {
+    font-size: var(--dd-text-xl);
+  }
+
+  .dd-challenge-opt {
+    padding: var(--dd-space-2) var(--dd-space-3) var(--dd-space-2) var(--dd-space-2);
+  }
+
+  .dd-challenge-opt__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .dd-challenge-opt.is-on {
+    border-width: 2px;
+  }
+  .dd-challenge-opt.is-on .dd-challenge-opt__track {
+    background: Highlight;
+  }
+}

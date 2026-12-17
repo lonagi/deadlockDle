@@ -3,7 +3,7 @@ import { useI18n, type Lang } from '../lib/i18n'
 import { href } from '../lib/router'
 import { REPO_URL } from '../lib/assets'
 import { isSolved, useProgressVersion } from '../lib/game'
-import { MODES } from '../modes/registry'
+import { MODES } from '../modes/meta'
 import { Modal } from './Modal'
 import { IconGear, IconHome } from './icons'
 

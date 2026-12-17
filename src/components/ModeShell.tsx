@@ -5,7 +5,7 @@ import { keys, readJSON, writeJSON } from '../lib/storage'
 import { averageGuesses, displayStreak, DISTRIBUTION_BUCKETS, type ModeStats } from '../lib/stats'
 import { puzzleNumber } from '../lib/daily'
 import type { ModeId } from '../lib/pools'
-import { modeById } from '../modes/registry'
+import { MODES, modeById } from '../modes/meta'
 import { Modal } from './Modal'
 import { IconFlame, IconHelp, IconStats } from './icons'
 
@@ -26,13 +26,16 @@ export function ModeShell({ mode, day, stats, prompt, help, yesterday, children 
   const { t, L } = useI18n()
   const def = modeById.get(mode)!
   const [showStats, setShowStats] = useState(false)
-  // Open the help once, the first time a player visits a mode.
-  const [showHelp, setShowHelp] = useState(() => !readJSON<boolean>(keys.seenHelp(mode), false))
+  // Open "How to play" automatically only on the player's very first mode visit (once per site,
+  // not once per mode): a full-screen dialog on every first visit felt like the page vanished.
+  const [showHelp, setShowHelp] = useState(
+    () => !readJSON<boolean>(keys.seenHelp('any'), false) && !MODES.some((m) => readJSON<boolean>(keys.seenHelp(m.id), false)),
+  )
   const streak = displayStreak(stats, day)
 
   useEffect(() => {
-    writeJSON(keys.seenHelp(mode), true)
-  }, [mode])
+    writeJSON(keys.seenHelp('any'), true)
+  }, [])
 
   return (
     <div className="dd-mode">

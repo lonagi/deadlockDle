@@ -8,10 +8,7 @@ interface State {
   error: Error | null
 }
 
-/**
- * Catches render/lazy-load errors so a failed chunk (e.g. an old tab after a new deploy)
- * shows a reload prompt instead of a blank page.
- */
+/** Catches render errors so a crash shows a recovery card instead of a blank page. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null }
 
@@ -28,15 +25,20 @@ export class ErrorBoundary extends Component<Props, State> {
     const ru = document.documentElement.lang !== 'en'
     return (
       <section className="dd-clue dd-crash" role="alert">
-        <h2 className="dd-h3">{ru ? 'Сайт обновился' : 'The site was updated'}</h2>
+        <h2 className="dd-h3">{ru ? 'Что-то пошло не так' : 'Something went wrong'}</h2>
         <p className="dd-muted">
           {ru
-            ? 'Не удалось загрузить часть страницы — скорее всего, вышла новая версия. Обновите страницу, прогресс сохранится.'
-            : "Part of the page failed to load — most likely a new version was released. Reload the page; your progress is kept."}
+            ? 'Эта часть страницы не смогла загрузиться. Попробуйте обновить страницу — прогресс сохранится.'
+            : 'This part of the page failed to load. Try reloading — your progress is kept.'}
         </p>
-        <button type="button" className="dd-btn dd-btn--primary" onClick={() => window.location.reload()}>
-          {ru ? 'Обновить' : 'Reload'}
-        </button>
+        <div className="dd-crash__actions">
+          <button type="button" className="dd-btn dd-btn--primary" onClick={() => window.location.reload()}>
+            {ru ? 'Обновить' : 'Reload'}
+          </button>
+          <a className="dd-btn dd-btn--outline" href="#/" onClick={() => this.setState({ error: null })}>
+            {ru ? 'На главную' : 'Home'}
+          </a>
+        </div>
       </section>
     )
   }

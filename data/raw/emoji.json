@@ -1,187 +1,278 @@
 {
   "generatedAt": "2026-12-17T00:44:58.752Z",
+  "slots": [
+    "look",
+    "role",
+    "weapon",
+    "ability",
+    "ultimate"
+  ],
   "heroes": [
     {
       "id": 1,
       "className": "hero_inferno",
       "nameEn": "Infernus",
       "emoji": [
-        "🍸",
-        "🎸",
+        "😎",
+        "🔮",
         "💨",
-        "💣",
-        "🔥"
+        "🏃‍♂️🔥",
+        "💣"
       ],
-      "rationale": "Works at a bar with good live music; Flame Dash speed; becomes a living bomb (Concussive Combustion); supernatural mastery over fire."
+      "rationale": [
+        "look: Blue-skinned Ixian in red round shades under a red fedora (hair ablaze)",
+        "role: Caster: burns enemies with spirit damage over time",
+        "weapon: Rapid Fire (Incendiary Remarks)",
+        "ability: Flame Dash: runs forward leaving a trail of fire",
+        "ultimate: Concussive Combustion: becomes a living bomb that explodes and stuns everyone nearby"
+      ]
     },
     {
       "id": 2,
       "className": "hero_gigawatt",
       "nameEn": "Seven",
       "emoji": [
-        "⚖️",
-        "⛓️",
-        "💀",
+        "🔌",
+        "🔮",
+        "🔫",
         "⚡",
         "⛈️"
       ],
-      "rationale": "Above the laws; imprisoned in Lost Whisper; survived his execution / soul obliteration; Lightning Ball, Static Charge, Power Surge; Storm Cloud ultimate."
+      "rationale": [
+        "look: A convict wired into an electric rig: cables, Tesla coils on his head, prisoner plate 4279",
+        "role: Caster: electrocutes crowds",
+        "weapon: Burst Fire (Cold Calculus)",
+        "ability: Lightning Ball / Static Charge: lightning-bolt ability icons",
+        "ultimate: Storm Cloud: a thundercloud that fries everyone below"
+      ]
     },
     {
       "id": 3,
       "className": "hero_hornet",
       "nameEn": "Vindicta",
       "emoji": [
-        "🧙‍♀️",
         "👻",
-        "🔭",
         "🎯",
-        "🖤🐦"
+        "🔭",
+        "🐦",
+        "🎯💀"
       ],
-      "rationale": "Victim of the Salem Witch Trials; a ghost brought back by the Maelstrom; scoped rifle for Assassinate; Sniper tag; Crow Familiar."
+      "rationale": [
+        "look: Ghostly blue skin, blank white eyes, dark tear streaks",
+        "role: Marksman / sniper",
+        "weapon: Long Range scoped rifle (Wallflower's Revenge)",
+        "ability: Crow Familiar: sends her crow to make a target bleed",
+        "ultimate: Assassinate: a scoped shot that kills injured targets"
+      ]
     },
     {
       "id": 4,
       "className": "hero_ghost",
       "nameEn": "Lady Geist",
       "emoji": [
-        "💄",
-        "👵",
-        "💣",
+        "👸",
+        "🔮",
+        "🔫",
         "🩸",
         "🔄❤️"
       ],
-      "rationale": "Former High Society beauty; frail woman in a nursing home; Essence Bomb; sacrifices health / blood shards (Malice); Soul Exchange swaps health."
+      "rationale": [
+        "look: A glamorous high-society lady with emerald jewellery",
+        "role: Caster: spends her own health on spirit damage",
+        "weapon: Pistol (Johann's Gift)",
+        "ability: Life Drain: steals health over time (icon: a bleeding heart)",
+        "ultimate: Soul Exchange: swaps her health with an enemy hero's"
+      ]
     },
     {
       "id": 6,
       "className": "hero_atlas",
       "nameEn": "Abrams",
       "emoji": [
-        "🥃",
-        "📕",
+        "😈",
+        "🛡️",
         "💥",
-        "🕵️‍♂️",
-        "🐂"
+        "🐂",
+        "⬇️💥"
       ],
-      "rationale": "Hard-drinking; found The Tome on his desk; Seismic Impact crash; New York detective; Bull-Headed tag and Shoulder Charge."
+      "rationale": [
+        "look: Horned blue Ixian in a trench coat and glasses",
+        "role: Tank: leads from the front",
+        "weapon: Shotgun (Case Closed)",
+        "ability: Shoulder Charge: charges like a bull, dragging enemies along",
+        "ultimate: Seismic Impact: leaps up and slams into the ground, stunning"
+      ]
     },
     {
       "id": 7,
       "className": "hero_wraith",
       "nameEn": "Wraith",
       "emoji": [
-        "🎰",
-        "💵",
-        "🧠",
-        "♠️♥️",
-        "🃏"
+        "👒",
+        "🎯",
+        "💨",
+        "🃏",
+        "🧠"
       ],
-      "rationale": "Runs the New York gambling scene; bribes and blackmail; Project Mind / Telekinesis; card suits; Card Trick."
+      "rationale": [
+        "look: White suit and a white fedora with a pink band",
+        "role: Marksman / duelist",
+        "weapon: Rapid Fire (The Rake)",
+        "ability: Card Trick: throws homing playing cards",
+        "ultimate: Telekinesis: lifts an enemy with her mind and silences them"
+      ]
     },
     {
       "id": 8,
       "className": "hero_forge",
       "nameEn": "McGinnis",
       "emoji": [
-        "💡",
-        "🔧",
+        "👩‍🔧",
+        "🕸️",
+        "💣",
         "🧱",
-        "🚀",
-        "⚙️🔫"
+        "🚀"
       ],
-      "rationale": "Inventor with a knack for building; works in the machine shop; Spectral Wall; Heavy Barrage rockets; Mini Turret."
+      "rationale": [
+        "look: A mechanic: red polka-dot bandana, work outfit",
+        "role: Control: splits fights with walls and turrets",
+        "weapon: Heavy Artillery (Services Rendered)",
+        "ability: Spectral Wall: a wall that blocks foes",
+        "ultimate: Heavy Barrage: bombards an area with rockets"
+      ]
     },
     {
       "id": 10,
       "className": "hero_chrono",
       "nameEn": "Paradox",
       "emoji": [
-        "🎭",
-        "💎",
-        "🏛️",
+        "🌹",
+        "🕸️",
+        "🔫",
         "⏳",
-        "🔄"
+        "🔀"
       ],
-      "rationale": "Masked members of a thieves' guild; heists of artifacts; pop-up museums; manipulates time (Time Wall, Kinetic Carbine); Paradoxical Swap."
+      "rationale": [
+        "look: Suit with a blue rose on the lapel, black sphere helmet",
+        "role: Control / disruptor",
+        "weapon: Burst Fire (Trade Secret)",
+        "ability: Time Wall / Pulse Grenade: hourglass icons, slow time",
+        "ultimate: Paradoxical Swap: swaps places with an enemy hero"
+      ]
     },
     {
       "id": 11,
       "className": "hero_dynamo",
       "nameEn": "Dynamo",
       "emoji": [
-        "🎓",
-        "🔬",
-        "⭐",
-        "🌌",
+        "👨‍🚀",
+        "🩹🕸️",
+        "🔫",
+        "💚",
         "🌀"
       ],
-      "rationale": "Tenured professor; scientist investigating a rift; body reduced to a tiny dying star; Rejuvenating Aurora; Singularity pulls enemies in."
+      "rationale": [
+        "look: A round space suit with a glass dome helmet full of stars",
+        "role: Healer + control (heals the team, locks down the enemy)",
+        "weapon: Pistol (The Vonnegun)",
+        "ability: Rejuvenating Aurora: heals himself and nearby allies",
+        "ultimate: Singularity: a vortex that pulls in and stuns the enemy team"
+      ]
     },
     {
       "id": 12,
       "className": "hero_kelvin",
       "nameEn": "Kelvin",
       "emoji": [
-        "🧭",
-        "🚢",
-        "🏔️",
-        "🥶",
-        "❄️"
+        "🧔",
+        "🩹",
+        "💣",
+        "⛸️",
+        "❄️⛺"
       ],
-      "rationale": "Explorer tag / adventuring scientist; found by a fishing trawler; arctic expedition; no pulse, Ice Cold tag; Frost Grenade, Ice Path, Frozen Shelter."
+      "rationale": [
+        "look: Huge red beard, fur-lined explorer parka",
+        "role: Support / healer",
+        "weapon: Heavy Hitter (Expedition's End)",
+        "ability: Ice Path: glides around on a floating path of ice",
+        "ultimate: Frozen Shelter: an icy healing dome to shelter in"
+      ]
     },
     {
       "id": 13,
       "className": "hero_haze",
       "nameEn": "Haze",
       "emoji": [
-        "🤫",
-        "💭",
+        "👤",
+        "🗡️",
         "💨",
-        "💃",
-        "😴🗡️"
+        "😴",
+        "💃🔫"
       ],
-      "rationale": "Black-box OSIC agent; infiltrates dreams (Sandman Division); Smoke Bomb invisibility; Bullet Dance; Sleep Dagger."
+      "rationale": [
+        "look: A shadowed face: only her glowing eyes show",
+        "role: Assassin",
+        "weapon: Rapid Fire (Censure & Penance)",
+        "ability: Sleep Dagger: puts an enemy to sleep",
+        "ultimate: Bullet Dance: spins and sprays bullets all around"
+      ]
     },
     {
       "id": 14,
       "className": "hero_astro",
       "nameEn": "Holliday",
       "emoji": [
-        "🎡",
+        "🤠",
         "🎯",
-        "⬆️",
+        "🔫",
         "🛢️",
-        "🤠"
+        "➰"
       ],
-      "rationale": "Trick shooting at the county fair; Crackshot headshots; Bounce Pad launches heroes; Powder Keg barrel; small-town Sheriff with a Spirit Lasso."
+      "rationale": [
+        "look: Wide-brimmed cowboy hat and scarf",
+        "role: Marksman: trick shots and headshots",
+        "weapon: Pistol (Doc's Orders)",
+        "ability: Powder Keg: throws a barrel that explodes when shot",
+        "ultimate: Spirit Lasso: lassoes an enemy and drags them behind her"
+      ]
     },
     {
       "id": 15,
       "className": "hero_bebop",
       "nameEn": "Bebop",
       "emoji": [
-        "🎷",
-        "💊",
-        "💣",
         "🤖",
-        "🦾"
+        "🕸️",
+        "🔦",
+        "🦾",
+        "🔦💥"
       ],
-      "rationale": "Listens to jazz at night; pays for his creator's medicine; Sticky Bomb; scrap golem; Grapple Arm mechanical hand."
+      "rationale": [
+        "look: A robot",
+        "role: Control: hooks enemies into combos",
+        "weapon: Beam weapon (Humble Pie)",
+        "ability: Grapple Arm: shoots out his mechanical arm to hook a target",
+        "ultimate: Hyper Beam: a massive damaging laser"
+      ]
     },
     {
       "id": 16,
       "className": "hero_nano",
       "nameEn": "Calico",
       "emoji": [
-        "📜",
-        "💣",
-        "🌑",
-        "💨",
-        "🐈"
+        "👓",
+        "🗡️",
+        "💥",
+        "🐈",
+        "🌑"
       ],
-      "rationale": "Contract killer; Gloom Bombs cluster; uses the shadows / Return to Shadows; bonus move speed; possesses Ava (ability class ability_nano_catform)."
+      "rationale": [
+        "look: Big round white glasses",
+        "role: Assassin",
+        "weapon: Spreadshot (Sweetest Lie)",
+        "ability: Ava: takes control of her cat",
+        "ultimate: Return to Shadows: dissolves into shadow"
+      ]
     },
     {
       "id": 17,
@@ -189,389 +280,569 @@
       "nameEn": "Grey Talon",
       "emoji": [
         "👴",
-        "🍲",
-        "🌧️",
+        "🎯",
         "🏹",
+        "🌧️",
         "🦉"
       ],
-      "rationale": "Retired grandfather; cooked dinner for the family every Wednesday; Rain of Arrows; laid down his bow / Bow gun; Guided Owl."
+      "rationale": [
+        "look: An old man with a long white braid",
+        "role: Marksman: long-range skill shots",
+        "weapon: Bow (The Mourning Comes)",
+        "ability: Rain of Arrows: leaps up and rains arrows down",
+        "ultimate: Guided Owl: flies his owl into enemies"
+      ]
     },
     {
       "id": 18,
       "className": "hero_krill",
       "nameEn": "Mo & Krill",
       "emoji": [
-        "🐤",
-        "👬",
+        "🐒🐽",
+        "🛡️",
+        "💥",
         "🕳️",
-        "🏖️",
-        "⛏️"
+        "👊💫"
       ],
-      "rationale": "Weapon named Yellow Canary; tag-team duo; underground tunnels of The Tunnel Rats; Sand Blast; Burrow."
+      "rationale": [
+        "look: Mo, a little monkey-faced rider, on Krill, a big pig-snouted digger",
+        "role: Tank / initiator",
+        "weapon: Spreadshot (Yellow Canary)",
+        "ability: Burrow: travels underground",
+        "ultimate: Combo: pins an enemy hero and pummels them"
+      ]
     },
     {
       "id": 19,
       "className": "hero_shiv",
       "nameEn": "Shiv",
       "emoji": [
-        "🌎",
-        "👹",
-        "😡",
-        "🩸",
-        "⚰️"
+        "🕺",
+        "🥊",
+        "💥",
+        "🔪",
+        "☠️"
       ],
-      "rationale": "Travels across North America; hunts monsters for The Baxter Society; Rage tag; Serrated Knives bleed / Bleed tag; Killing Blow executes."
+      "rationale": [
+        "look: Greaser look: huge pompadour, sideburns, wide-collared jacket",
+        "role: Brawler: bleeds foes, then goes in",
+        "weapon: Spreadshot (Busted Flush)",
+        "ability: Serrated Knives: throws knives that make the target bleed",
+        "ultimate: Killing Blow: leaps to a low-health hero and executes them"
+      ]
     },
     {
       "id": 20,
       "className": "hero_tengu",
       "nameEn": "Ivy",
       "emoji": [
-        "🍽️",
-        "👧",
+        "🗿",
+        "🩹",
+        "💨",
         "🔗",
-        "🪂",
-        "🗿"
+        "🪂"
       ],
-      "rationale": "Learned about mofongo, a plate of deliciousness; protected the little girl Sophia; Kudzu Connection; Air Drop; gargoyle with Stone Form."
+      "rationale": [
+        "look: A living stone gargoyle (in a cap)",
+        "role: Support: powers up a partner",
+        "weapon: Rapid Fire (Protector's Hand)",
+        "ability: Kudzu Connection: tethers to an ally to empower both",
+        "ultimate: Air Drop: flies an ally up and drops them on enemies"
+      ]
     },
     {
       "id": 25,
       "className": "hero_warden",
       "nameEn": "Warden",
       "emoji": [
-        "👪",
-        "🏋️‍♂️",
-        "🛡️",
-        "⚗️",
-        "🧪"
+        "👮‍♂️",
+        "🥊",
+        "💣",
+        "🧪",
+        "🚨"
       ],
-      "rationale": "Family lineage of militant alchemists; trained since birth; Willpower barrier; alchemist; Alchemical Flask."
+      "rationale": [
+        "look: A police officer's helmet with a star badge",
+        "role: Brawler: weakens enemies and chases them down",
+        "weapon: Heavy Hitter (Freedom's Cost)",
+        "ability: Alchemical Flask: throws a flask that damages and debuffs",
+        "ultimate: Last Stand: a police-siren-like beacon that pulses and steals health"
+      ]
     },
     {
       "id": 27,
       "className": "hero_yamato",
       "nameEn": "Yamato",
       "emoji": [
-        "🌙",
-        "👫",
-        "🗾",
-        "👤",
-        "⚔️"
+        "👘",
+        "🗡️",
+        "💥",
+        "⚔️",
+        "👤"
       ],
-      "rationale": "Heir of the Seventh Moon crime family; took her late brother's name; fled Japan to America; Shadow Transformation; sword slashes (Power/Flying/Crimson Slash)."
+      "rationale": [
+        "look: Japanese warrior garb, long purple hair",
+        "role: Assassin",
+        "weapon: Spreadshot (Sister's Lament)",
+        "ability: Power Slash / Flying Slash: katana strikes",
+        "ultimate: Shadow Transformation: becomes an invincible shadow"
+      ]
     },
     {
       "id": 31,
       "className": "hero_lash",
       "nameEn": "Lash",
       "emoji": [
-        "😤",
-        "🥊",
-        "🦅",
-        "➰",
-        "⬇️💥"
+        "💪",
+        "🗡️",
+        "🔫",
+        "🦶💥",
+        "🏋️‍♂️"
       ],
-      "rationale": "Arrogant tag; weapon named Tale of The Tape; High-Flying tag; whips (Flog, Death Slam); dives down with Ground Strike."
+      "rationale": [
+        "look: A mustachioed strongman in a tank top",
+        "role: Assassin / diver",
+        "weapon: Burst Fire (Tale of The Tape)",
+        "ability: Ground Strike: stomps down into the ground",
+        "ultimate: Death Slam: lifts enemies up and smashes them down"
+      ]
     },
     {
       "id": 35,
       "className": "hero_viscous",
       "nameEn": "Viscous",
       "emoji": [
-        "🌊",
-        "🔺",
-        "💧",
-        "👊",
-        "🧊"
+        "🦠",
+        "🛡️",
+        "☄️",
+        "🧊",
+        "🎳"
       ],
-      "rationale": "Sea creature from the Atlantic deep; Bermuda Triangle nexus; ectoplasmic goo body / Splatter; Puddle Punch fist; The Cube."
+      "rationale": [
+        "look: A green blob of goo",
+        "role: Tank: evasive and hard to kill",
+        "weapon: Projectile (Deep Sea Interpreter)",
+        "ability: The Cube: seals himself or an ally in a cube",
+        "ultimate: Goo Ball: rolls around as a ball, bowling enemies over"
+      ]
     },
     {
       "id": 50,
       "className": "hero_synth",
       "nameEn": "Pocket",
       "emoji": [
-        "🎂",
-        "🐑",
-        "🐸",
         "🧥",
-        "💼"
+        "🗡️",
+        "💥",
+        "💼",
+        "🐸"
       ],
-      "rationale": "Shot on their 18th birthday; weapon named The Black Sheep; Frogs tag; Flying Cloak teleport; escapes into a suitcase (Enchanter's Satchel)."
+      "rationale": [
+        "look: A long coat with a big collar and a scarf",
+        "role: Assassin: dives the backline",
+        "weapon: Spreadshot (The Black Sheep)",
+        "ability: Enchanter's Satchel: hides inside a suitcase",
+        "ultimate: Affliction: frog-icon curse that damages everyone nearby"
+      ]
     },
     {
       "id": 52,
       "className": "hero_mirage",
       "nameEn": "Mirage",
       "emoji": [
-        "💂",
-        "🧞",
-        "🗺️",
-        "🔥🐞",
-        "🌪️"
+        "💂‍♂️",
+        "🗡️",
+        "🔫",
+        "🌪️",
+        "🧞‍♂️"
       ],
-      "rationale": "Bodyguard; employed by a Djinn ambassador; Traveler teleports via the minimap; Fire Scarabs (beetle stands in for scarab); Dust Devil tornado."
+      "rationale": [
+        "look: A uniformed bodyguard with epaulettes and a sash",
+        "role: Assassin: catches fleeing targets",
+        "weapon: Pistol (Promises Kept)",
+        "ability: Dust Devil: turns into a whirlwind that lifts enemies",
+        "ultimate: Traveler: teleports to any hero (icon: a floating djinn)"
+      ]
     },
     {
       "id": 58,
       "className": "hero_viper",
       "nameEn": "Vyper",
       "emoji": [
-        "🚔",
-        "🔓",
-        "🔫",
+        "🦎",
         "🗡️",
-        "☠️💉"
+        "💨",
+        "🐍",
+        "🗿"
       ],
-      "rationale": "Arrested constantly; escapes out of jail; Gunner / Rat-a-Tat tags; Screwjab Dagger; injects Lethal Venom."
+      "rationale": [
+        "look: A scaly reptile",
+        "role: Assassin",
+        "weapon: Rapid Fire (The Rattler)",
+        "ability: Slither: snake-like slide",
+        "ultimate: Petrifying Bola: turns the target to stone"
+      ]
     },
     {
       "id": 60,
       "className": "hero_magician",
       "nameEn": "Sinclair",
       "emoji": [
-        "💍",
-        "👏",
-        "✨",
         "🎩",
-        "🐇"
+        "🔮",
+        "🔫",
+        "🐇",
+        "🎭"
       ],
-      "rationale": "Married his stage partner Savannah; Audience Participation; Vexing Bolt magic; stage magician (The Magnificent Sinclair); Rabbit Hex."
+      "rationale": [
+        "look: A stage magician in a top hat",
+        "role: Caster: hexes and tricks",
+        "weapon: Burst Fire (The Prestige)",
+        "ability: Rabbit Hex: turns enemies into rabbits",
+        "ultimate: Audience Participation: plays an enemy's role by copying their ultimate"
+      ]
     },
     {
       "id": 63,
       "className": "hero_vampirebat",
       "nameEn": "Mina",
       "emoji": [
-        "👑",
-        "👰",
-        "😭",
+        "🧛‍♀️",
+        "🔮",
+        "🔫",
         "💋",
         "🦇"
       ],
-      "rationale": "Was to marry into American royalty; arranged marriage; wept when her fiance was assassinated; Love Bites; Nox Nostra cloud of bats."
+      "rationale": [
+        "look: A vampire woman with bloody fangs",
+        "role: Caster / harasser",
+        "weapon: Pistol (New Money)",
+        "ability: Love Bites: her bites deal bonus damage",
+        "ultimate: Nox Nostra: a cloud of bats that silence"
+      ]
     },
     {
       "id": 64,
       "className": "hero_drifter",
       "nameEn": "Drifter",
       "emoji": [
-        "🛣️",
+        "🧛‍♂️",
+        "🗡️",
+        "💥",
         "👃",
-        "🩸",
-        "🌚",
-        "🧛"
+        "🌃"
       ],
-      "rationale": "Roams across America; Bloodscent trail; Stalker's Mark bleed / Bloodthirsty tag; Eternal Night darkness; ancient vampire."
+      "rationale": [
+        "look: A fanged vampire grin under a flat cap",
+        "role: Assassin / stalker",
+        "weapon: Spreadshot (Crimson Grasp)",
+        "ability: Bloodscent: smells out isolated heroes",
+        "ultimate: Eternal Night: plunges enemies into darkness"
+      ]
     },
     {
       "id": 65,
       "className": "hero_priest",
       "nameEn": "Venator",
       "emoji": [
-        "🔍",
-        "🙏",
-        "⛪",
+        "🚬",
+        "🎯",
         "🏹",
+        "💣🔥",
         "✝️"
       ],
-      "rationale": "Order that observes and identifies threats; Devout tag; Vatican-sanctioned order of St. Benedict; Crossbow stakes (Ira Domini); blessed holy order."
+      "rationale": [
+        "look: A bearded monster hunter chewing a cigar, clerical collar",
+        "role: Marksman",
+        "weapon: Crossbow (51:20)",
+        "ability: Consecrating Grenade: a bouncing grenade that sets enemies on fire",
+        "ultimate: Ira Domini: three stakes, the last one blessed, executing"
+      ]
     },
     {
       "id": 66,
       "className": "hero_frank",
       "nameEn": "Victor",
       "emoji": [
-        "❓",
-        "🧩",
+        "🧟‍♂️",
+        "🛡️",
+        "🔫",
         "🔋",
-        "⚡",
-        "🧟‍♂️"
+        "⚡❤️"
       ],
-      "rationale": "Does not know who he is; made of parts he wants identified; Pain Battery; shocking bolts / Shocking Reanimation; woke up on a mortuary table, reanimated."
+      "rationale": [
+        "look: A pale, stitched-together reanimated man",
+        "role: Tank: \"you can't kill me\"",
+        "weapon: Pistol (Memento Mori)",
+        "ability: Pain Battery: charges up from damage taken",
+        "ultimate: Shocking Reanimation: shocks himself back to life"
+      ]
     },
     {
       "id": 67,
       "className": "hero_bookworm",
       "nameEn": "Paige",
       "emoji": [
-        "👦",
-        "📚",
-        "🛡️",
-        "🏇",
-        "🐉"
+        "🤓",
+        "🩹",
+        "☄️",
+        "🐉",
+        "🏇"
       ],
-      "rationale": "Searching for her little brother Bryce; bibliomancer and storyteller; Plot Armor barrier; Rallying Charge of spectral knights and steeds; Bookwyrm dragon."
+      "rationale": [
+        "look: A bookworm in huge round glasses, holding a book",
+        "role: Support / healer",
+        "weapon: Projectile (Chapter's End)",
+        "ability: Bookwyrm: conjures a dragon",
+        "ultimate: Rallying Charge: spectral knights on horseback charge across the map"
+      ]
     },
     {
       "id": 69,
       "className": "hero_doorman",
       "nameEn": "The Doorman",
       "emoji": [
-        "🙇",
-        "🗽",
-        "🧳",
         "🛎️",
+        "🕸️",
+        "🔫",
+        "🚪",
         "🏨"
       ],
-      "rationale": "Proper and polite; works in the New York service industry; Luggage Cart; Call Bell; Hotel Guest sends targets to The Baroness Hotel."
+      "rationale": [
+        "look: A hotel bellhop in a red uniform and cap",
+        "role: Control: map control and mind games",
+        "weapon: Pistol (Service With A Smile)",
+        "ability: Doorway: two connected doors",
+        "ultimate: Hotel Guest: sends the target to the Baroness Hotel"
+      ]
     },
     {
       "id": 72,
       "className": "hero_punkgoat",
       "nameEn": "Billy",
       "emoji": [
-        "🥙",
         "🤘",
-        "⛓️",
-        "🏏",
-        "🐐"
+        "🥊",
+        "💨",
+        "🐐",
+        "⛓️"
       ],
-      "rationale": "Furious at the gyro place downtown; Punk tag; Chain Gang; slams his bat (Bashdown); goat head / G.O.A.T. tag."
+      "rationale": [
+        "look: A horned punk rocker: mohawk, spikes, studded jacket",
+        "role: Brawler",
+        "weapon: Close Range SMG (Biquette)",
+        "ability: Rising Ram: charges head-first like a goat",
+        "ultimate: Chain Gang: chains nearby enemies to himself"
+      ]
     },
     {
       "id": 76,
       "className": "hero_necro",
       "nameEn": "Graves",
       "emoji": [
-        "🗣️",
-        "🌳",
-        "✋",
-        "💀",
-        "🏺"
+        "👩‍🦳",
+        "🔮",
+        "🔫",
+        "🏺",
+        "⚰️🧟"
       ],
-      "rationale": "Grew up in a home of constant debate; unearthed a box in Van Cortlandt Park; severed lich hand / Grasping Hands; Deadheads; Jar of Dead."
+      "rationale": [
+        "look: Pale goth girl with white hair in two buns",
+        "role: Caster / necromancer",
+        "weapon: Pistol (The Teacher)",
+        "ability: Jar of Dead: throws a jar that summons Deadheads",
+        "ultimate: Borrowed Decree: a gravestone that keeps summoning ghouls"
+      ]
     },
     {
       "id": 77,
       "className": "hero_fencer",
       "nameEn": "Apollo",
       "emoji": [
-        "✈️",
-        "🏫",
+        "😈",
         "🗡️",
-        "🐌",
-        "🤺"
+        "💥",
+        "🤺",
+        "⚔️🐌"
       ],
-      "rationale": "Sent abroad to New York; student at Blackmore Academy; ancestral blade; Itani Lo Sahn traps enemies in slow motion; fencing team captain."
+      "rationale": [
+        "look: Red-skinned horned Ixian",
+        "role: Assassin",
+        "weapon: Spreadshot (Pride of Ixia)",
+        "ability: Flawless Advance: a series of fencing lunges",
+        "ultimate: Itani Lo Sahn: a long slash that traps enemies in slow motion"
+      ]
     },
     {
       "id": 78,
       "className": "hero_deadpack",
       "nameEn": "Deadman Danny",
       "emoji": [
-        "🎤",
-        "🥽",
-        "🤕",
+        "💀",
+        "🎯",
         "🚀",
-        "🎒🔥"
+        "⛽",
+        "🤝💥"
       ],
-      "rationale": "Speech at the Military Technology Expo; \"put on your safety goggles\"; injured countless times; Strix Salvo missiles; Chimera Mk1 jetpack flight."
+      "rationale": [
+        "look: A grinning skull in aviator goggles",
+        "role: Marksman",
+        "weapon: Rocket launcher (Chimera Peace Bringer)",
+        "ability: Jettison Fuel: sprays jetpack fuel, then a huge backblast",
+        "ultimate: Close The Deal: grabs an enemy, flies up and crashes down"
+      ]
     },
     {
       "id": 79,
       "className": "hero_familiar",
       "nameEn": "Rem",
       "emoji": [
-        "🌃",
-        "🚇",
-        "📦",
+        "🧸",
+        "🩹",
+        "🧼",
         "🛏️",
         "💤"
       ],
-      "rationale": "Stranded in the city that never sleeps; seen on the Blue line; Lil Helpers collect boxes; Pillow Toss / Tag Along naps; zZzzZ tag and Naptime."
+      "rationale": [
+        "look: A tiny plush-like dream creature in pajamas and a nightcap",
+        "role: Support / healer",
+        "weapon: Bubble gun",
+        "ability: Pillow Toss: throws his trusty pillow",
+        "ultimate: Naptime: puts enemies to sleep"
+      ]
     },
     {
       "id": 80,
       "className": "hero_werewolf",
       "nameEn": "Silver",
       "emoji": [
-        "🚬",
-        "🍺",
-        "💰",
+        "👱‍♀️",
+        "🥊",
+        "🔭",
         "👢",
         "🐺"
       ],
-      "rationale": "Smokes too much; drinks too much; bounty hunter; Boot Kick; werewolf (Lycan Curse)."
+      "rationale": [
+        "look: Long platinum-blonde hair (and wolf ears)",
+        "role: Brawler",
+        "weapon: Long Range (Hair of the Dog)",
+        "ability: Boot Kick: kicks the first enemy hit",
+        "ultimate: Lycan Curse: transforms into a werewolf"
+      ]
     },
     {
       "id": 81,
       "className": "hero_unicorn",
       "nameEn": "Celeste",
       "emoji": [
-        "🎪",
-        "🧜‍♀️",
-        "💠",
-        "☀️",
-        "🦄"
+        "🦄",
+        "🔮",
+        "🔫",
+        "💎",
+        "🌟"
       ],
-      "rationale": "Coney Island Side Show performer; found family incl. Keruba the Mermaid; Dazzling Trick prism; Radiant Daggers beam of light from the sky; a unicorn in hiding."
+      "rationale": [
+        "look: A unicorn horn in swirly blue hair",
+        "role: Caster",
+        "weapon: Burst Fire (Carny Life)",
+        "ability: Dazzling Trick: a protective prism around herself",
+        "ultimate: Shining Wonder: a bouncing orb of light"
+      ]
     },
     {
       "id": 84,
       "className": "hero_ratking",
       "nameEn": "Rat King",
       "emoji": [
-        "🚐",
-        "🏝️",
-        "🔩",
+        "👑",
         "🛡️",
-        "🐀"
+        "💥",
+        "🐀",
+        "🎺"
       ],
-      "rationale": "Fears pest control vans; plans to take Long Island; Scrap Grenade / Scrappy tag; Royal Pestments armor; ruler of the rats with Rat Swarm."
+      "rationale": [
+        "look: A crown made of sticks",
+        "role: Tank: scrappy and tenacious",
+        "weapon: Spreadshot (Sovereign's Decree)",
+        "ability: Rat Swarm: rats leap onto enemies",
+        "ultimate: Rule, Ratannia!: a royal fanfare (the name parodies the anthem Rule, Britannia!) that rallies allies around his banner"
+      ]
     },
     {
       "id": 85,
       "className": "hero_chessmaster",
       "nameEn": "Solomon",
       "emoji": [
-        "👂",
-        "🤝",
+        "👨‍🦳",
+        "🔮",
+        "☄️",
         "🐴",
-        "🏰",
-        "♟️"
+        "👑♟️"
       ],
-      "rationale": "Content to stop and listen; connects with people from all walks of life; Kingside Knight; Rook Battery; chess player (Checkmate tag)."
+      "rationale": [
+        "look: An old man with a white afro and beard",
+        "role: Caster / strategist",
+        "weapon: Projectile (Alekhine's Gun)",
+        "ability: Kingside Knight: turns an ally into a chess knight",
+        "ultimate: Develop Queen: a chess queen crashes down and checkmates"
+      ]
     },
     {
       "id": 86,
       "className": "hero_artist",
       "nameEn": "Violet",
       "emoji": [
-        "🗽",
-        "🖼️",
-        "✏️",
+        "👩‍🎨",
+        "🔮",
+        "☄️",
         "🖌️",
-        "🎨"
+        "🖼️"
       ],
-      "rationale": "Immigrated to New York at 12; MOMA student gallery; Still Life sketches; Flow State brush; Creative artist with Living Ink."
+      "rationale": [
+        "look: A painter in a red beret",
+        "role: Caster",
+        "weapon: Projectile (Creative Solutions)",
+        "ability: Flow State: drags a paintbrush trail",
+        "ultimate: Abstract Landscape: paints a circular ink landscape"
+      ]
     },
     {
       "id": 87,
       "className": "hero_nurse",
       "nameEn": "Nurse Harrow",
       "emoji": [
-        "🏥",
-        "😇",
-        "👜",
-        "😱",
-        "💉"
+        "👩‍⚕️",
+        "🩹",
+        "☄️",
+        "💉",
+        "👜😱"
       ],
-      "rationale": "Marble Hill Possession Ward; called a saint by some patients; stores pain in her medical bag; Lurking Terrors / Terrifying tag; Healing Needles syringes."
+      "rationale": [
+        "look: A stern nurse in a white uniform and cap",
+        "role: Support / healer",
+        "weapon: Projectile (Code Blue)",
+        "ability: Healing Needles: loads syringes that heal allies",
+        "ultimate: Lurking Terrors: opens her bag of horrors and terrifies enemies"
+      ]
     },
     {
       "id": 88,
       "className": "hero_baba",
       "nameEn": "Baba",
       "emoji": [
+        "👵",
+        "🔮",
+        "💣",
         "🍵",
-        "🧵",
-        "🪑",
-        "🍞",
-        "🕊️"
+        "🍞🕊️"
       ],
-      "rationale": "Baba's Brew pot of tea; Threadsap thread; same park bench for 50 years / Granny Long Legs; covers targets in bread; Feed The Birds pigeons."
+      "rationale": [
+        "look: A granny in a headscarf and round glasses",
+        "role: Caster: hexes",
+        "weapon: Heavy Artillery (Bunko-Night Special)",
+        "ability: Baba's Brew: throws a pot of tea",
+        "ultimate: Feed The Birds: bread on the targets, then pigeons"
+      ]
     }
   ]
 }

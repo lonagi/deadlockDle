@@ -8,7 +8,7 @@
   isolation: isolate;
   overflow: hidden;
   width: min(78vw, 300px);
-  /* On short phones keep the frame, zoom meter and switch on one screen. */
+  /* On short phones keep the frame, zoom meter and challenge badges on one screen. */
   width: min(78vw, 300px, max(13rem, calc((100svh - 23rem) * 280 / 380)));
   aspect-ratio: 280 / 380;
   margin-top: var(--dd-space-2);
@@ -176,76 +176,6 @@
   color: var(--dd-souls);
 }
 
-/* ---------- grayscale challenge switch ---------- */
-.dd-splash-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dd-space-2);
-  min-height: 2.25rem;
-  padding: var(--dd-space-1) var(--dd-space-3) var(--dd-space-1) var(--dd-space-2);
-  border: 1px solid var(--dd-border-strong);
-  border-radius: var(--dd-radius-pill);
-  background: rgb(22 20 18 / 0.78);
-  color: var(--dd-text-muted);
-  font-family: var(--dd-font-sans);
-  font-size: var(--dd-text-13);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color var(--dd-dur-fast) var(--dd-ease),
-    color var(--dd-dur-fast) var(--dd-ease),
-    background-color var(--dd-dur-fast) var(--dd-ease);
-}
-.dd-splash-switch:hover {
-  border-color: var(--dd-border-hover);
-  color: var(--dd-text);
-}
-.dd-splash-switch:focus-visible {
-  outline: 2px solid var(--dd-primary);
-  outline-offset: 2px;
-}
-.dd-splash-switch__track {
-  position: relative;
-  flex: none;
-  width: 2.25rem;
-  height: 1.25rem;
-  border: 1px solid var(--dd-border-hover);
-  border-radius: var(--dd-radius-pill);
-  background: var(--dd-bg-deep);
-  transition:
-    background-color var(--dd-dur) var(--dd-ease),
-    border-color var(--dd-dur) var(--dd-ease);
-}
-.dd-splash-switch__thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 50%;
-  background: var(--dd-text-subtle);
-  transition:
-    transform var(--dd-dur) var(--dd-ease-out),
-    background-color var(--dd-dur) var(--dd-ease);
-}
-.dd-splash-switch__note {
-  font-size: var(--dd-text-xs);
-  font-weight: 500;
-  color: var(--dd-text-subtle);
-}
-.dd-splash-switch[aria-checked='true'] {
-  border-color: rgb(var(--dd-primary-rgb) / 0.45);
-  color: var(--dd-text);
-}
-.dd-splash-switch[aria-checked='true'] .dd-splash-switch__track {
-  border-color: transparent;
-  background: var(--dd-primary);
-}
-.dd-splash-switch[aria-checked='true'] .dd-splash-switch__thumb {
-  transform: translateX(1rem);
-  background: var(--dd-primary-fg);
-}
-
 /* ---------- win panel extras ---------- */
 .dd-splash-gallery {
   display: grid;
@@ -289,8 +219,8 @@
   box-shadow: 0 0 18px -4px rgb(var(--hero) / 0.6);
   opacity: 1;
 }
-.dd-splash-win__bw {
-  margin-top: var(--dd-space-3);
+.dd-splash-win__challenges {
+  margin-bottom: var(--dd-space-3);
 }
 
 /* ---------- keyframes ---------- */

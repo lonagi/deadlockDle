@@ -1,19 +1,22 @@
 import '../styles/modes/ability.css'
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import type { Ability as HeroAbility, Hero } from '../data/types'
 import { useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
+import { keys, readJSON, writeJSON } from '../lib/storage'
 import { answerHero, getHero, variant } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
+import { useBlobUrl } from '../lib/useBlobUrl'
 import { ModeShell } from '../components/ModeShell'
+import { ChallengeBadges, ChallengeGate, type Challenge, type ChallengeValues } from '../components/ChallengeGate'
 import { GuessInput } from '../components/GuessInput'
 import { GuessList, type GuessRow } from '../components/GuessList'
 import { WinPanel } from '../components/WinPanel'
 import type { ModeProps } from './registry'
 
-/** Daily rotation of the icon (the "Rotation" challenge). */
+/** Daily rotation of the icon (the "Rotation" challenge), picked with variant(). */
 const ROTATIONS = [90, 180, 270] as const
 /** Starting blur of the "Blur" challenge, in px; drops by 1px per wrong guess. */
 const BLUR_START = 6
@@ -22,16 +25,12 @@ const SHARE_ROW = 10
 
 const TEXT = {
   title: { ru: 'Какой герой обладает этим умением?', en: 'Which hero has this ability?' },
-  sub: { ru: 'Введите любого героя, чтобы начать.', en: 'Type any hero to begin.' },
+  intro: { ru: 'Угадай героя по иконке его умения.', en: 'Guess the hero from one of their ability icons.' },
+  sub: { ru: 'Введите любого героя, чтобы сделать попытку.', en: 'Type any hero to make a guess.' },
   glyph: { ru: 'Иконка умения', en: 'Ability icon' },
   challenges: { ru: 'Испытания', en: 'Challenges' },
-  rotation: { ru: 'Поворот', en: 'Rotation' },
-  blur: { ru: 'Размытие', en: 'Blur' },
-  rotLocked: { ru: 'Поворот нельзя включить обратно', en: 'Rotation cannot be turned back on' },
-  blurLocked: { ru: 'Размытие включается только до первой попытки', en: 'Blur can only be turned on before your first guess' },
   blurNote: { ru: 'Размытие {n} px — минус 1 px за каждую ошибку', en: 'Blur {n} px — 1 px less after every miss' },
-  keptOn: { ru: 'Испытания до конца', en: 'Challenges kept on' },
-  none: { ru: 'без испытаний', en: 'no challenges' },
+  blurGone: { ru: 'Размытие снято', en: 'Blur gone' },
   bonusQ: { ru: 'Как называется это умение?', en: 'Name this ability' },
   bonusHint: { ru: 'Одна попытка.', en: 'One attempt.' },
   ultimate: { ru: 'Ультимейт', en: 'Ultimate' },
@@ -40,10 +39,35 @@ const TEXT = {
   bonusShare: { ru: 'Бонус', en: 'Bonus' },
 } satisfies Record<string, Localized>
 
+/** Chosen on the start card before the icon is shown, then locked for the day. */
+const CHALLENGES: readonly Challenge[] = [
+  {
+    key: 'rot',
+    icon: 'rotate',
+    emoji: '🔄',
+    name: { ru: 'Поворот', en: 'Rotation' },
+    description: { ru: 'Иконка повёрнута на 90°, 180° или 270°.', en: 'The icon is turned by 90°, 180° or 270°.' },
+    defaultOn: true,
+  },
+  {
+    key: 'blur',
+    icon: 'blur',
+    emoji: '🌫️',
+    name: { ru: 'Размытие', en: 'Blur' },
+    description: {
+      ru: `Иконка размыта на ${BLUR_START} px и становится чётче на 1 px после каждой ошибки.`,
+      en: `The icon starts blurred by ${BLUR_START} px and sharpens by 1 px after every miss.`,
+    },
+    defaultOn: false,
+  },
+]
+
 interface Extra {
-  /** Rotation challenge (default on). Can be switched off any time, never back on. */
+  /** The start card was passed (challenges are locked from then on). */
+  started: boolean
+  /** Rotation challenge (default on). */
   rot: boolean
-  /** Blur challenge (default off). Can be switched on only before the first guess. */
+  /** Blur challenge (default off). */
   blur: boolean
   /** Slot picked in the bonus round (one attempt). */
   bonusPick?: number
@@ -51,39 +75,11 @@ interface Extra {
 
 function readExtra(extra: Record<string, unknown>): Extra {
   return {
+    started: extra.started === true,
     rot: extra.rot !== false,
     blur: extra.blur === true,
     bonusPick: typeof extra.bonusPick === 'number' ? extra.bonusPick : undefined,
   }
-}
-
-/**
- * Loads an asset into a blob: URL so the clue's DOM never contains the asset path
- * (ability icons live under img/abilities/<hero-slug>/…, which would spoil the answer).
- * Falls back to the plain URL if the fetch fails.
- */
-function useBlobUrl(src: string): string | null {
-  const [loaded, setLoaded] = useState<{ src: string; url: string } | null>(null)
-  useEffect(() => {
-    if (!src) return
-    let alive = true
-    let made: string | null = null
-    fetch(src)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-      .then((blob) => {
-        if (!alive) return
-        made = URL.createObjectURL(blob)
-        setLoaded({ src, url: made })
-      })
-      .catch(() => {
-        if (alive) setLoaded({ src, url: src })
-      })
-    return () => {
-      alive = false
-      if (made) URL.revokeObjectURL(made)
-    }
-  }, [src])
-  return loaded && loaded.src === src ? loaded.url : null
 }
 
 const fill = (text: string, n: number | string) => text.replace('{n}', String(n))
@@ -96,11 +92,15 @@ export default function Ability({ day }: ModeProps) {
 
   const ability = answer.abilities[variant('ability', day, 'slot', answer.abilities.length)]
   const angle = ROTATIONS[variant('ability', day, 'rot', ROTATIONS.length)]
-  const glyphUrl = useBlobUrl(asset(ability.icon))
 
   const extra = readExtra(game.state.extra)
   const solved = game.solved
-  const started = game.guesses.length > 0
+  // Older saves (guesses made before the start card existed) count as started with what was saved.
+  const started = solved || game.guesses.length > 0 || extra.started
+  const challenges: ChallengeValues = { rot: extra.rot, blur: extra.blur }
+  // Nothing is fetched before Start: the icon only exists once the challenges are locked.
+  const glyphUrl = useBlobUrl(started ? asset(ability.icon) : null)
+  const focusInput = useRef(false)
   const misses = solved ? game.guesses.length - 1 : game.guesses.length
   const blurPx = Math.max(0, BLUR_START - misses)
   const bonusDone = extra.bonusPick != null
@@ -114,25 +114,37 @@ export default function Ability({ day }: ModeProps) {
   })
   const yesterday = day > 0 ? answerHero('ability', day - 1) : undefined
 
-  // Share: one square per guess, then the challenges that stayed on and the bonus result.
+  // Share: one square per guess, then the challenges (chosen before the icon was seen, so they
+  // are fair to claim) and the bonus result.
   const marks = guessed.map((h) => MARK_EMOJI[h.id === answer.id ? 'correct' : 'wrong'])
   const shareRows: string[] = []
   for (let i = 0; i < marks.length; i += SHARE_ROW) shareRows.push(marks.slice(i, i + SHARE_ROW).join(''))
-  // Only rotation counts as a challenge: it is on from the start. Blur is opt-in after the clue
-  // has already been seen sharp, so it is just extra difficulty, never a share-text badge.
-  const kept = [extra.rot && `🔄 ${L(TEXT.rotation).toLowerCase()}`].filter(Boolean)
-  const shareExtra = [kept.length ? kept.join(' · ') : '', bonusDone ? `${L(TEXT.bonusShare)}: ${bonusCorrect ? '✅' : '❌'}` : '']
+  // Only challenges picked on the start card count: older saves may have switched blur on
+  // after the icon was already visible.
+  const claimed = extra.started === true
+  const chosen = claimed ? CHALLENGES.filter((c) => challenges[c.key]) : []
+  const shareExtra = [
+    chosen.length ? `${L(TEXT.challenges)}: ${chosen.map((c) => `${c.emoji} ${L(c.name)}`).join(' · ')}` : '',
+    bonusDone ? `${L(TEXT.bonusShare)}: ${bonusCorrect ? '✅' : '❌'}` : '',
+  ]
     .filter(Boolean)
     .join('\n')
 
-  const setRot = (on: boolean) => {
-    if (solved || on) return // one-way: off only
-    game.setExtra({ rot: false })
+  const start = (picked: ChallengeValues) => {
+    focusInput.current = true
+    game.setExtra({ ...picked, started: true })
+    writeJSON(keys.lastChallenges('ability'), picked)
   }
-  const setBlur = (on: boolean) => {
-    if (solved || (on && started)) return
-    game.setExtra({ blur: on })
-  }
+
+  // After Start, desktop players can type right away (the Start button is gone). Touch devices
+  // keep the focus off the input so the on-screen keyboard doesn't cover the icon.
+  useEffect(() => {
+    if (!started || !focusInput.current) return
+    focusInput.current = false
+    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelector<HTMLInputElement>('.dd-mode .dd-search input')?.focus({ preventScroll: true })
+    }
+  }, [started])
 
   // Before solving the frame stays neutral (no hero tint, no ultimate ring) and the glyph
   // is drawn from a blob: URL so nothing in the DOM names the hero.
@@ -154,46 +166,40 @@ export default function Ability({ day }: ModeProps) {
       prompt={
         <>
           <h1 className="dd-h3">{L(TEXT.title)}</h1>
-          {!solved && <p className="dd-muted">{L(TEXT.sub)}</p>}
-          <div
-            className={`dd-ability dd-ability-clue${reveal && bonusDone && ability.slot === 4 ? ' dd-ability--ultimate' : ''}${reveal ? ' is-revealed' : ''}`}
-            style={frameStyle}
-          >
-            <div
-              className={`dd-clue__image dd-ability-clue__glyph${extra.blur && !reveal ? ' is-obscured' : ''}${glyphUrl ? ' is-loaded' : ''}`}
-              style={glyphStyle}
-              role="img"
-              aria-label={L(TEXT.glyph)}
-            />
-          </div>
-          {!solved && (
-            <div className="dd-ability-switches" role="group" aria-label={L(TEXT.challenges)}>
-              <span className="dd-label">{L(TEXT.challenges)}</span>
-              <div className="dd-ability-switches__row">
-                <Switch
-                  label={L(TEXT.rotation)}
-                  on={extra.rot}
-                  disabled={!extra.rot}
-                  title={!extra.rot ? L(TEXT.rotLocked) : undefined}
-                  onChange={setRot}
-                />
-                <Switch
-                  label={L(TEXT.blur)}
-                  on={extra.blur}
-                  disabled={!extra.blur && started}
-                  title={!extra.blur && started ? L(TEXT.blurLocked) : undefined}
-                  onChange={setBlur}
+          {!started ? (
+            <>
+              <p className="dd-muted">{L(TEXT.intro)}</p>
+              <ChallengeGate challenges={CHALLENGES} initial={readJSON<ChallengeValues | null>(keys.lastChallenges('ability'), null) ?? challenges} onStart={start} />
+            </>
+          ) : (
+            <>
+              {!solved && <p className="dd-muted">{L(TEXT.sub)}</p>}
+              <div
+                className={`dd-ability dd-ability-clue${reveal && bonusDone && ability.slot === 4 ? ' dd-ability--ultimate' : ''}${reveal ? ' is-revealed' : ''}`}
+                style={frameStyle}
+              >
+                <div
+                  className={`dd-clue__image dd-ability-clue__glyph${extra.blur && !reveal ? ' is-obscured' : ''}${glyphUrl ? ' is-loaded' : ''}`}
+                  style={glyphStyle}
+                  role="img"
+                  aria-label={L(TEXT.glyph)}
                 />
               </div>
-              {extra.blur && <p className="dd-ability-switches__note">{fill(L(TEXT.blurNote), blurPx)}</p>}
-            </div>
+              {!solved && (
+                <ChallengeBadges challenges={CHALLENGES} values={challenges} locked>
+                  {extra.blur && <p className="dd-ability-blurnote">{blurPx > 0 ? fill(L(TEXT.blurNote), blurPx) : L(TEXT.blurGone)}</p>}
+                </ChallengeBadges>
+              )}
+            </>
           )}
         </>
       }
       help={<AbilityHelp lang={lang} />}
       yesterday={yesterday ? { label: t('yesterdayHero'), name: L(yesterday.name), icon: yesterday.images.icon } : undefined}
     >
-      {!solved && <GuessInput candidates={candidates} excluded={game.guesses} onGuess={(id) => game.addGuess(id)} placeholder={t('placeholderHero')} />}
+      {started && !solved && (
+        <GuessInput candidates={candidates} excluded={game.guesses} onGuess={(id) => game.addGuess(id)} placeholder={t('placeholderHero')} />
+      )}
 
       {solved && (
         <WinPanel
@@ -208,16 +214,7 @@ export default function Ability({ day }: ModeProps) {
           shareRows={shareRows}
           shareExtra={shareExtra || undefined}
         >
-          <p className="dd-ability-kept">
-            <span className="dd-label">{L(TEXT.keptOn)}:</span>{' '}
-            {kept.length ? (
-              <>
-                {extra.rot && <span className="dd-badge dd-badge--gold">🔄 {L(TEXT.rotation)}</span>}
-              </>
-            ) : (
-              <span className="dd-badge dd-badge--muted">{L(TEXT.none)}</span>
-            )}
-          </p>
+          <ChallengeBadges challenges={CHALLENGES} values={claimed ? challenges : {}} showNone className="dd-ability-kept" />
           <Bonus
             answer={answer}
             ability={ability}
@@ -232,39 +229,6 @@ export default function Ability({ day }: ModeProps) {
 
       <GuessList rows={rows} />
     </ModeShell>
-  )
-}
-
-function Switch({
-  label,
-  on,
-  disabled,
-  title,
-  onChange,
-}: {
-  label: string
-  on: boolean
-  disabled?: boolean
-  title?: string
-  onChange: (on: boolean) => void
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      className={`dd-ability-switch${on ? ' is-on' : ''}${disabled ? ' is-locked' : ''}`}
-      aria-disabled={disabled || undefined}
-      title={title}
-      onClick={() => {
-        if (!disabled) onChange(!on)
-      }}
-    >
-      <span className="dd-ability-switch__track" aria-hidden="true">
-        <span className="dd-ability-switch__thumb" />
-      </span>
-      <span className="dd-ability-switch__label">{label}</span>
-    </button>
   )
 }
 
@@ -352,11 +316,12 @@ function AbilityHelp({ lang }: { lang: Lang }) {
         <p>Guess which Deadlock hero has today's ability. A new ability every day at midnight Moscow time (UTC+3).</p>
         <p>Type any hero. Wrong guesses are marked <b className="dd-c-wrong">red</b>, the right one <b className="dd-c-correct">green</b>. Guesses are unlimited.</p>
         <h3>Challenges</h3>
+        <p>Before the puzzle starts you choose the challenges — before you see the icon. After you press <b>Start</b> they are locked until the next puzzle.</p>
         <ul>
-          <li><b>Rotation</b> — on by default: the icon is turned 90°, 180° or 270°. You can switch it off any time, but not back on.</li>
-          <li><b>Blur</b> — off by default. Turn it on before your first guess: the icon starts blurred by {BLUR_START} px and sharpens by 1 px after every miss.</li>
+          <li><b>Rotation</b> — on by default: the icon is turned 90°, 180° or 270°.</li>
+          <li><b>Blur</b> — off by default: the icon starts blurred by {BLUR_START} px and sharpens by 1 px after every miss.</li>
         </ul>
-        <p>If you keep Rotation on until the end, it is added to your share text. Blur is just extra difficulty.</p>
+        <p>Your challenges are shown with your result and added to the share text.</p>
         <h3>Bonus</h3>
         <p>After you find the hero, name the ability among the hero's four. One attempt — then you see its slot and description.</p>
       </>
@@ -367,11 +332,12 @@ function AbilityHelp({ lang }: { lang: Lang }) {
       <p>Угадай, какому герою Deadlock принадлежит сегодняшнее умение. Новое умение — каждый день в полночь по Москве (UTC+3).</p>
       <p>Вводи любых героев. Неверные попытки отмечаются <b className="dd-c-wrong">красным</b>, верная — <b className="dd-c-correct">зелёным</b>. Число попыток не ограничено.</p>
       <h3>Испытания</h3>
+      <p>Испытания выбираются перед началом — до того, как ты увидишь иконку. После нажатия <b>«Начать»</b> их нельзя изменить до следующей загадки.</p>
       <ul>
-        <li><b>Поворот</b> — включён по умолчанию: иконка повёрнута на 90°, 180° или 270°. Выключить можно в любой момент, но включить обратно — нельзя.</li>
-        <li><b>Размытие</b> — выключено по умолчанию. Включи до первой попытки: иконка размыта на {BLUR_START} px и становится чётче на 1 px после каждой ошибки.</li>
+        <li><b>Поворот</b> — включён по умолчанию: иконка повёрнута на 90°, 180° или 270°.</li>
+        <li><b>Размытие</b> — выключено по умолчанию: иконка размыта на {BLUR_START} px и становится чётче на 1 px после каждой ошибки.</li>
       </ul>
-      <p>Если «Поворот» остался включён до конца, это попадёт в текст «Поделиться». Размытие — просто дополнительная сложность.</p>
+      <p>Выбранные испытания показываются в итоге и попадают в текст «Поделиться».</p>
       <h3>Бонус</h3>
       <p>Когда угадаешь героя, назови это умение среди его четырёх. Одна попытка — после неё откроются слот и описание умения.</p>
     </>

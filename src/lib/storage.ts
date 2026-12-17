@@ -42,4 +42,6 @@ export const keys = {
   stats: (mode: string) => `stats:${mode}`,
   settings: () => 'settings',
   seenHelp: (mode: string) => `help:${mode}`,
+  /** Challenges the player picked last time on a mode's start card (pre-selected next day). */
+  lastChallenges: (mode: string) => `challenges:${mode}`,
 }

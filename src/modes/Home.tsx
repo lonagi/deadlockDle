@@ -4,7 +4,7 @@ import { href } from '../lib/router'
 import { isSolved, useProgressVersion } from '../lib/game'
 import { puzzleNumber } from '../lib/daily'
 import { Countdown } from '../components/Countdown'
-import { MODES } from './registry'
+import { MODES } from './meta'
 
 export default function Home({ day }: { day: number }) {
   const { t, L, lang } = useI18n()
@@ -23,8 +23,8 @@ export default function Home({ day }: { day: number }) {
         </h1>
         <p className="dd-lead dd-home__lead">
           {lang === 'ru'
-            ? 'Угадай героя, умение, реплику, голос, арт и предмет из магазина. Каждый день в полночь по Москве — новые загадки.'
-            : 'Guess the hero, the ability, the voice line, the art and the shop item. New puzzles every day at midnight Moscow time.'}
+            ? 'Угадай героя по свойствам, умению, цитате, голосу, арту и эмодзи, а ещё предмет из магазина. Каждый день в полночь по Москве — новые загадки.'
+            : 'Guess the hero from clues, an ability, a quote, a voice line, art and emoji — plus a shop item. New puzzles every day at midnight Moscow time.'}
         </p>
       </section>
 
