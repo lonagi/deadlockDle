@@ -1,0 +1,983 @@
+{
+  "generatedAt": "2026-12-17T02:56:43.764Z",
+  "source": "Ability text: src/data/heroes.json (deadlock-api assets); missing/extra ability text: https://deadlock.wiki (CC BY-NC-SA 4.0); build data: https://api.deadlock-api.com/v1/analytics/item-stats",
+  "method": {
+    "damage": "Primary signal: share of item souls spent on Weapon vs Spirit shop items (cost capped at 6400, vitality ignored), averaged over 4 numbers: all items and T3+ items, Archon+ (avg badge >= 70) last 30 days and all ranks last 90 days. index < 0.23 -> spirit, 0.23-0.54 -> hybrid, >= 0.54 -> bullet. Borderline heroes (0.18-0.26) were checked against the kit: Grey Talon, McGinnis, Celeste, Viscous stay spirit (spirit-damage kits); Calico, Seven, Bebop are hybrid (gun/melee kit parts). Gun DPS quoted in kit notes is the wiki value (heroes.json stats.dps is wrong for Baba, Drifter, McGinnis, Victor).",
+    "abilityTags": "Each tag needs at least one ability whose main effect matches it (quoted in evidence). Incidental slows attached to damage spells do not count as cc; a hard disable that always lands on hit does (Apollo, Mina, Victor), a conditional one does not (Celeste's silence when her barrier breaks). When a kit qualifies for more than 4 tags, the least central ones are dropped (Ivy: heal and the Stone Form stun, both side effects of Stone Form / Kudzu; Grey Talon: the Rain of Arrows weapon buff, which comes with his flight). 2-4 tags per hero; the ultimate counts as one of the 4 abilities, and an ultimate in category cc or mobility always adds that tag. Speed bursts that headline an ability (Willpower, Jumpstart) count as mobility; damage amplification on a target (Fixation, Malice) counts as buff.",
+    "ultimate": "One category for the slot-4 ability by its main purpose; map-wide teleports and swaps are utility (per the column definition), flight/leap ults are mobility."
+  },
+  "vocabulary": {
+    "damage": {
+      "bullet": {
+        "ru": "Пули",
+        "en": "Bullets",
+        "desc": "Gun-focused: the kit feeds the weapon and most item souls go to Weapon items."
+      },
+      "spirit": {
+        "ru": "Духовный",
+        "en": "Spirit",
+        "desc": "Abilities deal most of the damage and most item souls go to Spirit items."
+      },
+      "hybrid": {
+        "ru": "Гибрид",
+        "en": "Hybrid",
+        "desc": "Both matter: the kit mixes gun and spirit damage and the hero is commonly built either way."
+      }
+    },
+    "abilityTags": {
+      "mobility": {
+        "ru": "Мобильность",
+        "en": "Mobility",
+        "desc": "dash / leap / flight / teleport / speed burst"
+      },
+      "cc": {
+        "ru": "Контроль",
+        "en": "Crowd control",
+        "desc": "stun / root / sleep / hex / silence / disarm / knock-up / pull (hard disables, not incidental slows)"
+      },
+      "heal": {
+        "ru": "Лечение",
+        "en": "Healing",
+        "desc": "heals self or allies (incl. lifesteal / regeneration)"
+      },
+      "shield": {
+        "ru": "Защита",
+        "en": "Protection",
+        "desc": "barrier / damage reduction or deferral / invulnerability"
+      },
+      "stealth": {
+        "ru": "Скрытность",
+        "en": "Stealth",
+        "desc": "invisibility / untargetable / hidden"
+      },
+      "summon": {
+        "ru": "Призыв",
+        "en": "Summon",
+        "desc": "minions, turrets, clones, pets, chess pieces"
+      },
+      "zone": {
+        "ru": "Зона",
+        "en": "Zone",
+        "desc": "persistent area / trap / wall / trail / area denial"
+      },
+      "buff": {
+        "ru": "Усиление",
+        "en": "Empower",
+        "desc": "empowers own or allies' weapon / abilities"
+      },
+      "execute": {
+        "ru": "Добивание",
+        "en": "Burst / execute",
+        "desc": "big burst, finisher, or damage that scales with missing health"
+      }
+    },
+    "ultimate": {
+      "damage": {
+        "ru": "Урон",
+        "en": "Damage",
+        "desc": "main purpose is dealing damage (incl. executes)"
+      },
+      "cc": {
+        "ru": "Контроль",
+        "en": "Crowd control",
+        "desc": "main purpose is disabling / displacing enemies (stun, grab, hex, banish, fear)"
+      },
+      "mobility": {
+        "ru": "Мобильность",
+        "en": "Mobility",
+        "desc": "main purpose is moving in combat (flight, leap)"
+      },
+      "support": {
+        "ru": "Поддержка",
+        "en": "Support",
+        "desc": "heals / shields / buffs allies"
+      },
+      "transform": {
+        "ru": "Превращение",
+        "en": "Transform",
+        "desc": "changes the hero's form or kit"
+      },
+      "utility": {
+        "ru": "Особая",
+        "en": "Utility",
+        "desc": "vision, reveal, map teleport, swap, copy, revive, other"
+      }
+    }
+  },
+  "heroes": {
+    "hero_atlas": {
+      "nameEn": "Abrams",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 66% (T3+ items 66%) in Archon+ matches of the last 30 days, 62% (T3+ 61%) in all ranks over 90 days; index 0.64. Siphon Life and Seismic Impact deal spirit damage, but Abrams is built as a shotgun/melee bruiser (Case Closed, 9 pellets).",
+        "abilityTags": {
+          "mobility": "Shoulder Charge: \"Charge forward, pulling enemies you hit\"",
+          "cc": "Shoulder Charge: \"Pushing a hero into a wall applies stun\"",
+          "heal": "Siphon Life: \"healing for a portion of the damage dealt\""
+        },
+        "ultimate": "Seismic Impact: \"crashing into the ground, dealing spirit damage and applying stun\""
+      }
+    },
+    "hero_fencer": {
+      "nameEn": "Apollo",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "shield",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 9% (T3+ items 9%) in Archon+ matches of the last 30 days, 11% (T3+ 10%) in all ranks over 90 days; index 0.09. Disengaging Sigil, the Riposte counter-attack and Itani Lo Sahn all deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Flawless Advance: \"Perform a series of lunges in any direction\"",
+          "cc": "Itani Lo Sahn: \"Struck enemies cannot take action or heal and are stuck in slow motion\"",
+          "shield": "Riposte: \"briefly become invulnerable\"",
+          "execute": "Itani Lo Sahn: \"they suffer devastating damage, dealing bonus damage against half-health enemies\""
+        },
+        "ultimate": "Itani Lo Sahn: \"When this effect expires, they suffer devastating damage\""
+      }
+    },
+    "hero_baba": {
+      "nameEn": "Baba",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "shield",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 10% (T3+ items 8%) in Archon+ matches of the last 30 days, 10% (T3+ 8%) in all ranks over 90 days; index 0.09. Threadsap, the Brew burn and Feed The Birds deal spirit damage; Threadsap even turns her bullets into spirit damage.",
+        "abilityTags": {
+          "mobility": "Granny Long Legs: \"granting bonus move speed, higher jumps\"",
+          "cc": "Feed The Birds: \"hexing each target into a pigeon\"",
+          "shield": "Baba's Brew: \"a soothing barrier\"",
+          "buff": "Threadsap: \"While holding stolen Spirit, Baba deals bonus spirit damage with every bullet\""
+        },
+        "ultimate": "Feed The Birds: \"hexing each target into a pigeon\""
+      }
+    },
+    "hero_bebop": {
+      "nameEn": "Bebop",
+      "damage": "hybrid",
+      "abilityTags": [
+        "cc",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 37% (T3+ items 36%) in Archon+ matches of the last 30 days, 16% (T3+ 14%) in all ranks over 90 days; index 0.26. Sticky Bomb and Hyper Beam are spirit damage, while his beam gun Humble Pie (66-round clip) is a common gun-build core.",
+        "abilityTags": {
+          "cc": "Grapple Arm: \"pulls the first character it hits, reeling them in\"",
+          "execute": "Sticky Bomb: \"If the bomb hits or kills a hero, you gain permanent bonus damage on Sticky Bomb\""
+        },
+        "ultimate": "Hyper Beam: \"Channel a powerful torrent of energy that deals spirit damage\""
+      }
+    },
+    "hero_punkgoat": {
+      "nameEn": "Billy",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 58% (T3+ items 56%) in Archon+ matches of the last 30 days, 61% (T3+ 60%) in all ranks over 90 days; index 0.59. Bashdown and Chain Gang deal spirit damage, but the kit feeds his gun and melee: Blasted makes melee hits restore ammo and amplifies bullets.",
+        "abilityTags": {
+          "mobility": "Rising Ram: \"Charge head-first into an enemy\"",
+          "cc": "Bashdown: \"The slam creates a shockwave that deals spirit damage and applies knockup\"",
+          "buff": "Blasted: \"Bullets are amplified against wrecked enemies\" [deadlock.wiki]"
+        },
+        "ultimate": "Chain Gang: \"Chained enemies cannot use movement abilities and receive a heavy slow\""
+      }
+    },
+    "hero_nano": {
+      "nameEn": "Calico",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "stealth",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 29% (T3+ items 23%) in Archon+ matches of the last 30 days, 26% (T3+ 21%) in all ranks over 90 days; index 0.24. Gloom Bombs and Return to Shadows are spirit damage; Leaping Slash is melee damage and her 9-pellet shotgun (81.9 DPS) is strong.",
+        "abilityTags": {
+          "mobility": "Leaping Slash: \"Dash forward before slashing all enemies in a circle\"",
+          "stealth": "Return to Shadows: \"Instantly turn to shadows, becoming untargetable\"",
+          "execute": "Gloom Bombs: \"Throw a cluster of bombs that detonate after a delay, dealing spirit damage\""
+        },
+        "ultimate": "Return to Shadows: \"After a delay, return from the shadows, dealing spirit damage again\""
+      }
+    },
+    "hero_unicorn": {
+      "nameEn": "Celeste",
+      "damage": "spirit",
+      "abilityTags": [
+        "heal",
+        "shield",
+        "buff"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 27% (T3+ items 21%) in Archon+ matches of the last 30 days, 20% (T3+ 16%) in all ranks over 90 days; index 0.21. Every ability deals spirit damage and Light Eater converts her attacks into spirit damage; her gun is among the weakest (32.3 DPS).",
+        "abilityTags": {
+          "heal": "Light Eater: \"provides her spirit lifesteal\"",
+          "shield": "Dazzling Trick: \"Surround yourself in a protective prism\"",
+          "buff": "Radiant Daggers: \"a stacking buff that increases her spirit damage\""
+        },
+        "ultimate": "Shining Wonder: \"Launch a deadly orb of light that deals spirit damage\""
+      }
+    },
+    "hero_deadpack": {
+      "nameEn": "Deadman Danny",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "zone",
+        "execute"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 30% (T3+ items 26%) in Archon+ matches of the last 30 days, 30% (T3+ 26%) in all ranks over 90 days; index 0.28. Rocket gun Chimera Peace Bringer (charged splash shots) and Jettison Fuel deal weapon damage; Strix Salvo and Close The Deal deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Chimera Mk1: \"Hold Jump / mantle to fly\"",
+          "cc": "Close The Deal: \"Grab an enemy and give them a hands-on demonstration, flying high into the air\"",
+          "zone": "Strix Salvo: \"missiles that lodge into the ground along a line. The missiles explode after a delay or upon detecting an enemy\"",
+          "execute": "Close The Deal: \"Damage is increased to enemies under 50% health\""
+        },
+        "ultimate": "Close The Deal: \"Grab an enemy and give them a hands-on demonstration, flying high into the air before crashing back to the ground\""
+      }
+    },
+    "hero_drifter": {
+      "nameEn": "Drifter",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "buff"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 54% (T3+ items 51%) in Archon+ matches of the last 30 days, 59% (T3+ 57%) in all ranks over 90 days; index 0.56. Borderline (just above 0.54). Rend and Stalker's Mark deal spirit damage, but Bloodscent amplifies his damage and its permanent Weapon Damage stacks feed his gun and melee (wiki: \"applies to both Bullet and Melee damage\"). His Crimson Grasp is an average gun (47.4 DPS on the wiki; the 142.2 in heroes.json counts its 3 pellets separately).",
+        "abilityTags": {
+          "mobility": "Stalker's Mark: \"re-activate Stalker's Mark to instantly appear behind their back\"",
+          "buff": "Bloodscent: \"You deal amplified damage against isolated heroes\""
+        },
+        "ultimate": "Eternal Night: \"Surround nearby enemy heroes in darkness, severely limiting their vision of other units. Affected enemies are briefly revealed to you\""
+      }
+    },
+    "hero_dynamo": {
+      "nameEn": "Dynamo",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 15% (T3+ items 12%) in Archon+ matches of the last 30 days, 12% (T3+ 9%) in all ranks over 90 days; index 0.12. Kinetic Pulse and Singularity deal spirit damage; the rest of the kit is teleport and healing.",
+        "abilityTags": {
+          "mobility": "Quantum Entanglement: \"teleporting to the target location\"",
+          "cc": "Kinetic Pulse: \"dealing spirit damage and applying knockup\"",
+          "heal": "Rejuvenating Aurora: \"restore health over time to you and any allies nearby\""
+        },
+        "ultimate": "Singularity: \"applying stun, and pulling in nearby enemies\""
+      }
+    },
+    "hero_necro": {
+      "nameEn": "Graves",
+      "damage": "hybrid",
+      "abilityTags": [
+        "cc",
+        "summon",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 51% (T3+ items 54%) in Archon+ matches of the last 30 days, 39% (T3+ 40%) in all ranks over 90 days; index 0.46. Deadheads, Ghouls and Grasping Hands deal spirit damage, while Essence Theft makes her gun steal weapon damage.",
+        "abilityTags": {
+          "cc": "Grasping Hands: \"Enemies who pass through take spirit damage and receive immobilize\"",
+          "summon": "Jar of Dead: \"Throw a jar to summon Deadheads\"",
+          "zone": "Grasping Hands: \"Unearth a line of grasping hands, summoning a Ghoul and leaving behind a rift\"",
+          "buff": "Essence Theft: \"Your weapon steals weapon damage and spirit resist over time\""
+        },
+        "ultimate": "Borrowed Decree: \"Create a gravestone at a target location that summons Ghouls over time\""
+      }
+    },
+    "hero_orion": {
+      "nameEn": "Grey Talon",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "zone",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 24% (T3+ items 14%) in Archon+ matches of the last 30 days, 21% (T3+ 13%) in all ranks over 90 days; index 0.18. Charged Shot and Guided Owl deal spirit damage (wiki: \"harasses his enemies with arrows and spirit from long range\"); Rain of Arrows buffs the bow, but current builds are spirit-heavy.",
+        "abilityTags": {
+          "mobility": "Rain of Arrows: \"Launches you high in the air, allowing you to glide slowly\"",
+          "cc": "Spirit Snare: \"applying Curse and Movement Slow that interrupts, Silences, Disarms, and prevents item usage\" (Guided Owl also stuns)",
+          "zone": "Spirit Snare: \"Throw out a trap that begins to arm itself\" (wiki: \"He uses traps and brief flight to maintain his distance\")",
+          "execute": "Charged Shot: \"Charge up a powerful shot that pierces through enemies\""
+        },
+        "ultimate": "Guided Owl: \"launch a spirit owl that you control and which explodes on impact, damaging and stunning enemies\""
+      }
+    },
+    "hero_haze": {
+      "nameEn": "Haze",
+      "damage": "bullet",
+      "abilityTags": [
+        "cc",
+        "stealth",
+        "buff"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 74% (T3+ items 77%) in Archon+ matches of the last 30 days, 78% (T3+ 81%) in all ranks over 90 days; index 0.77. Fixation stacks bullet damage and Bullet Dance fires her SMGs; her only damage ability is Sleep Dagger.",
+        "abilityTags": {
+          "cc": "Sleep Dagger: \"Throw a dagger that damages and sleeps the target\"",
+          "stealth": "Smoke Bomb: \"becoming invisible\"",
+          "buff": "Fixation: \"Shooting a target increases your bullet damage on that target\""
+        },
+        "ultimate": "Bullet Dance: \"firing your weapon at nearby enemies with perfect accuracy and added Bullet Damage\""
+      }
+    },
+    "hero_astro": {
+      "nameEn": "Holliday",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 44% (T3+ items 38%) in Archon+ matches of the last 30 days, 45% (T3+ 41%) in all ranks over 90 days; index 0.42. Crackshot rewards headshots with her revolver (wiki: \"relies on her aim\"), while Powder Keg and Spirit Lasso deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Bounce Pad: \"Drop a bounce pad in the world that launches any hero\"",
+          "cc": "Spirit Lasso: \"dealing spirit damage, pulling, and applying stun\" (Powder Keg also applies knockup)",
+          "zone": "Powder Keg: \"Can be Alt-Cast to place the barrel in front of Holliday\"",
+          "buff": "Crackshot: \"Headshots deal bonus Damage\""
+        },
+        "ultimate": "Spirit Lasso: \"dealing spirit damage, pulling, and applying stun\""
+      }
+    },
+    "hero_inferno": {
+      "nameEn": "Infernus",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 45% (T3+ items 46%) in Archon+ matches of the last 30 days, 46% (T3+ 46%) in all ranks over 90 days; index 0.46. Napalm, Flame Dash and Concussive Combustion deal spirit damage, and Afterburn turns weapon hits into a spirit burn - he is built both ways.",
+        "abilityTags": {
+          "mobility": "Flame Dash: \"Dash forward, gaining slow resistance\"",
+          "cc": "Concussive Combustion: \"dealing spirit damage and applying stun to all nearby enemies after a delay\"",
+          "zone": "Flame Dash: \"leaving a flaming trail that deals spirit damage over time\"",
+          "buff": "Afterburn: \"Weapon hits build up a burning effect\""
+        },
+        "ultimate": "Concussive Combustion: \"dealing spirit damage and applying stun to all nearby enemies after a delay\""
+      }
+    },
+    "hero_tengu": {
+      "nameEn": "Ivy",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "shield",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "mobility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 46% (T3+ items 45%) in Archon+ matches of the last 30 days, 43% (T3+ 42%) in all ranks over 90 days; index 0.44. Kudzu Connection empowers her and an ally's guns; Entangling Thorns, Stone Form and Air Drop deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Air Drop: \"Grab an ally and take flight with them\" (wiki: \"fly them to any point on the battlefield\")",
+          "shield": "Stone Form: \"Turn yourself into impervious stone\"",
+          "zone": "Entangling Thorns: \"Summon a patch of choking thorns that damages and slows enemies in its radius\"",
+          "buff": "Kudzu Connection: \"Connect with a nearby ally to gain bonuses\""
+        },
+        "ultimate": "Air Drop: \"Grab an ally and take flight with them\""
+      }
+    },
+    "hero_kelvin": {
+      "nameEn": "Kelvin",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "heal",
+        "shield",
+        "zone"
+      ],
+      "ultimate": "support",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 3% (T3+ items 2%) in Archon+ matches of the last 30 days, 3% (T3+ 1%) in all ranks over 90 days; index 0.02. Frost Grenade and Arctic Beam deal spirit damage; he has the lowest weapon-item share of all heroes.",
+        "abilityTags": {
+          "mobility": "Ice Path: \"gives movement bonuses to him and his allies\"",
+          "heal": "Frost Grenade: \"heals allies\"",
+          "shield": "Frozen Shelter: \"create an impenetrable dome\"",
+          "zone": "Frozen Shelter: \"While in the dome, allies gain rapid regeneration and enemies are slowed\" (wiki: \"ice dome can protect and heal allies while trapping hapless opponents\"; Ice Path is a trail)"
+        },
+        "ultimate": "Frozen Shelter: \"While in the dome, allies gain rapid regeneration\""
+      }
+    },
+    "hero_ghost": {
+      "nameEn": "Lady Geist",
+      "damage": "spirit",
+      "abilityTags": [
+        "heal",
+        "buff",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 7% (T3+ items 6%) in Archon+ matches of the last 30 days, 10% (T3+ 9%) in all ranks over 90 days; index 0.08. Essence Bomb, Life Drain and Malice are spirit damage (wiki: \"life-draining, Spiritual Hero\").",
+        "abilityTags": {
+          "heal": "Life Drain: \"drains enemy health over time and heals you\"",
+          "buff": "Malice: \"increases the damage they take from you\" (same kind of effect as Haze's Fixation)",
+          "execute": "Soul Exchange: \"Swaps health levels with an enemy target\""
+        },
+        "ultimate": "Soul Exchange: \"Swaps health levels with an enemy target\""
+      }
+    },
+    "hero_lash": {
+      "nameEn": "Lash",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 20% (T3+ items 18%) in Archon+ matches of the last 30 days, 11% (T3+ 9%) in all ranks over 90 days; index 0.14. Ground Strike, Flog and Death Slam carry his damage.",
+        "abilityTags": {
+          "mobility": "Grapple: \"Pull yourself through the air toward a target\"",
+          "cc": "Death Slam: \"connected enemies are lifted and stunned then slammed into the ground\"",
+          "heal": "Flog: \"healing for a portion of the damage dealt\""
+        },
+        "ultimate": "Death Slam: \"connected enemies are lifted and stunned then slammed into the ground\""
+      }
+    },
+    "hero_forge": {
+      "nameEn": "McGinnis",
+      "damage": "spirit",
+      "abilityTags": [
+        "heal",
+        "summon",
+        "zone"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 22% (T3+ items 20%) in Archon+ matches of the last 30 days, 21% (T3+ 18%) in all ranks over 90 days; index 0.20. Turrets, Spectral Wall and Heavy Barrage deal spirit damage and builds lean to Spirit items, although her Heavy Artillery gun is strong (75.2 DPS on the wiki; heroes.json says 30.1).",
+        "abilityTags": {
+          "heal": "Medicinal Specter: \"Deploy a spirit that provides healing to nearby allies\"",
+          "summon": "Mini Turret: \"Deploy a turret that shoots enemies\"",
+          "zone": "Spectral Wall: \"Erupt the wall to divide the terrain in half\""
+        },
+        "ultimate": "Heavy Barrage: \"Unleashes a volley of rockets that home in on a targeted location\""
+      }
+    },
+    "hero_vampirebat": {
+      "nameEn": "Mina",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "buff",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 18% (T3+ items 16%) in Archon+ matches of the last 30 days, 19% (T3+ 17%) in all ranks over 90 days; index 0.18. Love Bites adds spirit damage to her bullets, Rake and Nox Nostra are spirit damage (wiki: \"quick bursts of Spirit damage\").",
+        "abilityTags": {
+          "mobility": "Sanguine Retreat: \"flying to a target location\"",
+          "cc": "Nox Nostra: \"each dealing spirit damage and applying Silence\" (wiki: \"hunt down and silence nearby enemies\")",
+          "buff": "Love Bites: \"Your bullets apply additional spirit damage\"",
+          "execute": "Rake: \"increasing with their missing health\" [deadlock.wiki]"
+        },
+        "ultimate": "Nox Nostra: \"Unleash a cloud of bats that seek out targets, each dealing spirit damage and applying Silence\""
+      }
+    },
+    "hero_mirage": {
+      "nameEn": "Mirage",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal",
+        "buff"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 51% (T3+ items 56%) in Archon+ matches of the last 30 days, 47% (T3+ 48%) in all ranks over 90 days; index 0.50. Djinn's Mark is applied by his shots and pays out as spirit damage; Fire Scarabs and Dust Devil are spirit abilities.",
+        "abilityTags": {
+          "mobility": "Dust Devil: \"Transform yourself into a whirlwind that travels forward\"",
+          "cc": "Dust Devil: \"lifting them up in the air\"",
+          "heal": "Fire Scarabs: \"stealing life from them\"",
+          "buff": "Djinn's Mark: \"Your shots apply a Djinn Mark on the target\" [deadlock.wiki]"
+        },
+        "ultimate": "Traveler: \"Target a location on the minimap. After a brief wait, teleport to that location\""
+      }
+    },
+    "hero_krill": {
+      "nameEn": "Mo & Krill",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal",
+        "shield"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 3% (T3+ items 2%) in Archon+ matches of the last 30 days, 3% (T3+ 2%) in all ranks over 90 days; index 0.03. Scorn, Burrow and Combo carry the damage; he has the second-lowest weapon-item share.",
+        "abilityTags": {
+          "mobility": "Burrow: \"Burrow underground, moving faster\"",
+          "cc": "Sand Blast: \"Spray sand that disarms enemies in front of you\"",
+          "heal": "Scorn: \"heal yourself based on the damage done\"",
+          "shield": "Burrow: \"gaining spirit and bullet armor\""
+        },
+        "ultimate": "Combo: \"Hold the target in place, stunning them\""
+      }
+    },
+    "hero_nurse": {
+      "nameEn": "Nurse Harrow",
+      "damage": "hybrid",
+      "abilityTags": [
+        "cc",
+        "heal",
+        "shield",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 34% (T3+ items 28%) in Archon+ matches of the last 30 days, 34% (T3+ 29%) in all ranks over 90 days; index 0.31. Healing Needles loads her own gun, while Leech Therapy and Lurking Terrors deal spirit damage.",
+        "abilityTags": {
+          "cc": "Lurking Terrors: \"At max terror, they flee in fear away from you\"",
+          "heal": "Healing Needles: \"Load your weapon with a full clip of syringes that heal allies\"",
+          "shield": "Wretched Vapors: \"temporarily numbs all incoming damage\"",
+          "buff": "Wretched Vapors: \"increases the speed of all actions\""
+        },
+        "ultimate": "Lurking Terrors: \"Enemies looking at you build up terror and cannot use stamina or movement abilities\""
+      }
+    },
+    "hero_bookworm": {
+      "nameEn": "Paige",
+      "damage": "spirit",
+      "abilityTags": [
+        "cc",
+        "heal",
+        "shield",
+        "buff"
+      ],
+      "ultimate": "support",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 11% (T3+ items 7%) in Archon+ matches of the last 30 days, 9% (T3+ 6%) in all ranks over 90 days; index 0.08. Bookwyrm, Captivating Read and Rallying Charge deal spirit damage (wiki: \"Spiritual bibliomancer\").",
+        "abilityTags": {
+          "cc": "Captivating Read: \"dealing spirit damage and applying immobilize\"",
+          "heal": "Rallying Charge: \"healing allies and dealing spirit damage to enemies\"",
+          "shield": "Plot Armor: \"Grant an ally a barrier\"",
+          "buff": "Plot Armor: \"they gain bonus weapon damage\""
+        },
+        "ultimate": "Rallying Charge: \"Release a wave of spectral knights and steeds that charge across the entire city, healing allies\""
+      }
+    },
+    "hero_chrono": {
+      "nameEn": "Paradox",
+      "damage": "hybrid",
+      "abilityTags": [
+        "cc",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 46% (T3+ items 42%) in Archon+ matches of the last 30 days, 46% (T3+ 43%) in all ranks over 90 days; index 0.44. Kinetic Carbine scales with weapon damage (wiki: \"Weapon Damage items provide their bonus to Carbine\") and Time Wall buffs bullets; Pulse Grenade is spirit damage.",
+        "abilityTags": {
+          "cc": "Kinetic Carbine: \"applying a Time-Stop to enemies hit\"",
+          "zone": "Time Wall: \"Create a time warping wall that stops time for all enemy projectiles and bullets that touch it\"",
+          "buff": "Time Wall: \"increases the speed and damage of friendly bullets\""
+        },
+        "ultimate": "Paradoxical Swap: \"Fire a projectile that swaps your position with the target enemy hero\""
+      }
+    },
+    "hero_synth": {
+      "nameEn": "Pocket",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "shield",
+        "buff"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 17% (T3+ items 12%) in Archon+ matches of the last 30 days, 17% (T3+ 13%) in all ranks over 90 days; index 0.15. Barrage, Flying Cloak, Enchanter's Satchel and Affliction all deal spirit damage (wiki: \"Spirit abilities and a powerful shotgun\").",
+        "abilityTags": {
+          "mobility": "Flying Cloak: \"You can press Ability 2 to teleport to its location\"",
+          "shield": "Enchanter's Satchel: \"Escape into your suitcase\" (wiki: \"gaining brief invulnerability by going into hiding\")",
+          "buff": "Barrage: \"Projectiles that hit a hero grant Pocket increased damage that stacks\""
+        },
+        "ultimate": "Affliction: \"Applies damage over time to enemies nearby\""
+      }
+    },
+    "hero_ratking": {
+      "nameEn": "Rat King",
+      "damage": "bullet",
+      "abilityTags": [
+        "shield",
+        "summon",
+        "zone"
+      ],
+      "ultimate": "support",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 73% (T3+ items 69%) in Archon+ matches of the last 30 days, 71% (T3+ 67%) in all ranks over 90 days; index 0.70. Scrap Grenade deals bullet damage and Rat Swarm shreds bullet resist - the kit sets up his gun.",
+        "abilityTags": {
+          "shield": "Royal Pestments: \"gaining barrier based on your max health\"",
+          "summon": "Rat Swarm: \"Call forth a swarm of rats that leap onto enemies\"",
+          "zone": "Rule, Ratannia!: \"reduced incoming damage while near the banner\""
+        },
+        "ultimate": "Rule, Ratannia!: \"granting all nearby allies increased move speed, immunity from slows, and reduced incoming damage\""
+      }
+    },
+    "hero_familiar": {
+      "nameEn": "Rem",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal",
+        "summon"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 10% (T3+ items 6%) in Archon+ matches of the last 30 days, 12% (T3+ 10%) in all ranks over 90 days; index 0.10. Pillow Toss and Naptime deal spirit damage; the rest of the kit is healing and helpers.",
+        "abilityTags": {
+          "mobility": "Tag Along: \"Jump to an ally and nap alongside them\"",
+          "cc": "Naptime: \"When the channel ends they fall asleep\"",
+          "heal": "Tag Along: \"receive a burst heal based on missing health followed by lingering regeneration\"",
+          "summon": "Lil Helpers: \"Signal a Helper to lend a hand\""
+        },
+        "ultimate": "Naptime: \"Enemies in the gaze are slowed, have reduced dash distance, and cannot use movement abilities\""
+      }
+    },
+    "hero_gigawatt": {
+      "nameEn": "Seven",
+      "damage": "hybrid",
+      "abilityTags": [
+        "cc",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 28% (T3+ items 27%) in Archon+ matches of the last 30 days, 22% (T3+ 21%) in all ranks over 90 days; index 0.25. Power Surge empowers his bullets, while Lightning Ball, Static Charge and Storm Cloud are spirit damage - classic \"gun Seven\" vs \"spirit Seven\".",
+        "abilityTags": {
+          "cc": "Static Charge: \"the static charge stuns and damages enemies within the radius\"",
+          "zone": "Storm Cloud: \"Channel an expanding storm cloud around you that damages all enemies within its radius\"",
+          "buff": "Power Surge: \"Power up your weapon with a shock effect\""
+        },
+        "ultimate": "Storm Cloud: \"Channel an expanding storm cloud around you that damages all enemies within its radius\""
+      }
+    },
+    "hero_shiv": {
+      "nameEn": "Shiv",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "shield",
+        "buff",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 31% (T3+ items 31%) in Archon+ matches of the last 30 days, 25% (T3+ 24%) in all ranks over 90 days; index 0.28. Serrated Knives, Slice and Dice and Killing Blow are spirit damage, Rage buffs everything, and his shotgun stays relevant.",
+        "abilityTags": {
+          "mobility": "Slice and Dice: \"Perform a dash forward\"",
+          "shield": "Bloodletting: \"Take only a portion of incoming damage immediately and defer the rest\"",
+          "buff": "Killing Blow: \"While at full rage, Shiv gains increased damage and unlocks special properties on his other abilities\"",
+          "execute": "Killing Blow: \"Travel to a low health hero and instantly kill it\""
+        },
+        "ultimate": "Killing Blow: \"Travel to a low health hero and instantly kill it\""
+      }
+    },
+    "hero_werewolf": {
+      "nameEn": "Silver",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "buff"
+      ],
+      "ultimate": "transform",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 73% (T3+ items 74%) in Archon+ matches of the last 30 days, 78% (T3+ 80%) in all ranks over 90 days; index 0.76. Slam Fire adds weapon damage, Boot Kick marks targets for her shots, and Lycan Curse replaces her weapon with a stronger one.",
+        "abilityTags": {
+          "mobility": "Boot Kick: \"Dash forward and kick the first enemy hit\"",
+          "cc": "Entangling Bola: \"applying slow and preventing movement abilities or stamina\"",
+          "buff": "Slam Fire: \"deal bonus weapon damage based on the target's health\""
+        },
+        "ultimate": "Lycan Curse: \"Instantly transform\""
+      }
+    },
+    "hero_magician": {
+      "nameEn": "Sinclair",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "summon"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 9% (T3+ items 5%) in Archon+ matches of the last 30 days, 9% (T3+ 6%) in all ranks over 90 days; index 0.07. Vexing Bolt and the Assistant are the damage; Rabbit Hex and Audience Participation are utility.",
+        "abilityTags": {
+          "mobility": "Spectral Assistant: \"swap positions with your Assistant\"",
+          "cc": "Rabbit Hex: \"transform all enemies into a Rabbit\"",
+          "summon": "Spectral Assistant: \"Summon an Assistant at the targeted location\""
+        },
+        "ultimate": "Audience Participation: \"Copy the Ultimate of an enemy hero for a limited time\""
+      }
+    },
+    "hero_chessmaster": {
+      "nameEn": "Solomon",
+      "damage": "spirit",
+      "abilityTags": [
+        "cc",
+        "shield",
+        "summon",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 3% (T3+ items 2%) in Archon+ matches of the last 30 days, 11% (T3+ 6%) in all ranks over 90 days; index 0.05. Bishops, rooks and the queen all deal spirit damage.",
+        "abilityTags": {
+          "cc": "Rook Battery: \"dealing spirit damage and applying immobilize\"",
+          "shield": "Kingside Knight: \"granting bonus stamina and barrier for a duration\"",
+          "summon": "Develop Queen: \"Summon a queen that crashes down\"",
+          "execute": "Develop Queen: \"Heroes hit that are low health are checkmated, executing them\""
+        },
+        "ultimate": "Develop Queen: \"Summon a queen that crashes down, dealing spirit damage in an area\""
+      }
+    },
+    "hero_doorman": {
+      "nameEn": "The Doorman",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 15% (T3+ items 10%) in Archon+ matches of the last 30 days, 12% (T3+ 8%) in all ranks over 90 days; index 0.11. Call Bell, Luggage Cart and Hotel Guest deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Doorway: \"Players and most projectiles entering one door will exit out through the other\"",
+          "cc": "Luggage Cart: \"pulls enemy heroes along its path\""
+        },
+        "ultimate": "Hotel Guest: \"Send the target's physical body to be a guest at the Baroness Hotel\""
+      }
+    },
+    "hero_priest": {
+      "nameEn": "Venator",
+      "damage": "bullet",
+      "abilityTags": [
+        "cc",
+        "zone",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 95% (T3+ items 94%) in Archon+ matches of the last 30 days, 92% (T3+ 91%) in all ranks over 90 days; index 0.93. Consecrating Grenade, Gutshot and Ira Domini all deal weapon damage - the most gun-focused hero by build data.",
+        "abilityTags": {
+          "cc": "Gutshot: \"Enemies near a wall receive stun\"",
+          "zone": "Hex-Lined Snap Trap: \"Kick a trap that arms after a brief delay\"",
+          "execute": "Ira Domini: \"executing low-health enemies\""
+        },
+        "ultimate": "Ira Domini: \"Load your crossbow with 3 stakes, dealing massively increased weapon damage\""
+      }
+    },
+    "hero_frank": {
+      "nameEn": "Victor",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal",
+        "zone"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 10% (T3+ items 7%) in Archon+ matches of the last 30 days, 7% (T3+ 5%) in all ranks over 90 days; index 0.07. Pain Battery, Aura of Suffering and Shocking Reanimation deal spirit damage.",
+        "abilityTags": {
+          "mobility": "Jumpstart: \"bonus move speed, decaying over time\"",
+          "cc": "Shocking Reanimation: \"you reanimate, dealing spirit damage and applying stun to nearby enemies\"",
+          "heal": "Jumpstart: \"gain bonus regeneration\"",
+          "zone": "Aura of Suffering: \"Unleash pain, dealing spirit damage over time to both enemies and yourself\""
+        },
+        "ultimate": "Shocking Reanimation: \"After a brief channel you reanimate\""
+      }
+    },
+    "hero_hornet": {
+      "nameEn": "Vindicta",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "buff",
+        "execute"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 63% (T3+ items 62%) in Archon+ matches of the last 30 days, 62% (T3+ 60%) in all ranks over 90 days; index 0.62. Flight buffs her weapon and Assassinate is a rifle shot; a sniper by design (wiki: \"picking them off from a distance with her powerful rifle\").",
+        "abilityTags": {
+          "mobility": "Flight: \"Leap into the air and fly\"",
+          "cc": "Stake: \"Throw a stake that tethers enemies to the location where the stake lands\"",
+          "buff": "Flight: \"your weapon deals bonus spirit damage\"",
+          "execute": "Assassinate: \"Does bonus damage to enemies with less than 50% health remaining\""
+        },
+        "ultimate": "Assassinate: \"Use your scoped rifle to fire a powerful shot over long distances\""
+      }
+    },
+    "hero_artist": {
+      "nameEn": "Violet",
+      "damage": "spirit",
+      "abilityTags": [
+        "cc",
+        "zone",
+        "buff"
+      ],
+      "ultimate": "utility",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 16% (T3+ items 11%) in Archon+ matches of the last 30 days, 13% (T3+ 9%) in all ranks over 90 days; index 0.12. Flow State, Still Life and Abstract Landscape deal spirit damage.",
+        "abilityTags": {
+          "cc": "Still Life: \"suffer from stun\"",
+          "zone": "Flow State: \"leaving a trail that grants bonus slide distance for allies and a fading slow and spirit damage to enemies it passes through\"",
+          "buff": "Abstract Landscape: \"grants allies Spirit\""
+        },
+        "ultimate": "Abstract Landscape: \"Create a circular display of ink that blocks vision\""
+      }
+    },
+    "hero_viscous": {
+      "nameEn": "Viscous",
+      "damage": "spirit",
+      "abilityTags": [
+        "cc",
+        "heal",
+        "shield",
+        "zone"
+      ],
+      "ultimate": "transform",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 22% (T3+ items 19%) in Archon+ matches of the last 30 days, 24% (T3+ 21%) in all ranks over 90 days; index 0.22. Splatter, Puddle Punch and Goo Ball carry his damage.",
+        "abilityTags": {
+          "cc": "Puddle Punch: \"punches everyone in the area, applying knockup\"",
+          "heal": "The Cube: \"increases health regen\"",
+          "shield": "The Cube: \"protects from damage\"",
+          "zone": "Splatter: \"leaves puddles of goo behind that apply movement slow to enemies in the radius\""
+        },
+        "ultimate": "Goo Ball: \"Morph into a large goo ball\""
+      }
+    },
+    "hero_viper": {
+      "nameEn": "Vyper",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "execute"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 68% (T3+ items 73%) in Archon+ matches of the last 30 days, 69% (T3+ 73%) in all ranks over 90 days; index 0.71. Her abilities set targets up for her 94-DPS gun (wiki: \"make better targets for her hail of bullets\").",
+        "abilityTags": {
+          "mobility": "Slither: \"You have increased Slide Distance, can Slide up hills\"",
+          "cc": "Petrifying Bola: \"Direct hits deal Additional Damage and Petrify instead\"",
+          "execute": "Lethal Venom: \"The damage is increased by the target's missing health\""
+        },
+        "ultimate": "Petrifying Bola: \"Petrified units block all damage, but cannot take actions\""
+      }
+    },
+    "hero_warden": {
+      "nameEn": "Warden",
+      "damage": "hybrid",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "heal",
+        "shield"
+      ],
+      "ultimate": "damage",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 57% (T3+ items 49%) in Archon+ matches of the last 30 days, 57% (T3+ 50%) in all ranks over 90 days; index 0.53. Alchemical Flask, Binding Word and Last Stand deal spirit damage, but he is commonly built around his Heavy Hitter gun - item spend is close to 50/50.",
+        "abilityTags": {
+          "mobility": "Willpower: \"Gain a Barrier and move speed\" (speed burst, same as Victor's Jumpstart)",
+          "cc": "Binding Word: \"they will be damaged and immobilized\"",
+          "heal": "Last Stand: \"heal you based on the damage done\"",
+          "shield": "Willpower: \"Gain a Barrier and bonus move speed\""
+        },
+        "ultimate": "Last Stand: \"release pulses that damage enemies\""
+      }
+    },
+    "hero_wraith": {
+      "nameEn": "Wraith",
+      "damage": "bullet",
+      "abilityTags": [
+        "mobility",
+        "cc",
+        "buff"
+      ],
+      "ultimate": "cc",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 62% (T3+ items 64%) in Archon+ matches of the last 30 days, 63% (T3+ 64%) in all ranks over 90 days; index 0.63. Card Trick is charged by weapon damage and Full Auto boosts fire rate.",
+        "abilityTags": {
+          "mobility": "Project Mind: \"Teleport to the targeted location\"",
+          "cc": "Telekinesis: \"Lift an enemy hero into the air\"",
+          "buff": "Full Auto: \"Temporarily boost your fire rate and deal bonus spirit damage\""
+        },
+        "ultimate": "Telekinesis: \"Lift an enemy hero into the air and then slam them towards the target location\""
+      }
+    },
+    "hero_yamato": {
+      "nameEn": "Yamato",
+      "damage": "spirit",
+      "abilityTags": [
+        "mobility",
+        "heal",
+        "shield",
+        "execute"
+      ],
+      "ultimate": "transform",
+      "evidence": {
+        "damage": "Weapon items' share of weapon+spirit item spend (cost-weighted shop purchases): 22% (T3+ items 10%) in Archon+ matches of the last 30 days, 22% (T3+ 13%) in all ranks over 90 days; index 0.17. Power Slash and Crimson Slash deal spirit damage; current builds are spirit-heavy even though shotgun Yamato exists.",
+        "abilityTags": {
+          "mobility": "Flying Slash: \"Throw a grappling hook to reel yourself towards an enemy\"",
+          "heal": "Crimson Slash: \"If any enemy heroes are hit, you heal\"",
+          "shield": "Shadow Transformation: \"greatly increased bullet and spirit resist\" (quip: \"Become invincible and more powerful\")",
+          "execute": "Power Slash: \"release a fully-charged sword strike\""
+        },
+        "ultimate": "Shadow Transformation: \"Become infused with Yamato's shadow soul\""
+      }
+    }
+  }
+}

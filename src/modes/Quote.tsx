@@ -3,8 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import type { Hero, Quote as HeroQuote, QuoteContext, QuoteLang } from '../data/types'
 import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, variant } from '../lib/schedule'
+import { useVolume } from '../lib/volume'
+import { VolumeControl } from '../components/VolumeControl'
+import { answerHero, getHero, variant, puzzleSeed, type PuzzleSeed } from '../lib/schedule'
 import { usableQuotes } from '../lib/pools'
+import { useHeroQuotes } from '../lib/quotes'
 import { heroCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
 import { HERO_TYPE_LABEL } from '../lib/labels'
@@ -46,18 +49,18 @@ const SPOKEN_LANG: Record<QuoteLang, Localized> = {
  * Today's line: English lines without ability names that have a voice clip first (so the
  * "Voice" hint is available), then any such English line, then any usable line.
  */
-function quoteOfDay(answer: Hero, day: number): HeroQuote | undefined {
-  const usable = usableQuotes(answer)
+function quoteOfDay(lines: readonly HeroQuote[], seed: PuzzleSeed): HeroQuote | undefined {
+  const usable = usableQuotes(lines)
   const clean = usable.filter((q) => q.lang === 'en' && !q.abilityLeak)
   const voiced = clean.filter((q) => !!q.audio)
   // Never narrow the choice to one or two lines (Yamato has a single English voiced line).
   const list = voiced.length >= 3 ? voiced : clean.length ? clean : usable
-  return list.length ? list[variant('quote', day, 'line', list.length)] : undefined
+  return list.length ? list[variant('quote', seed, 'line', list.length)] : undefined
 }
 
-export default function Quote({ day }: ModeProps) {
-  // Remount on day change so hint/audio state never leaks into the next puzzle.
-  return <QuoteGame key={day} day={day} />
+export default function Quote({ day, round }: ModeProps) {
+  // Remount on a new puzzle so hint/audio state never leaks into the next one.
+  return <QuoteGame key={`${day}:${round}`} day={day} round={round} />
 }
 
 type HintKey = 'type' | 'voice'
@@ -67,14 +70,17 @@ const IconHeroType = ({ size = 20 }: { size?: number }) => (
   <span className="dd-icon dd-icon--grid" style={{ fontSize: size }} aria-hidden="true" />
 )
 
-function QuoteGame({ day }: ModeProps) {
+function QuoteGame({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('quote', day)
-  const game = useDailyGame('quote', day, answer.id)
+  const answer = answerHero('quote', day, round)
+  const game = useDailyGame('quote', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<HintKey | null>(null)
 
-  const quote = quoteOfDay(answer, day)
+  // All voice lines live in a separate file, loaded once.
+  const heroQuotes = useHeroQuotes(answer.id)
+  const quote = heroQuotes.quotes ? quoteOfDay(heroQuotes.quotes, seed) : undefined
   const audio = useLineAudio(quote?.audio)
   const yesterday = day > 0 ? answerHero('quote', day - 1) : undefined
   const typeLabel = HERO_TYPE_LABEL[answer.heroType]
@@ -108,6 +114,7 @@ function QuoteGame({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="quote"
       day={day}
       stats={game.stats}
@@ -128,8 +135,15 @@ function QuoteGame({ day }: ModeProps) {
                 </figcaption>
               )}
             </figure>
+          ) : heroQuotes.error ? (
+            <p className="dd-muted">
+              {lang === 'ru' ? 'Не удалось загрузить реплику.' : 'Could not load the line.'}{' '}
+              <button type="button" className="dd-btn dd-btn--sm dd-btn--outline" onClick={heroQuotes.retry}>
+                {lang === 'ru' ? 'Повторить' : 'Retry'}
+              </button>
+            </p>
           ) : (
-            <p className="dd-muted">{lang === 'ru' ? 'Введите любого героя, чтобы начать.' : 'Type any hero to begin.'}</p>
+            <p className="dd-muted dd-quote-loading">{lang === 'ru' ? 'Загрузка реплики…' : 'Loading the line…'}</p>
           )}
           {hints.length > 0 && (
             <div className="dd-hints">
@@ -161,7 +175,7 @@ function QuoteGame({ day }: ModeProps) {
               <p className="dd-quote-hint__value">{L(typeLabel)}</p>
             </div>
           )}
-          {hint === 'voice' && quote?.audio && (
+          {hint === 'voice' && quote?.audio && !game.solved && (
             <div className="dd-hint-reveal dd-quote-hint">
               <span className="dd-label">{lang === 'ru' ? 'Озвучка реплики' : 'Voice line'}</span>
               <LinePlayer audio={audio} />
@@ -178,6 +192,7 @@ function QuoteGame({ day }: ModeProps) {
 
       {game.solved && (
         <WinPanel
+          round={round}
           mode="quote"
           day={day}
           tries={game.guesses.length}
@@ -190,7 +205,7 @@ function QuoteGame({ day }: ModeProps) {
         >
           {quote && (
             <figure className="dd-quote-reveal">
-              <span className="dd-label">{lang === 'ru' ? 'Реплика дня' : "Today's line"}</span>
+              <span className="dd-label">{round > 0 ? (lang === 'ru' ? 'Реплика' : 'The line') : lang === 'ru' ? 'Реплика дня' : "Today's line"}</span>
               <p className="dd-clue__quote dd-quote-reveal__text" lang="en">
                 {quote.text}
               </p>
@@ -234,6 +249,12 @@ interface LineAudio {
  */
 function useLineAudio(src: string | undefined): LineAudio {
   const ref = useRef<HTMLAudioElement | null>(null)
+  const [volume] = useVolume()
+  const volumeRef = useRef(volume)
+  useEffect(() => {
+    volumeRef.current = volume
+    if (ref.current) ref.current.volume = volume
+  }, [volume])
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -251,6 +272,7 @@ function useLineAudio(src: string | undefined): LineAudio {
     if (!ref.current) {
       const a = new Audio(asset(src))
       a.preload = 'auto'
+      a.volume = volumeRef.current
       a.addEventListener('play', () => setPlaying(true))
       a.addEventListener('pause', () => setPlaying(false))
       a.addEventListener('ended', () => {
@@ -300,6 +322,7 @@ function LinePlayer({ audio }: { audio: LineAudio }) {
       <div className="dd-progress dd-quote-player__track" aria-hidden="true">
         <div className="dd-progress__bar" style={{ '--dd-progress': audio.progress } as CSSProperties} />
       </div>
+      <VolumeControl className="dd-quote-player__volume" />
       {audio.failed && (
         <p className="dd-subtle dd-quote-player__error" role="status">
           {lang === 'ru' ? 'Не удалось загрузить звук' : 'Could not load the audio'}

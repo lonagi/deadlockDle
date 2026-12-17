@@ -3,13 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import type { Hero, HeroType, Quote, QuoteContext } from '../data/types'
 import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, variant } from '../lib/schedule'
+import { answerHero, getHero, variant, puzzleSeed, type PuzzleSeed } from '../lib/schedule'
 import { voiceQuotes } from '../lib/pools'
+import { useHeroQuotes } from '../lib/quotes'
+import { useVolume } from '../lib/volume'
 import { heroCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
 import { HERO_TYPE_LABEL } from '../lib/labels'
 import { MARK_EMOJI } from '../lib/share'
-import { readJSON, writeJSON } from '../lib/storage'
 import { ModeShell } from '../components/ModeShell'
 import { GuessInput } from '../components/GuessInput'
 import { GuessList } from '../components/GuessList'
@@ -22,8 +23,6 @@ const HINT_AT = { transcript: 4, type: 8 } as const
 
 type HintKey = 'transcript' | 'type'
 
-/** Player volume (0–1), shared by every day of this mode. */
-const VOLUME_KEY = 'voice:volume'
 const DEFAULT_VOLUME = 0.8
 
 /** Coloured icons for the "hero type" clue (docs/design.md §6.3). */
@@ -59,13 +58,19 @@ const EQ_BARS = Array.from({ length: 16 }, (_, i) => ({
  * Today's clip. English lines only when possible (Japanese / Spanish audio would give away
  * Yamato / Ivy), and preferably lines that don't name one of the hero's abilities.
  */
-function pickClip(hero: Hero, day: number): Quote | undefined {
-  const all = voiceQuotes(hero)
+function pickClip(lines: readonly Quote[], seed: PuzzleSeed, preferLocal: boolean): Quote | undefined {
+  const all = voiceQuotes(lines)
   const en = all.filter((q) => q.lang === 'en')
   const clean = en.filter((q) => !q.abilityLeak)
   // Prefer clips without ability names, but never narrow the choice to just one or two lines.
-  const pool = clean.length >= 3 ? clean : en.length ? en : all
-  return pool.length ? pool[variant('voice', day, 'clip', pool.length)] : undefined
+  let pool = clean.length >= 3 ? clean : en.length ? en : all
+  // The daily puzzle plays a self-hosted clip when there are enough of them (no dependency on the
+  // wiki CDN for the puzzle everyone plays); extra rounds use every recorded line.
+  if (preferLocal) {
+    const local = pool.filter((q) => !!q.audio && !/^https?:/.test(q.audio))
+    if (local.length >= 3) pool = local
+  }
+  return pool.length ? pool[variant('voice', seed, 'clip', pool.length)] : undefined
 }
 
 const clampVolume = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : DEFAULT_VOLUME)
@@ -202,16 +207,19 @@ function useClipPlayer(src: string, volume: number): ClipPlayer {
   return { status, active: status === 'playing' || status === 'loading', time, duration, play, stop }
 }
 
-export default function Voice({ day }: ModeProps) {
+export default function Voice({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('voice', day)
-  const game = useDailyGame('voice', day, answer.id)
+  const answer = answerHero('voice', day, round)
+  const game = useDailyGame('voice', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<null | HintKey>(null)
-  const [volume, setVolume] = useState(() => clampVolume(readJSON<unknown>(VOLUME_KEY, DEFAULT_VOLUME)))
+  const [volume, setSharedVolume] = useVolume()
   const lastAudible = useRef(volume > 0 ? volume : DEFAULT_VOLUME)
 
-  const clip = pickClip(answer, day)
+  // All voice lines live in a separate file, loaded once.
+  const heroQuotes = useHeroQuotes(answer.id)
+  const clip = heroQuotes.quotes ? pickClip(heroQuotes.quotes, seed, round === 0) : undefined
   const player = useClipPlayer(clip?.audio ? asset(clip.audio) : '', volume)
   const { stop } = player
 
@@ -229,8 +237,7 @@ export default function Voice({ day }: ModeProps) {
   const changeVolume = (v: number) => {
     const next = clampVolume(v)
     if (next > 0) lastAudible.current = next
-    setVolume(next)
-    writeJSON(VOLUME_KEY, next)
+    setSharedVolume(next)
   }
 
   const togglePlay = () => {
@@ -282,6 +289,7 @@ export default function Voice({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="voice"
       day={day}
       stats={game.stats}
@@ -303,6 +311,15 @@ export default function Voice({ day }: ModeProps) {
               onVolume={changeVolume}
               onMute={() => changeVolume(volume > 0 ? 0 : lastAudible.current)}
             />
+          ) : !heroQuotes.quotes && !heroQuotes.error ? (
+            <p className="dd-subtle">{lang === 'ru' ? 'Загрузка реплики…' : 'Loading the voice line…'}</p>
+          ) : heroQuotes.error ? (
+            <p className="dd-subtle">
+              {lang === 'ru' ? 'Не удалось загрузить реплику.' : 'Could not load the voice line.'}{' '}
+              <button type="button" className="dd-btn dd-btn--sm dd-btn--outline" onClick={heroQuotes.retry}>
+                {lang === 'ru' ? 'Повторить' : 'Retry'}
+              </button>
+            </p>
           ) : (
             <p className="dd-subtle">{lang === 'ru' ? 'Реплика недоступна.' : 'Voice line unavailable.'}</p>
           )}
@@ -357,6 +374,7 @@ export default function Voice({ day }: ModeProps) {
 
       {game.solved && (
         <WinPanel
+          round={round}
           mode="voice"
           day={day}
           tries={game.guesses.length}

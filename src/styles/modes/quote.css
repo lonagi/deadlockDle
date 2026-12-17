@@ -140,3 +140,16 @@
     padding-inline: var(--dd-space-3);
   }
 }
+
+/* Volume slider next to the line player (shared with Voice mode). */
+.dd-quote-player {
+  flex-wrap: wrap;
+}
+.dd-quote-player__volume {
+  margin-left: auto;
+}
+@media (max-width: 639.98px) {
+  .dd-quote-player__volume {
+    margin-left: 0;
+  }
+}

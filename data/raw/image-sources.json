@@ -1,6 +1,6 @@
 {
   "notes": "Written by scripts/fetch-api.mjs. Local image path (relative to public/) -> upstream URL the file was downloaded from. An existing file is re-downloaded when its upstream URL changes.",
-  "count": 857,
+  "count": 860,
   "files": {
     "img/abilities/abrams/1.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_drain.webp",
     "img/abilities/abrams/2.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/bull_charge.webp",
@@ -130,6 +130,9 @@
     "img/abilities/silver/2.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_jumpback.webp",
     "img/abilities/silver/3.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_bola.webp",
     "img/abilities/silver/4.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_lycancurse.webp",
+    "img/abilities/silver/5.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_bite.webp",
+    "img/abilities/silver/6.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_wolfforward.webp",
+    "img/abilities/silver/7.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/werewolf/werewolf_tailwhack.webp",
     "img/abilities/sinclair/1.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_magicbolt.webp",
     "img/abilities/sinclair/2.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_cloneturret.webp",
     "img/abilities/sinclair/3.webp": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/magician/magician_animalcurse.webp",

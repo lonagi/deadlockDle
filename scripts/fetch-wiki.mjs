@@ -2,15 +2,20 @@
 // deadlockDle — wiki data fetcher.
 //
 // Collects wiki-sourced hero metadata (infobox fields, lore species categories),
-// candidate voice-line quotes and a handful of voice-line mp3s for every
-// playable Deadlock hero.
+// EVERY usable voice-line quote and the voice-line audio for every playable Deadlock hero.
 //
-//   node scripts/fetch-wiki.mjs            # incremental (skips audio already on disk)
-//   node scripts/fetch-wiki.mjs --force    # re-download every selected audio file
+//   node scripts/fetch-wiki.mjs              # incremental (skips audio already on disk)
+//   node scripts/fetch-wiki.mjs --force      # re-download every local audio file
+//   node scripts/fetch-wiki.mjs --no-audio   # quotes + audio URLs/sizes only, keep public/audio as is
 //
 // Outputs:
 //   data/raw/wiki-heroes.json
-//   public/audio/heroes/<slug>/<n>.mp3
+//   public/audio/heroes/<slug>/<hash>.mp3   (<hash> = first 10 hex chars of sha1(wiki file name))
+//
+// Audio policy: every quote whose wiki file exists gets its CDN URL (audioUrl) and size. If all
+// voiced lines together fit in AUDIO_BUDGET_BYTES, every file is stored locally; otherwise up to
+// LOCAL_AUDIO_PER_HERO lines per hero are stored locally (English, non-leaking, short first) and the
+// rest are played from the wiki CDN (build-data ships audioUrl for them).
 //
 // Sources:
 //   - https://api.deadlock-api.com/v1/assets/heroes   (playable hero list, names)
@@ -19,7 +24,8 @@
 //
 // Only Node built-ins are used (Node >= 20: global fetch).
 
-import { mkdir, readFile, writeFile, stat, readdir, unlink } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, stat, readdir, unlink, rename, copyFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,13 +43,17 @@ const WIKI_API = 'https://deadlock.wiki/api.php';
 const WIKI_BASE = 'https://deadlock.wiki';
 
 const MAX_CONCURRENCY = 6;
-const MAX_QUOTES_CLEAN = 25; // spoiler-light candidates per hero
-const MAX_QUOTES_LEAKY = 3; // extra lines that leak the name/ability (flagged)
-const MAX_AUDIO_PER_HERO = 10;
-const MAX_AUDIO_BYTES = 400 * 1024;
+/** All voiced lines are stored locally if together they are at most this big... */
+const AUDIO_BUDGET_BYTES = 150 * 1024 * 1024;
+/** ...otherwise this many lines per hero are stored locally and the rest stream from the wiki CDN. */
+const LOCAL_AUDIO_PER_HERO = 15;
+const MAX_AUDIO_BYTES = 400 * 1024; // never store a bigger file locally
 const PREFERRED_AUDIO_BYTES = 250 * 1024;
+/** Only these hosts may appear in audioUrl (build-data checks the same). */
+const AUDIO_URL_RE = /^https:\/\/cdn\.deadlock\.wiki\/[^\s"'<>?#\\]+\.mp3$/i;
 
 const FORCE = process.argv.includes('--force');
+const NO_AUDIO = process.argv.includes('--no-audio');
 const VERBOSE = process.argv.includes('--verbose');
 
 // Wiki categories on "<Hero>/Lore" pages that describe what a character *is*.
@@ -604,6 +614,22 @@ async function fileSize(p) {
   }
 }
 
+/** rename(), or copy when the source is locked (Windows: EBUSY/EPERM); false if neither works. */
+async function moveFile(from, to) {
+  try {
+    await rename(from, to);
+    return true;
+  } catch {
+    try {
+      await copyFile(from, to);
+      await unlink(from).catch(() => {}); // a locked leftover is removed by the cleanup of a later run
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 function looksLikeMp3(buf) {
   if (buf.length < 4) return false;
   if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) return true; // "ID3"
@@ -625,18 +651,35 @@ async function main() {
   console.log(`[wiki] ${playable.length} playable heroes`);
 
   const abilityNamesByHero = new Map();
+  const addAbilityName = (heroId, name) => {
+    if (!heroId || !name) return;
+    if (!abilityNamesByHero.has(heroId)) abilityNamesByHero.set(heroId, new Set());
+    abilityNamesByHero.get(heroId).add(name.trim());
+  };
   for (const it of itemsEn) {
-    if (it.type !== 'ability' || !it.hero || !it.name) continue;
-    if (!abilityNamesByHero.has(it.hero)) abilityNamesByHero.set(it.hero, new Set());
-    abilityNamesByHero.get(it.hero).add(it.name.trim());
+    if (it.type === 'ability') addAbilityName(it.hero, it.name);
+  }
+  // Alternate-form abilities (e.g. Silver's werewolf form) have no `hero` field: take them from the
+  // signature abilities' dependent_abilities, as scripts/fetch-api.mjs does.
+  const itemByClass = new Map(itemsEn.map((it) => [it.class_name, it]));
+  for (const h of playable) {
+    for (const slot of [1, 2, 3, 4]) {
+      const sig = itemByClass.get(h.items?.[`signature${slot}`]);
+      for (const cls of Object.keys(sig?.dependent_abilities ?? {})) {
+        const dep = itemByClass.get(cls);
+        if (dep?.name && dep.name !== dep.class_name) addAbilityName(h.id, dep.name);
+      }
+    }
   }
 
   const previous = await loadPrevious();
-  const prevAudio = new Map(); // className -> Map(localPath -> audioFile)
+  // className -> Map(normalized wiki file name -> local path it was stored at by the previous run).
+  // Used to keep the previous local selection (less churn) and to move files saved under older names.
+  const prevLocal = new Map();
   for (const h of previous?.heroes ?? []) {
     const m = new Map();
-    for (const q of h.quotes ?? []) if (q.audioLocal) m.set(q.audioLocal, q.audioFile);
-    prevAudio.set(h.className, m);
+    for (const q of h.quotes ?? []) if (q.audioLocal && q.audioFile) m.set(normFileName(q.audioFile), q.audioLocal);
+    prevLocal.set(h.className, m);
   }
 
   // Map infobox key -> wiki page title via Category:Heroes (fallback for renamed pages).
@@ -832,10 +875,9 @@ async function main() {
     const h = { name: record.name };
     // Dedupe by normalized text, filter for quality, score leaks.
     const seenText = new Set();
-    const clean = [];
-    const leaky = [];
+    const kept = [];
     let shared = 0;
-    for (const c of rawCandidates) {
+    for (const [order, c] of rawCandidates.entries()) {
       if (!c.text) continue;
       const key = normText(c.text);
       if (!key || seenText.has(key)) continue;
@@ -864,36 +906,15 @@ async function main() {
         abilityLeak: abilityTerms.length > 0,
         ...(nameTerms.length || abilityTerms.length ? { leakTerms: [...nameTerms, ...abilityTerms] } : {}),
       };
-      (q.nameLeak || q.abilityLeak ? leaky : clean).push(q);
+      kept.push({ q, order });
     }
     record.stats.sharedWithOtherHeroes = shared;
 
-    // Round-robin across contexts (priority order) for variety.
-    const pickRoundRobin = (list, limit) => {
-      const groups = new Map();
-      for (const q of list) {
-        if (!groups.has(q.context)) groups.set(q.context, []);
-        groups.get(q.context).push(q);
-      }
-      for (const g of groups.values()) {
-        // Prefer mid-length, distinctive lines; keep original order otherwise.
-        g.sort((a, b) => lenScore(a.text) - lenScore(b.text));
-      }
-      const order = [...groups.keys()].sort((a, b) => (CONTEXT_PRIORITY[a] ?? 99) - (CONTEXT_PRIORITY[b] ?? 99));
-      const out = [];
-      while (out.length < limit && order.some((k) => groups.get(k).length)) {
-        for (const k of order) {
-          const g = groups.get(k);
-          if (g.length && out.length < limit) out.push(g.shift());
-        }
-      }
-      return out;
-    };
-    const lenScore = (t) => (t.length >= 25 && t.length <= 120 ? 0 : 1);
-
-    record.stats.candidatesClean = clean.length;
-    record.stats.candidatesLeaky = leaky.length;
-    record.quotes = [...pickRoundRobin(clean, MAX_QUOTES_CLEAN), ...pickRoundRobin(leaky, MAX_QUOTES_LEAKY)];
+    // Keep every line: context priority first, then the order on the wiki page (stable across runs).
+    kept.sort((a, b) => (CONTEXT_PRIORITY[a.q.context] ?? 99) - (CONTEXT_PRIORITY[b.q.context] ?? 99) || a.order - b.order);
+    record.quotes = kept.map((k) => k.q);
+    record.stats.candidatesClean = record.quotes.filter((q) => !q.nameLeak && !q.abilityLeak).length;
+    record.stats.candidatesLeaky = record.quotes.length - record.stats.candidatesClean;
     if (!record.quotes.length) problems.push(`${h.name}: no quote candidates`);
   }
 
@@ -901,53 +922,113 @@ async function main() {
   const fileInfo = new Map();
   const allFiles = [...new Set(heroes.flatMap((r) => r.quotes.map((q) => q.audioFile).filter(Boolean)))];
   console.log(`[wiki] resolving ${allFiles.length} audio file URLs…`);
-  for (let i = 0; i < allFiles.length; i += 50) {
-    const batch = allFiles.slice(i, i + 50);
+  const batches = [];
+  for (let i = 0; i < allFiles.length; i += 50) batches.push(allFiles.slice(i, i + 50));
+  await mapLimit(batches, async (batch) => {
     const j = await getJson(wikiUrl({ action: 'query', prop: 'imageinfo', iiprop: 'url|size|mime', titles: batch.map((f) => `File:${f}`).join('|') }));
-    for (const p of j.query.pages ?? []) {
+    for (const p of j.query?.pages ?? []) {
       const f = p.title.replace(/^File:/, '');
       const ii = p.imageinfo?.[0];
       if (ii?.url) fileInfo.set(normFileName(f), { url: ii.url, size: ii.size, mime: ii.mime });
     }
-  }
+  });
+  const badUrls = [];
   for (const r of heroes) {
     for (const q of r.quotes) {
       const info = q.audioFile && fileInfo.get(normFileName(q.audioFile));
-      if (info) {
-        q.audioUrl = info.url;
-        q.audioBytes = info.size;
+      if (!info) continue;
+      if (!AUDIO_URL_RE.test(info.url) || !(info.size > 0)) {
+        badUrls.push(`${r.name}: ${q.audioFile} -> ${info.url} (${info.size} bytes)`);
+        continue;
       }
+      q.audioUrl = info.url;
+      q.audioBytes = info.size;
     }
   }
 
-  // ---- Download up to N voice lines per hero ------------------------------
+  // ---- Audio policy ---------------------------------------------------------
+  const voicedFiles = new Map(); // url -> bytes (a file can back two quotes)
+  for (const r of heroes) for (const q of r.quotes) if (q.audioUrl) voicedFiles.set(q.audioUrl, q.audioBytes);
+  const voicedBytes = [...voicedFiles.values()].reduce((s, b) => s + b, 0);
+  const localAll = voicedBytes <= AUDIO_BUDGET_BYTES;
+  console.log(
+    `[wiki] voiced lines: ${voicedFiles.size} files, ${(voicedBytes / 1048576).toFixed(1)} MB -> ` +
+      (localAll ? 'storing all of them locally' : `over the ${AUDIO_BUDGET_BYTES / 1048576} MB budget: ${LOCAL_AUDIO_PER_HERO} local lines per hero, the rest stream from the wiki CDN`),
+  );
+
+  // ---- Download the local selection ----------------------------------------
   let downloaded = 0;
   let reused = 0;
+  let moved = 0;
+  let removed = 0;
   const downloadErrors = [];
-  await mapLimit(heroes, async (r) => {
-    const eligible = r.quotes
-      .filter((q) => !q.nameLeak && !q.abilityLeak && q.audioUrl && q.audioBytes > 0 && q.audioBytes <= MAX_AUDIO_BYTES)
-      .map((q, idx) => ({ q, idx }));
-    // Prefer English, then short clips, otherwise keep round-robin order.
-    eligible.sort(
-      (a, b) =>
-        (a.q.spokenLanguage !== 'en') - (b.q.spokenLanguage !== 'en') ||
-        (a.q.audioBytes > PREFERRED_AUDIO_BYTES) - (b.q.audioBytes > PREFERRED_AUDIO_BYTES) ||
-        a.idx - b.idx,
-    );
-    const chosen = eligible.slice(0, MAX_AUDIO_PER_HERO).map((e) => e.q);
+  const audioName = (file) => `${createHash('sha1').update(normFileName(file)).digest('hex').slice(0, 10)}.mp3`;
+  if (NO_AUDIO) {
+    // Keep public/audio as is: reuse whatever the previous run stored that still exists.
+    for (const r of heroes) {
+      const prev = prevLocal.get(r.className) ?? new Map();
+      for (const q of r.quotes) {
+        const rel = q.audioUrl && prev.get(normFileName(q.audioFile));
+        if (rel && (await fileSize(path.join(ROOT, 'public', ...rel.split('/')))) === q.audioBytes) q.audioLocal = rel;
+      }
+      r.stats.audioLocal = r.quotes.filter((q) => q.audioLocal).length;
+    }
+  }
+  if (!NO_AUDIO) await mapLimit(heroes, async (r) => {
+    const prev = prevLocal.get(r.className) ?? new Map();
+    const fits = (q) => q.audioUrl && q.audioBytes > 0 && q.audioBytes <= MAX_AUDIO_BYTES;
+    let chosen;
+    if (localAll) {
+      chosen = r.quotes.filter(fits);
+    } else {
+      // English, spoiler-free, short lines first; among equals keep what the previous run stored
+      // (fewer downloads, stable clips), then spread over contexts (round-robin) for variety.
+      const tier = (q) =>
+        (q.spokenLanguage !== 'en') * 4 + (q.nameLeak || q.abilityLeak) * 2 + (q.audioBytes > PREFERRED_AUDIO_BYTES) * 1;
+      const ctxSeen = new Map();
+      const ranked = r.quotes.filter(fits).map((q, idx) => {
+        const k = ctxSeen.get(q.context) ?? 0;
+        ctxSeen.set(q.context, k + 1);
+        return { q, idx, round: k, tier: tier(q), had: prev.has(normFileName(q.audioFile)) ? 0 : 1 };
+      });
+      ranked.sort((a, b) => a.tier - b.tier || a.had - b.had || a.round - b.round || a.idx - b.idx);
+      chosen = [];
+      const files = new Set();
+      for (const { q } of ranked) {
+        if (files.size >= LOCAL_AUDIO_PER_HERO) break;
+        if (!files.has(q.audioUrl)) files.add(q.audioUrl);
+        chosen.push(q);
+      }
+      // A second quote backed by an already chosen file also gets the local copy.
+      for (const q of r.quotes) if (!chosen.includes(q) && q.audioUrl && files.has(q.audioUrl)) chosen.push(q);
+    }
     const dir = path.join(AUDIO_DIR, r.slug);
     await mkdir(dir, { recursive: true });
-    const prev = prevAudio.get(r.className) ?? new Map();
-    let n = 0;
+    const keep = new Set();
+    const done = new Map(); // file name -> rel (or null when it failed)
     for (const q of chosen) {
-      n++;
-      const rel = `audio/heroes/${r.slug}/${n}.mp3`;
-      const abs = path.join(dir, `${n}.mp3`);
-      const size = await fileSize(abs);
-      if (!FORCE && size === q.audioBytes && prev.get(rel) === q.audioFile) {
+      const name = audioName(q.audioFile);
+      const rel = `audio/heroes/${r.slug}/${name}`;
+      if (done.has(name)) {
+        if (done.get(name)) q.audioLocal = rel;
+        continue;
+      }
+      const abs = path.join(dir, name);
+      if (!FORCE && (await fileSize(abs)) === q.audioBytes) {
         q.audioLocal = rel;
+        keep.add(name);
+        done.set(name, rel);
         reused++;
+        continue;
+      }
+      // Stored by an earlier run under another name (e.g. the old positional n.mp3): move it.
+      const old = prev.get(normFileName(q.audioFile));
+      const oldAbs = old && path.join(ROOT, 'public', ...old.split('/'));
+      if (!FORCE && oldAbs && oldAbs !== abs && (await fileSize(oldAbs)) === q.audioBytes && (await moveFile(oldAbs, abs))) {
+        q.audioLocal = rel;
+        keep.add(name);
+        done.set(name, rel);
+        moved++;
         continue;
       }
       try {
@@ -955,21 +1036,35 @@ async function main() {
         const ct = headers.get('content-type') || '';
         if (!/audio|octet-stream/i.test(ct) || !looksLikeMp3(buf)) throw new Error(`unexpected content (${ct})`);
         if (buf.length > MAX_AUDIO_BYTES) throw new Error(`too large (${buf.length})`);
-        await writeFile(abs, buf);
+        await writeFile(`${abs}.part`, buf);
+        await rename(`${abs}.part`, abs);
         q.audioLocal = rel;
+        keep.add(name);
+        done.set(name, rel);
         downloaded++;
       } catch (err) {
-        n--;
+        done.set(name, null);
+        await unlink(`${abs}.part`).catch(() => {});
         downloadErrors.push(`${r.name}: ${q.audioFile}: ${err.message}`);
       }
     }
-    // Remove stale numbered files from earlier runs.
+    // Remove files this run does not reference (old positional names, lines no longer selected).
     for (const f of await readdir(dir)) {
-      const m = f.match(/^(\d+)\.mp3$/);
-      if (m && Number(m[1]) > n) await unlink(path.join(dir, f));
+      if (/\.(mp3|part)$/i.test(f) && !keep.has(f)) {
+        try {
+          await unlink(path.join(dir, f));
+          removed++;
+        } catch (err) {
+          downloadErrors.push(`${r.name}: could not remove stale ${f} (${err.code ?? err.message}); the next run retries`);
+        }
+      }
     }
-    r.stats.audioDownloaded = n;
+    r.stats.audioLocal = r.quotes.filter((q) => q.audioLocal).length;
   });
+  for (const r of heroes) {
+    r.stats.audioRemote = r.quotes.filter((q) => q.audioUrl && !q.audioLocal).length;
+    r.stats.noAudio = r.quotes.filter((q) => !q.audioUrl).length;
+  }
 
   // ---- Write output -------------------------------------------------------
   const missing = {
@@ -980,7 +1075,11 @@ async function main() {
     species: heroes.filter((r) => !r.species).map((r) => r.name),
     featuredQuote: heroes.filter((r) => !r.featuredQuote).map((r) => r.name),
     fewQuotes: heroes.filter((r) => r.quotes.filter((q) => !q.nameLeak && !q.abilityLeak).length < 10).map((r) => r.name),
-    fewAudio: heroes.filter((r) => (r.stats.audioDownloaded ?? 0) < MAX_AUDIO_PER_HERO).map((r) => `${r.name} (${r.stats.audioDownloaded ?? 0})`),
+    // fewer than 3 English spoiler-free voiced lines (local or CDN): not enough for Voice mode
+    fewAudio: heroes
+      .map((r) => [r.name, r.quotes.filter((q) => q.audioUrl && !q.nameLeak && q.spokenLanguage === 'en').length])
+      .filter(([, n]) => n < 3)
+      .map(([name, n]) => `${name} (${n})`),
   };
 
   const output = {
@@ -997,7 +1096,9 @@ async function main() {
         'For non-English lines (Yamato: Japanese, some Ivy lines: Spanish) text is the wiki English translation, originalText is the spoken line and spokenLanguage is ja/es; the audio is in that language.',
         'section/contextDetail are internal metadata (the section can contain an ability name) and should not be shown to players before they guess.',
         'nameLeak: line contains the hero name, a name part, a codename, the class_name suffix or a character name from the pronouns/voice-actor fields (e.g. Krill, Savannah). abilityLeak: line contains one of the hero ability names (deadlock-api). leakTerms lists matches.',
-        'audioLocal paths are relative to the site base (public/), e.g. "audio/heroes/abrams/1.mp3".',
+        'Every usable line is kept (no per-hero limit). audioUrl/audioBytes: the wiki CDN file (imageinfo), null when the wiki has no file. audioLocal: local copy relative to the site base (public/), e.g. "audio/heroes/abrams/1a2b3c4d5e.mp3" (sha1 of the wiki file name), null when the line is only on the CDN.',
+        `Audio policy: all voiced lines are stored locally when they total <= ${AUDIO_BUDGET_BYTES / 1048576} MB, otherwise ${LOCAL_AUDIO_PER_HERO} per hero (English, spoiler-free, short first) and the rest stream from the CDN. This run: ${localAll ? 'all local' : 'local subset + CDN'} (${(voicedBytes / 1048576).toFixed(1)} MB of voiced lines).`,
+        'The CDN (cdn.deadlock.wiki) only allows CORS from deadlock.wiki: play its URLs with a plain <audio>/new Audio() (no crossOrigin, no fetch()/Web Audio).',
       ],
     },
     idToClassName: Object.fromEntries(heroes.map((r) => [String(r.id), r.className])),
@@ -1010,14 +1111,16 @@ async function main() {
   // ---- Report -------------------------------------------------------------
   const totalQuotes = heroes.reduce((s, r) => s + r.quotes.length, 0);
   const cleanQuotes = heroes.reduce((s, r) => s + r.quotes.filter((q) => !q.nameLeak && !q.abilityLeak).length, 0);
-  const totalAudio = heroes.reduce((s, r) => s + (r.stats.audioDownloaded ?? 0), 0);
+  const localFiles = new Set(heroes.flatMap((r) => r.quotes.map((q) => q.audioLocal).filter(Boolean)));
   let audioBytes = 0;
-  for (const r of heroes) {
-    for (const q of r.quotes) if (q.audioLocal) audioBytes += Math.max(0, await fileSize(path.join(ROOT, 'public', q.audioLocal)));
-  }
+  for (const rel of localFiles) audioBytes += Math.max(0, await fileSize(path.join(ROOT, 'public', ...rel.split('/'))));
+  const withUrl = heroes.reduce((s, r) => s + r.quotes.filter((q) => q.audioUrl).length, 0);
+  const localQuotes = heroes.reduce((s, r) => s + r.quotes.filter((q) => q.audioLocal).length, 0);
   console.log(`[wiki] heroes: ${heroes.length}`);
   console.log(`[wiki] quotes: ${totalQuotes} (${cleanQuotes} spoiler-light)`);
-  console.log(`[wiki] audio: ${totalAudio} files (${downloaded} downloaded, ${reused} reused), ${(audioBytes / 1048576).toFixed(2)} MB`);
+  console.log(`[wiki] audio: ${withUrl}/${totalQuotes} quotes voiced; ${localQuotes} play a local file, ${withUrl - localQuotes} stream from the CDN`);
+  console.log(`[wiki] local audio: ${localFiles.size} files, ${(audioBytes / 1048576).toFixed(2)} MB (${downloaded} downloaded, ${moved} renamed, ${reused} reused, ${removed} removed)${NO_AUDIO ? ' [--no-audio]' : ''}`);
+  for (const b of badUrls) console.warn(`[wiki] unexpected audio URL (ignored): ${b}`);
   for (const [k, v] of Object.entries(missing)) if (v.length) console.log(`[wiki] missing ${k} (${v.length}): ${v.join(', ')}`);
   for (const p of problems) console.warn(`[wiki] problem: ${p}`);
   for (const e of downloadErrors) console.warn(`[wiki] download error: ${e}`);

@@ -39,3 +39,10 @@ export function compareDate(guess: string | null | undefined, answer: string | n
   const sameYear = guess.slice(0, 4) === answer.slice(0, 4)
   return { mark: sameYear ? 'partial' : 'wrong', arrow }
 }
+
+/** Damage source: same → correct; "hybrid" vs bullets/spirit → partial (it shares one side); bullets vs spirit → wrong. */
+export function compareDamage(guess: string | null | undefined, answer: string | null | undefined): Verdict {
+  if (!guess || !answer) return { mark: guess === answer ? 'correct' : 'wrong', arrow: null }
+  if (guess === answer) return { mark: 'correct', arrow: null }
+  return { mark: guess === 'hybrid' || answer === 'hybrid' ? 'partial' : 'wrong', arrow: null }
+}

@@ -27,5 +27,12 @@ export const bySlug = { hero: heroBySlug, item: itemBySlug } as const
 export const dataInfo = {
   heroesGeneratedAt: heroesFile.generatedAt,
   itemsGeneratedAt: itemsFile.generatedAt,
+  quotesVersion: heroesFile.quotesVersion,
   sources: heroesFile.sources,
 } as const
+
+/**
+ * Site-relative path of public/data/quotes.json (a QuotesFile), versioned by its content hash so a
+ * deploy never pairs new heroes.json with a cached old quotes file: fetch(asset(QUOTES_PATH)).
+ */
+export const QUOTES_PATH = `data/quotes.json?v=${heroesFile.quotesVersion}`

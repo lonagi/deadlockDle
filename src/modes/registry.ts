@@ -13,6 +13,8 @@ import Item from './Item'
 
 export interface ModeProps {
   day: number
+  /** 0 = the daily puzzle; 1, 2, … = extra puzzles of the same day. */
+  round: number
 }
 
 export const MODE_COMPONENTS: Record<ModeId, ComponentType<ModeProps>> = {

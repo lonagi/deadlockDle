@@ -34,11 +34,14 @@ export function getStats(mode: string): ModeStats {
   }
 }
 
-/** Pure streak/win update. Idempotent for the same day. */
+/**
+ * Pure win update. Every solved puzzle counts (the daily one and extra rounds); the streak
+ * counts days with at least one win, so it changes only on the first win of a day.
+ */
 export function applyWin(prev: ModeStats, day: number, guessCount: number): ModeStats {
-  if (prev.lastWonDay === day) return prev
+  const firstWinToday = prev.lastWonDay !== day
   const continues = prev.lastWonDay !== null && prev.lastWonDay === day - 1
-  const currentStreak = continues ? prev.currentStreak + 1 : 1
+  const currentStreak = firstWinToday ? (continues ? prev.currentStreak + 1 : 1) : prev.currentStreak
   const distribution = prev.distribution.slice()
   const bucket = Math.min(Math.max(guessCount, 1), DISTRIBUTION_BUCKETS) - 1
   distribution[bucket] += 1

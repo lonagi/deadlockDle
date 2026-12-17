@@ -4,7 +4,7 @@ import type { Hero, HeroImages } from '../data/types'
 import { useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
 import { keys, readJSON, writeJSON } from '../lib/storage'
-import { answerHero, getHero, variant } from '../lib/schedule'
+import { answerHero, getHero, variant, puzzleSeed, type PuzzleSeed } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
@@ -49,10 +49,10 @@ const FOCUS_CANDIDATES = 12
 /** Share of opaque pixels the first (most zoomed-in) view must have. */
 const MIN_COVERAGE = 0.65
 
-function focusCandidates(day: number): Focus[] {
+function focusCandidates(seed: PuzzleSeed): Focus[] {
   return Array.from({ length: FOCUS_CANDIDATES }, (_, i) => ({
-    x: 30 + variant('splash', day, `focus-x-${i}`, 41), // 30..70 %
-    y: 18 + variant('splash', day, `focus-y-${i}`, 38), // 18..55 %
+    x: 30 + variant('splash', seed, `focus-x-${i}`, 41), // 30..70 %
+    y: 18 + variant('splash', seed, `focus-y-${i}`, 38), // 18..55 %
   }))
 }
 
@@ -113,23 +113,26 @@ const formatZoom = (z: number, lang: Lang) =>
   `×${z.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 })}`
 
 
-export default function Splash({ day }: ModeProps) {
+export default function Splash({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('splash', day)
-  const game = useDailyGame('splash', day, answer.id)
+  const answer = answerHero('splash', day, round)
+  const game = useDailyGame('splash', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
-  const focusList = useMemo(() => focusCandidates(day), [day])
+  const focusList = useMemo(() => focusCandidates(seed), [seed])
   const [missTick, setMissTick] = useState(0)
   const [justSolved, setJustSolved] = useState(false)
 
   // Challenges are picked on a start card before the art is shown. Older saves (guesses made
   // before the start card existed) count as started with whatever was saved.
+  // Every puzzle (daily and extra rounds) starts with the start card, pre-filled with the
+  // challenges picked last time, so they can be changed before the art is seen.
   const started = game.solved || game.guesses.length > 0 || game.state.extra.started === true
   const challenges: ChallengeValues = { bw: game.state.extra.bw === true }
   const focusInput = useRef(false)
 
   const kinds = KINDS.filter((k) => !!answer.images[k])
-  const kind: ArtKind = kinds.length ? kinds[variant('splash', day, 'kind', kinds.length)] : 'card'
+  const kind: ArtKind = kinds.length ? kinds[variant('splash', seed, 'kind', kinds.length)] : 'card'
   const artPath = answer.images[kind] ?? answer.images.card
   const art = useArt(started ? asset(artPath) : null, focusList)
 
@@ -209,6 +212,7 @@ export default function Splash({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="splash"
       day={day}
       stats={game.stats}
@@ -266,6 +270,7 @@ export default function Splash({ day }: ModeProps) {
 
       {game.solved && (
         <WinPanel
+          round={round}
           mode="splash"
           day={day}
           tries={game.guesses.length}

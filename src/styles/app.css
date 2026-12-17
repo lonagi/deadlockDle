@@ -458,3 +458,110 @@
     display: none;
   }
 }
+
+/* ---------- inline "How to play" (never a pop-up) ---------- */
+.dd-help-inline {
+  width: min(100%, 38rem);
+  padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-4);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: rgb(11 10 9 / 0.55);
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+  animation: dd-rise 220ms var(--dd-ease-out) both;
+}
+
+.dd-help-inline__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--dd-space-2);
+}
+
+.dd-help-inline__close {
+  font-size: var(--dd-text-xs);
+  color: var(--dd-text-subtle);
+}
+
+.dd-help-inline__close:hover {
+  color: var(--dd-text);
+}
+
+.dd-help-inline .dd-help h3 {
+  font-size: var(--dd-text-base);
+}
+
+/* First visit: a soft pulse on the ⓘ button instead of an automatic pop-up. */
+.dd-help-hint {
+  animation: dd-help-pulse 2.4s var(--dd-ease-in-out) 3;
+}
+
+@keyframes dd-help-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--dd-primary-rgb) / 0);
+  }
+  50% {
+    color: var(--dd-primary);
+    box-shadow: 0 0 0 6px rgb(var(--dd-primary-rgb) / 0.18);
+  }
+}
+
+.dd-help__more {
+  margin-top: var(--dd-space-3);
+  color: var(--dd-text-subtle);
+}
+
+.dd-round-note {
+  margin: calc(-1 * var(--dd-space-2)) 0 0;
+  font-size: var(--dd-text-xs);
+  letter-spacing: 0.06em;
+  color: var(--dd-gold-deep);
+}
+
+/* Classic board: the "Abilities" column (tags) is wider than the others. */
+.dd-board--classic .dd-board__head,
+.dd-board--classic .dd-board__row {
+  grid-template-columns: repeat(5, var(--dd-tile-size)) calc(var(--dd-tile-size) * 1.75) repeat(2, var(--dd-tile-size));
+}
+.dd-board--classic .dd-tile--wide {
+  width: 100%;
+  font-size: var(--dd-text-xs);
+  line-height: 1.25;
+}
+
+/* Classic "Abilities" tile: matched tags bright, the others dimmed. */
+.dd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 6px;
+}
+.dd-tag {
+  opacity: 0.55;
+  font-weight: 500;
+}
+.dd-tag.is-hit {
+  opacity: 1;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.dd-tile--wrong .dd-tag,
+.dd-tile--correct .dd-tag {
+  opacity: 1;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dd-round-note__link {
+  color: var(--dd-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dd-round-note__link:hover {
+  color: var(--dd-primary-hover);
+}

@@ -70,10 +70,10 @@ function decode(slot: number, e: string, lang: Lang): string | undefined {
   return words.join(' + ')
 }
 
-export default function Emoji({ day }: ModeProps) {
+export default function Emoji({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('emoji', day)
-  const game = useDailyGame('emoji', day, answer.id)
+  const answer = answerHero('emoji', day, round)
+  const game = useDailyGame('emoji', day, answer.id, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
   // Slots open before the latest guess: only the ones after it flip in (on first render all open slots do).
   const [revealFrom, setRevealFrom] = useState(0)
@@ -115,6 +115,7 @@ export default function Emoji({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="emoji"
       day={day}
       stats={game.stats}
@@ -204,6 +205,7 @@ export default function Emoji({ day }: ModeProps) {
 
       {game.solved && (
         <WinPanel
+          round={round}
           mode="emoji"
           day={day}
           tries={game.guesses.length}
