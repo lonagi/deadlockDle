@@ -4,7 +4,7 @@ import type { Ability as HeroAbility, Hero } from '../data/types'
 import { useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
 import { keys, readJSON, writeJSON } from '../lib/storage'
-import { answerHero, getHero, variant } from '../lib/schedule'
+import { answerHero, getHero, variant, puzzleSeed } from '../lib/schedule'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
 import { MARK_EMOJI } from '../lib/share'
@@ -84,18 +84,21 @@ function readExtra(extra: Record<string, unknown>): Extra {
 
 const fill = (text: string, n: number | string) => text.replace('{n}', String(n))
 
-export default function Ability({ day }: ModeProps) {
+export default function Ability({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('ability', day)
-  const game = useDailyGame('ability', day, answer.id)
+  const answer = answerHero('ability', day, round)
+  const game = useDailyGame('ability', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
 
-  const ability = answer.abilities[variant('ability', day, 'slot', answer.abilities.length)]
-  const angle = ROTATIONS[variant('ability', day, 'rot', ROTATIONS.length)]
+  const ability = answer.abilities[variant('ability', seed, 'slot', answer.abilities.length)]
+  const angle = ROTATIONS[variant('ability', seed, 'rot', ROTATIONS.length)]
 
   const extra = readExtra(game.state.extra)
   const solved = game.solved
   // Older saves (guesses made before the start card existed) count as started with what was saved.
+  // Every puzzle (daily and extra rounds) starts with the start card, pre-filled with the
+  // challenges picked last time, so they can be changed before the icon is seen.
   const started = solved || game.guesses.length > 0 || extra.started
   const challenges: ChallengeValues = { rot: extra.rot, blur: extra.blur }
   // Nothing is fetched before Start: the icon only exists once the challenges are locked.
@@ -154,12 +157,13 @@ export default function Ability({ day }: ModeProps) {
   } as CSSProperties
   const glyphStyle = {
     backgroundImage: glyphUrl ? `url(${glyphUrl})` : undefined,
-    '--dd-ability-rot': `${extra.rot && !reveal ? angle : 0}deg`,
-    '--dd-blur': `${extra.blur && !reveal ? blurPx : 0}px`,
+    '--dd-ability-rot': `${challenges.rot && !reveal ? angle : 0}deg`,
+    '--dd-blur': `${challenges.blur && !reveal ? blurPx : 0}px`,
   } as CSSProperties
 
   return (
     <ModeShell
+      round={round}
       mode="ability"
       day={day}
       stats={game.stats}
@@ -179,7 +183,7 @@ export default function Ability({ day }: ModeProps) {
                 style={frameStyle}
               >
                 <div
-                  className={`dd-clue__image dd-ability-clue__glyph${extra.blur && !reveal ? ' is-obscured' : ''}${glyphUrl ? ' is-loaded' : ''}`}
+                  className={`dd-clue__image dd-ability-clue__glyph${challenges.blur && !reveal ? ' is-obscured' : ''}${glyphUrl ? ' is-loaded' : ''}`}
                   style={glyphStyle}
                   role="img"
                   aria-label={L(TEXT.glyph)}
@@ -187,7 +191,7 @@ export default function Ability({ day }: ModeProps) {
               </div>
               {!solved && (
                 <ChallengeBadges challenges={CHALLENGES} values={challenges} locked>
-                  {extra.blur && <p className="dd-ability-blurnote">{blurPx > 0 ? fill(L(TEXT.blurNote), blurPx) : L(TEXT.blurGone)}</p>}
+                  {challenges.blur && <p className="dd-ability-blurnote">{blurPx > 0 ? fill(L(TEXT.blurNote), blurPx) : L(TEXT.blurGone)}</p>}
                 </ChallengeBadges>
               )}
             </>
@@ -203,6 +207,7 @@ export default function Ability({ day }: ModeProps) {
 
       {solved && (
         <WinPanel
+          round={round}
           mode="ability"
           day={day}
           tries={game.guesses.length}
@@ -245,7 +250,7 @@ function Bonus({
   pick: number | undefined
   onPick: (slot: number) => void
 }) {
-  const { t, L } = useI18n()
+  const { t, L, lang } = useI18n()
   const done = pick != null
   const correct = pick === ability.slot
   const options = [...answer.abilities].sort((a, b) => a.slot - b.slot)
@@ -298,9 +303,13 @@ function Bonus({
           <h4 className="dd-ability-bonus__name">{L(ability.name)}</h4>
           <p className="dd-ability-bonus__meta">
             <span className={`dd-badge ${isUlt ? 'dd-badge--gold' : 'dd-badge--hero'}`}>
-              {isUlt ? L(TEXT.ultimate) : fill(L(TEXT.slot), ability.slot)}
+              {isUlt
+                ? L(TEXT.ultimate)
+                : ability.alt && ability.altOf
+                  ? `${fill(L(TEXT.slot), ability.altOf)}${ability.form ? ` · ${L(ability.form)}` : ''}`
+                  : fill(L(TEXT.slot), ability.slot)}
             </span>
-            {ability.cooldown != null && <span className="dd-badge dd-badge--muted">{fill(L(TEXT.cooldown), ability.cooldown)}</span>}
+            {ability.cooldown != null && <span className="dd-badge dd-badge--muted">{fill(L(TEXT.cooldown), ability.cooldown.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 }))}</span>}
           </p>
           {ability.description && <p className="dd-ability-bonus__desc">{L(ability.description)}</p>}
         </div>
@@ -323,7 +332,7 @@ function AbilityHelp({ lang }: { lang: Lang }) {
         </ul>
         <p>Your challenges are shown with your result and added to the share text.</p>
         <h3>Bonus</h3>
-        <p>After you find the hero, name the ability among the hero's four. One attempt — then you see its slot and description.</p>
+        <p>After you find the hero, name the ability among the hero's abilities (alternate forms included, e.g. Silver's werewolf form). One attempt — then you see its slot and description.</p>
       </>
     )
   }
@@ -339,7 +348,7 @@ function AbilityHelp({ lang }: { lang: Lang }) {
       </ul>
       <p>Выбранные испытания показываются в итоге и попадают в текст «Поделиться».</p>
       <h3>Бонус</h3>
-      <p>Когда угадаешь героя, назови это умение среди его четырёх. Одна попытка — после неё откроются слот и описание умения.</p>
+      <p>Когда угадаешь героя, назови это умение среди его умений (включая альтернативные облики, например облик оборотня у Сильвер). Одна попытка — после неё откроются слот и описание умения.</p>
     </>
   )
 }

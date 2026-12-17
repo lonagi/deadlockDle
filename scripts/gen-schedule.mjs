@@ -68,18 +68,17 @@ export function todayIndex(now = new Date()) {
   return Math.max(0, local - calendarDayNumber(EPOCH_DATE))
 }
 
-// ---- pools (identical rules to src/lib/pools.ts) ----
-export function poolsFromData(heroes, items) {
+// ---- pools (identical rules to src/lib/pools.ts; a test compares them) ----
+// quoteCount / voiceCount are precomputed by scripts/build-data.mjs (the quotes themselves are in public/data/quotes.json).
+export function poolsFromData(heroes, items, minVoiceClips = MIN_VOICE_CLIPS) {
   const ids = (list) => list.map((x) => x.id).sort((a, b) => a - b)
-  const usableQuotes = (h) => (h.quotes ?? []).filter((q) => !q.nameLeak && q.text)
-  const voiceQuotes = (h) => usableQuotes(h).filter((q) => q.audio && (q.lang ?? 'en') === 'en')
   return {
     classic: ids(heroes),
-    quote: ids(heroes.filter((h) => usableQuotes(h).length > 0)),
+    quote: ids(heroes.filter((h) => (h.quoteCount ?? 0) > 0)),
     ability: ids(heroes.filter((h) => (h.abilities ?? []).length > 0)),
-    splash: ids(heroes.filter((h) => h.images && (h.images.card || h.images.critical || h.images.gloat))),
+    splash: ids(heroes.filter((h) => !!h.images && !!(h.images.card || h.images.critical || h.images.gloat))),
     emoji: ids(heroes.filter((h) => (h.emoji ?? []).length >= 5)),
-    voice: ids(heroes.filter((h) => voiceQuotes(h).length >= MIN_VOICE_CLIPS)),
+    voice: ids(heroes.filter((h) => (h.voiceCount ?? 0) >= minVoiceClips)),
     item: ids(items),
   }
 }

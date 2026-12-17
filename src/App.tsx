@@ -1,7 +1,7 @@
 import { Layout } from './components/Layout'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useRoute } from './lib/router'
-import { useToday } from './lib/game'
+import { useRound, useToday } from './lib/game'
 import { MODE_COMPONENTS } from './modes/registry'
 import { modeById } from './modes/meta'
 import type { ModeId } from './lib/pools'
@@ -12,13 +12,14 @@ export default function App() {
   const day = useToday()
   const mode = modeById.get(route as ModeId)
   const Mode = mode ? MODE_COMPONENTS[mode.id] : null
+  const round = useRound(mode?.id, day)
 
   return (
     <Layout route={route} day={day}>
       {/* key: a new boundary per route, so navigating away from a crashed view recovers */}
       <ErrorBoundary key={route}>
-        {/* key: remount on day change so every mode starts from fresh state at midnight */}
-        {Mode ? <Mode key={`${route}:${day}`} day={day} /> : <Home day={day} />}
+        {/* key: remount on a new day or round so every puzzle starts from fresh state */}
+        {Mode ? <Mode key={`${route}:${day}:${round}`} day={day} round={round} /> : <Home day={day} />}
       </ErrorBoundary>
     </Layout>
   )

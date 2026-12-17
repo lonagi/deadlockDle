@@ -11,7 +11,7 @@ export function hashString(input: string): number
 export function mulberry32(seed: number): () => number
 export function calendarDayNumber(isoDate: string): number
 export function todayIndex(now?: Date): number
-export function poolsFromData(heroes: unknown[], items: unknown[]): Record<string, number[]>
+export function poolsFromData(heroes: readonly unknown[], items: readonly unknown[], minVoiceClips?: number): Record<string, number[]>
 export function extendMode(
   mode: string,
   pool: number[],

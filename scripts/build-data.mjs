@@ -6,13 +6,15 @@
 //   data/raw/wiki-heroes.json (scripts/fetch-wiki.mjs)  release date, voice actor, species, codenames, quotes, audio
 //   data/raw/emoji.json       (hand-written)            5 emoji hints per hero
 //   data/raw/species-overrides.json (hand-curated, optional) species for heroes whose wiki /Lore page has no species category
+//   data/raw/hero-traits.json (hand-curated, optional) Classic traits: damage source, ability tags, ultimate category
 //
 // Output: src/data/heroes.json, src/data/items.json (shapes: src/data/types.ts),
+//         public/data/quotes.json (every quote, loaded by the app at runtime — not in the JS bundle; minified),
 //         data/raw/curation-todo.md (heroes that still need hand-curated emoji/species).
 //
 // Usage:
 //   node scripts/build-data.mjs            build, validate, write
-//   node scripts/build-data.mjs --check    build + validate in memory, fail if src/data/*.json are stale (writes nothing)
+//   node scripts/build-data.mjs --check    build + validate in memory, fail if src/data/*.json or public/data/quotes.json are stale (writes nothing)
 //   node scripts/build-data.mjs --quiet    no coverage table
 //
 // Output is deterministic: generatedAt is taken from the raw inputs, not from the clock,
@@ -24,6 +26,7 @@
 // Node built-ins only.
 
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -33,7 +36,10 @@ const PUBLIC = path.join(ROOT, 'public')
 const OUT_DIR = path.join(ROOT, 'src', 'data')
 const OUT_HEROES = path.join(OUT_DIR, 'heroes.json')
 const OUT_ITEMS = path.join(OUT_DIR, 'items.json')
+const OUT_QUOTES = path.join(PUBLIC, 'data', 'quotes.json')
 const CURATION_FILE = path.join(RAW, 'curation-todo.md')
+/** Remote voice lines (not stored locally) are played straight from the wiki CDN. */
+const REMOTE_AUDIO_RE = /^https:\/\/cdn\.deadlock\.wiki\/[^\s"'<>?#\\]+\.mp3$/i
 
 const args = new Set(process.argv.slice(2))
 const CHECK = args.has('--check')
@@ -323,6 +329,16 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
       name: aName,
       abilityType: a.abilityType === 'ultimate' ? 'ultimate' : 'signature',
     }
+    if (a.alt) {
+      // alternate-form ability (e.g. Silver's werewolf form): slot 5+, replaces main slot `altOf`
+      if (!Number.isInteger(a.slot) || a.slot < 5) error(`${aLabel} (${aName.en}): alternate-form abilities need slot >= 5`)
+      ability.alt = true
+      if ([1, 2, 3, 4].includes(a.altOf)) ability.altOf = a.altOf
+      else warn(`${aLabel} (${aName.en}): alternate-form ability without a valid altOf (${JSON.stringify(a.altOf)})`)
+      const form = localized(a.form, `${aLabel} form`)
+      if (form) ability.form = form
+      else warn(`${aLabel} (${aName.en}): alternate-form ability without a form label (FORM_LABELS in scripts/fetch-api.mjs)`)
+    }
     const description = localized(a.description, `${aLabel} (${aName.en}) description`, { checkScript: true })
     if (description) ability.description = description
     else drop(`${aLabel} (${aName.en}): no description in either language`)
@@ -333,10 +349,13 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
     ability.icon = a.icon
     abilities.push(ability)
   }
-  const slots = abilities.map((a) => a.slot)
-  if (abilities.length !== 4 || new Set(slots).size !== 4 || ![1, 2, 3, 4].every((s) => slots.includes(s))) {
-    error(`${label}: needs 4 abilities (slots 1-4) with existing icon files, has ${abilities.length} [slots ${slots.join(',')}]`)
+  // 4 main abilities (slots 1-4, exactly once each) + any number of alternate-form abilities (slot 5+)
+  const mainSlots = abilities.filter((a) => !a.alt).map((a) => a.slot)
+  if (mainSlots.length !== 4 || new Set(mainSlots).size !== 4 || ![1, 2, 3, 4].every((s) => mainSlots.includes(s))) {
+    error(`${label}: needs 4 main abilities (slots 1-4) with existing icon files, has ${mainSlots.length} [slots ${mainSlots.join(',')}]`)
   }
+  const allSlots = abilities.map((a) => a.slot)
+  if (new Set(allSlots).size !== allSlots.length) error(`${label}: duplicate ability slots [${allSlots.join(',')}]`)
 
   // ---- stats: numbers only
   const stats = {}
@@ -398,25 +417,32 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
   const quotes = []
   const byText = new Map()
   const leakRes = name ? nameLeakMatchers(name.en, strArray(wiki?.codenames)) : []
+  const strippedDirections = []
+  const extraNameLeaks = []
   for (const q of wiki?.quotes ?? []) {
     const rawText = str(q.text)
     const text = str(stripStageDirections(rawText))
     if (!text) continue
-    if (text !== rawText) warn(`${label}: stage direction removed from quote: "${rawText}" -> "${text}"`)
+    if (text !== rawText) strippedDirections.push(`"${rawText}" -> "${text}"`)
     let nameLeak = !!q.nameLeak
     if (!nameLeak && leakRes.some((re) => re.test(`${text} ${q.originalText ?? ''}`))) {
-      warn(`${label}: quote names the hero (plural/stem form), flagged nameLeak: "${text}"`)
+      extraNameLeaks.push(`"${text}"`)
       nameLeak = true
     }
     const key = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    // local copy first, else the wiki CDN URL (see the audio policy in scripts/fetch-wiki.mjs)
     let audio = null
     if (q.audioLocal) {
       if (await publicFileExists(q.audioLocal)) audio = q.audioLocal
-      else drop(`${label}: audio "${q.audioLocal}" not found under public/ (quote kept without audio)`)
+      else drop(`${label}: audio "${q.audioLocal}" not found under public/ (${q.audioUrl ? 'using the CDN URL' : 'quote kept without audio'})`)
+    }
+    if (!audio && q.audioUrl) {
+      if (typeof q.audioUrl === 'string' && REMOTE_AUDIO_RE.test(q.audioUrl)) audio = q.audioUrl
+      else warn(`${label}: unexpected audio URL ${JSON.stringify(q.audioUrl)} ignored (allowed: https://cdn.deadlock.wiki/*.mp3)`)
     }
     const existing = byText.get(key)
     if (existing) {
-      if (!existing.audio && audio) existing.audio = audio
+      if (audio && (!existing.audio || (/^https:/.test(existing.audio) && !/^https:/.test(audio)))) existing.audio = audio
       existing.nameLeak = existing.nameLeak || nameLeak
       existing.abilityLeak = existing.abilityLeak || !!q.abilityLeak
       continue
@@ -432,6 +458,12 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
     quote.abilityLeak = !!q.abilityLeak
     byText.set(key, quote)
     quotes.push(quote)
+  }
+  if (strippedDirections.length) {
+    warn(`${label}: stage directions removed from ${strippedDirections.length} quote(s), e.g. ${strippedDirections.slice(0, 2).join('; ')}`)
+  }
+  if (extraNameLeaks.length) {
+    warn(`${label}: ${extraNameLeaks.length} quote(s) name the hero in a plural/stem form, flagged nameLeak: ${extraNameLeaks.slice(0, 3).join('; ')}`)
   }
 
   // ---- emoji (hand-curated): without 5 the hero ships with emoji: [] and is left out of Emoji mode
@@ -471,11 +503,16 @@ async function buildHero(api, wiki, emoji, speciesOverride) {
   if (wiki?.wikiUrl && /^https:\/\/deadlock\.wiki\//.test(wiki.wikiUrl)) hero.wikiUrl = wiki.wikiUrl
   hero.images = images
   hero.abilities = abilities
-  hero.quotes = quotes
+  // quotes themselves go to public/data/quotes.json; the bundle only carries the counts the pools need
+  // (same rules as usableQuotes / voiceQuotes in src/lib/pools.ts)
+  const usable = quotes.filter((q) => !q.nameLeak && q.text)
+  hero.quoteCount = usable.length
+  hero.voiceCount = usable.filter((q) => q.audio && (q.lang ?? 'en') === 'en').length
   hero.emoji = emojiList
 
   return {
     hero,
+    quotes,
     primaryAliases: name ? [...new Set([...aliasForms(name.en), ...aliasForms(name.ru)])] : [],
     codenameAliases: strArray(wiki?.codenames).flatMap((c) => aliasForms(c.replace(/_/g, ' '))),
   }
@@ -585,12 +622,18 @@ async function buildItem(raw) {
 
 // ---------------------------------------------------------------- final validation
 
-async function validatePaths(heroes, items) {
+async function validatePaths(heroes, items, quotesById) {
   const refs = []
   for (const h of heroes) {
     for (const [k, v] of Object.entries(h.images)) refs.push([`hero ${h.slug} images.${k}`, v])
     for (const a of h.abilities) refs.push([`hero ${h.slug} ability ${a.slot} icon`, a.icon])
-    for (const q of h.quotes) if (q.audio) refs.push([`hero ${h.slug} quote audio`, q.audio])
+    for (const q of quotesById.get(h.id) ?? []) {
+      if (!q.audio) continue
+      // remote (wiki CDN) URLs were checked against REMOTE_AUDIO_RE; every local file must exist
+      if (/^https:\/\//.test(q.audio)) {
+        if (!REMOTE_AUDIO_RE.test(q.audio)) error(`hero ${h.slug} quote audio: unexpected URL ${JSON.stringify(q.audio)}`)
+      } else refs.push([`hero ${h.slug} quote audio`, q.audio])
+    }
   }
   for (const it of items) {
     refs.push([`item ${it.slug} icon`, it.icon])
@@ -638,13 +681,18 @@ function pad(s, n) {
   return s.length >= n ? s : s + ' '.repeat(n - s.length)
 }
 
-function coverageTable(heroes) {
+const isRemote = (audio) => typeof audio === 'string' && /^https:\/\//.test(audio)
+
+function coverageTable(heroes, quotesById) {
+  const quotesOf = (h) => quotesById.get(h.id) ?? []
   const rows = heroes.map((h) => {
-    const usable = h.quotes.filter((q) => !q.nameLeak)
+    const usable = quotesOf(h).filter((q) => !q.nameLeak)
     return {
       hero: h.name.en,
-      quotes: `${usable.length}/${h.quotes.length}`,
-      audio: usable.filter((q) => q.audio).length,
+      quotes: `${usable.length}/${quotesOf(h).length}`,
+      voice: h.voiceCount,
+      local: usable.filter((q) => q.audio && !isRemote(q.audio)).length,
+      abil: h.abilities.length,
       release: h.releaseDate ?? '-',
       va: h.voiceActor ? 'y' : '-',
       species: h.species ? h.species.join('+') : '-',
@@ -657,28 +705,35 @@ function coverageTable(heroes) {
       emoji: h.emoji.join(''),
     }
   })
-  const cols = ['hero', 'quotes', 'audio', 'release', 'va', 'species', 'role', 'lore', 'weapon', 'gun', 'desc', 'imgs', 'emoji']
+  const cols = ['hero', 'quotes', 'voice', 'local', 'abil', 'release', 'va', 'species', 'role', 'lore', 'weapon', 'gun', 'desc', 'imgs', 'emoji']
   const width = Object.fromEntries(cols.map((c) => [c, Math.max(c.length, ...rows.map((r) => String(r[c]).length))]))
   const line = (r) => cols.map((c) => pad(r[c], width[c])).join('  ')
-  console.log('\nCoverage (quotes = usable/total, audio = usable quotes with audio, desc = abilities with description):')
+  console.log(
+    '\nCoverage (quotes = usable/total, voice = usable English quotes with audio, local = usable quotes with a local audio file,' +
+      ' abil = abilities incl. alternate forms, desc = abilities with description):',
+  )
   console.log(line(Object.fromEntries(cols.map((c) => [c, c]))))
   console.log(cols.map((c) => '-'.repeat(width[c])).join('  '))
   for (const r of rows) console.log(line(r))
   const n = heroes.length
   const count = (f) => heroes.filter(f).length
   console.log(
-    `\nTotals: ${n} heroes | with usable quotes ${count((h) => h.quotes.some((q) => !q.nameLeak))}/${n}` +
-      ` | with voice audio ${count((h) => h.quotes.some((q) => !q.nameLeak && q.audio))}/${n}` +
+    `\nTotals: ${n} heroes | with usable quotes ${count((h) => h.quoteCount > 0)}/${n}` +
+      ` | with English voice audio ${count((h) => h.voiceCount > 0)}/${n}` +
       ` | releaseDate ${count((h) => h.releaseDate)}/${n} | voiceActor ${count((h) => h.voiceActor)}/${n}` +
       ` | species ${count((h) => h.species)}/${n} | role ${count((h) => h.role)}/${n} | lore ${count((h) => h.lore)}/${n}` +
       ` | weapon ${count((h) => h.weapon)}/${n} | gunName ${count((h) => h.gunName)}/${n} | emoji ${count((h) => h.emoji.length === 5)}/${n}`,
   )
-  const quotes = heroes.flatMap((h) => h.quotes)
+  const quotes = heroes.flatMap(quotesOf)
+  const voiced = quotes.filter((q) => q.audio)
   console.log(
     `Quotes: ${quotes.length} total, ${quotes.filter((q) => !q.nameLeak).length} usable (no name leak), ` +
       `${quotes.filter((q) => q.nameLeak).length} nameLeak, ${quotes.filter((q) => q.abilityLeak).length} abilityLeak, ` +
-      `${quotes.filter((q) => q.audio).length} with audio`,
+      `${voiced.length} with audio (${voiced.filter((q) => !isRemote(q.audio)).length} local, ${voiced.filter((q) => isRemote(q.audio)).length} wiki CDN), ` +
+      `${heroes.reduce((s, h) => s + h.voiceCount, 0)} usable English voiced`,
   )
+  const alts = heroes.flatMap((h) => h.abilities.filter((a) => a.alt).map((a) => `${h.name.en}: ${a.name.en}`))
+  console.log(`Abilities: ${heroes.reduce((s, h) => s + h.abilities.length, 0)} (${alts.length} alternate-form${alts.length ? `: ${alts.join(', ')}` : ''})`)
 }
 
 function sortedCuration(kind) {
@@ -764,6 +819,35 @@ async function main() {
     .sort((a, b) => compareStrings(a.name.en.toLowerCase(), b.name.en.toLowerCase()) || a.id - b.id)
   if (!heroes.length) error('no heroes built')
 
+  // ---- hand-curated Classic traits (data/raw/hero-traits.json, keyed by className):
+  // damage source (from real build data), what the abilities do (tags), ultimate category.
+  const traitsData = await readJson('hero-traits.json').catch((e) => {
+    warn(`hero traits not used: ${e.message}`)
+    return null
+  })
+  const TRAIT_DAMAGE = ['bullet', 'spirit', 'hybrid']
+  const TRAIT_TAGS = ['mobility', 'cc', 'heal', 'shield', 'stealth', 'summon', 'zone', 'buff', 'execute']
+  const TRAIT_ULT = ['damage', 'cc', 'mobility', 'support', 'transform', 'utility']
+  for (const h of heroes) {
+    const t = traitsData?.heroes?.[h.className]
+    if (!t) {
+      warn(`${h.name.en}: no entry in data/raw/hero-traits.json (Classic shows "?")`)
+      curation.push({ kind: 'traits', id: h.id, className: h.className, name: h.name.en, detail: 'no damage / ability tags / ultimate in hero-traits.json' })
+      continue
+    }
+    if (TRAIT_DAMAGE.includes(t.damage)) h.damage = t.damage
+    else error(`${h.name.en}: hero-traits damage "${t.damage}" is not one of ${TRAIT_DAMAGE.join('/')}`)
+    const tags = strArray(t.abilityTags)
+    for (const tag of tags) if (!TRAIT_TAGS.includes(tag)) error(`${h.name.en}: hero-traits tag "${tag}" is not in the vocabulary`)
+    h.abilityTags = TRAIT_TAGS.filter((tag) => tags.includes(tag))
+    if (TRAIT_ULT.includes(t.ultimate)) h.ultimateType = t.ultimate
+    else error(`${h.name.en}: hero-traits ultimate "${t.ultimate}" is not one of ${TRAIT_ULT.join('/')}`)
+  }
+  if (traitsData) {
+    const known = new Set(heroes.map((h) => h.className))
+    for (const cn of Object.keys(traitsData.heroes ?? {})) if (!known.has(cn)) warn(`hero-traits entry ${cn} is not a playable hero, ignored`)
+  }
+
   // ---- items
   validateUnique(apiItems.items, 'id', 'item')
   validateUnique(apiItems.items, 'slug', 'item')
@@ -781,11 +865,22 @@ async function main() {
   )
   if (!items.length) error('no items built')
 
-  const refCount = await validatePaths(heroes, items)
+  // quotes by hero id (string keys, ascending id) -> public/data/quotes.json
+  const quotesById = new Map(built.map((b) => [b.hero.id, b.quotes]))
+  const refCount = await validatePaths(heroes, items, quotesById)
+  const quotesFile = {
+    generatedAt: maxIso(wikiHeroes.generatedAt),
+    heroes: Object.fromEntries([...quotesById].sort(([a], [b]) => a - b).map(([id, qs]) => [String(id), qs])),
+  }
+  // minified: ~1 MB pretty-printed; fetched once by the app, gzip on GitHub Pages
+  const quotesJson = JSON.stringify(quotesFile) + '\n'
+  const quotesVersion = createHash('sha1').update(quotesJson).digest('hex').slice(0, 10)
 
   // ---- output
   const heroesFile = {
     generatedAt: maxIso(apiHeroes.generatedAt, wikiHeroes.generatedAt, emojiData.generatedAt, speciesData?.generatedAt),
+    /** Content hash of public/data/quotes.json (cache busting: data/quotes.json?v=<quotesVersion>). */
+    quotesVersion,
     sources: {
       api: 'https://api.deadlock-api.com',
       wiki: 'https://deadlock.wiki',
@@ -813,7 +908,7 @@ async function main() {
     console.log(`\nDropped / omitted data (${dropped.length}):`)
     for (const d of dropped) console.log(`  - ${d}`)
   }
-  if (!QUIET && heroes.length) coverageTable(heroes)
+  if (!QUIET && heroes.length) coverageTable(heroes, quotesById)
   console.log(
     `\nItems: ${items.length}/${apiItems.items.length} kept ` +
       `(${ITEM_CATEGORIES.map((c) => `${c} ${items.filter((i) => i.category === c).length}`).join(', ')}; ` +
@@ -844,6 +939,7 @@ async function main() {
     for (const [file, json] of [
       [OUT_HEROES, heroesJson],
       [OUT_ITEMS, itemsJson],
+      [OUT_QUOTES, quotesJson],
     ]) {
       let current = null
       try {
@@ -858,16 +954,20 @@ async function main() {
       process.exitCode = 1
       return
     }
-    console.log(`\nOK (check): ${heroes.length} heroes, ${items.length} items; src/data is up to date.`)
+    console.log(`\nOK (check): ${heroes.length} heroes, ${items.length} items; src/data and public/data/quotes.json are up to date.`)
     return
   }
 
   await mkdir(OUT_DIR, { recursive: true })
+  await mkdir(path.dirname(OUT_QUOTES), { recursive: true })
   await writeFile(OUT_HEROES, heroesJson, 'utf8')
   await writeFile(OUT_ITEMS, itemsJson, 'utf8')
+  await writeFile(OUT_QUOTES, quotesJson, 'utf8')
+  const kb = (json) => (Buffer.byteLength(json) / 1024).toFixed(0)
   console.log(
-    `\nOK: wrote src/data/heroes.json (${heroes.length} heroes, ${(Buffer.byteLength(heroesJson) / 1024).toFixed(0)} KB) ` +
-      `and src/data/items.json (${items.length} items, ${(Buffer.byteLength(itemsJson) / 1024).toFixed(0)} KB).`,
+    `\nOK: wrote src/data/heroes.json (${heroes.length} heroes, ${kb(heroesJson)} KB), ` +
+      `src/data/items.json (${items.length} items, ${kb(itemsJson)} KB) ` +
+      `and public/data/quotes.json (${[...quotesById.values()].reduce((n, qs) => n + qs.length, 0)} quotes, ${kb(quotesJson)} KB, version ${quotesVersion}).`,
   )
 }
 

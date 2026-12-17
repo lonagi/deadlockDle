@@ -7,11 +7,11 @@
 //   node scripts/fetch-api.mjs --no-images  # only rebuild data/raw/api-*.json
 //
 // Output:
-//   data/raw/api-heroes.json   (44 playable heroes + their 4 abilities)
+//   data/raw/api-heroes.json   (44 playable heroes + their 4 abilities, plus alternate-form abilities as slot 5+)
 //   data/raw/api-items.json    (shopable upgrades)
 //   data/raw/image-sources.json (local image path -> upstream URL it was downloaded from)
 //   public/img/heroes/<slug>/{icon,card,critical,gloat,vertical,minimap,background}.webp + name.svg
-//   public/img/abilities/<heroSlug>/<slot>.webp
+//   public/img/abilities/<heroSlug>/<slot>.webp   (slot 1-4, alternate forms 5+)
 //   public/img/items/<slug>.webp  and  public/img/items/shop/<slug>.webp
 //
 // Image files are keyed by path (abilities by slot, heroes/items by slug), so an existing file is
@@ -35,6 +35,10 @@ const SOURCES_FILE = path.join(RAW_DIR, 'image-sources.json');
 const API = 'https://api.deadlock-api.com/v1/assets';
 const USER_AGENT = 'deadlockDle-data-fetcher/0.1';
 const LANGS = { ru: 'russian', en: 'english' };
+/** Name of the form a hero's alternate-form abilities belong to (the API has no such label). */
+const FORM_LABELS = {
+  hero_werewolf: { ru: 'Облик оборотня', en: 'Werewolf form' }, // Silver, after Lycan Curse
+};
 
 const args = new Set(process.argv.slice(2));
 const FORCE = args.has('--force');
@@ -333,12 +337,8 @@ async function main() {
     };
     for (const k of Object.keys(stats)) if (stats[k] == null) delete stats[k];
 
-    // abilities: signature1..4 (4 = ultimate)
-    const abilities = [1, 2, 3, 4].map((slot) => {
-      const cls = en.items?.[`signature${slot}`];
-      const aEn = itemEnByClass.get(cls);
-      const aRu = itemRuByClass.get(cls) || itemRuById.get(aEn?.id);
-      if (!aEn) return { slot, className: cls ?? null, missing: true };
+    // abilities: signature1..4 (4 = ultimate), then alternate-form abilities (slot 5+)
+    const buildAbility = (slot, aEn, aRu) => {
       const placeholderFor = (heroName, props) => (key) => {
         if (key === 'hero_name') return heroName;
         const p = props?.[key];
@@ -371,7 +371,33 @@ async function main() {
         cooldown: cd && cd > 0 ? cd : null,
         icon: queueImage(pickImage(aEn, 'image'), `img/abilities/${slug}/${slot}`),
       };
+    };
+    const abilities = [1, 2, 3, 4].map((slot) => {
+      const cls = en.items?.[`signature${slot}`];
+      const aEn = itemEnByClass.get(cls);
+      const aRu = itemRuByClass.get(cls) || itemRuById.get(aEn?.id);
+      if (!aEn) return { slot, className: cls ?? null, missing: true };
+      return buildAbility(slot, aEn, aRu);
     });
+    // Alternate-form abilities: sub-abilities that replace a signature while the hero is transformed
+    // (dependent_abilities flagged DisplayAsSubAbility, e.g. Silver's werewolf form). Recasts/triggers
+    // (no flag, mostly unnamed) are not separate abilities and are skipped. Slots 5+ in parent-slot order.
+    let altSlot = 5;
+    const seenAlt = new Set();
+    for (const parent of abilities.filter((a) => !a.missing)) {
+      const deps = itemEnByClass.get(parent.className)?.dependent_abilities || {};
+      for (const [cls, dep] of Object.entries(deps)) {
+        const flags = Array.isArray(dep?.flags) ? dep.flags : [];
+        const aEn = itemEnByClass.get(cls);
+        if (!flags.includes('DisplayAsSubAbility') || !aEn || seenAlt.has(cls)) continue;
+        if (!aEn.name || aEn.name === aEn.class_name || !pickImage(aEn, 'image')) continue;
+        seenAlt.add(cls);
+        const aRu = itemRuByClass.get(cls) || itemRuById.get(aEn.id);
+        const form = FORM_LABELS[en.class_name] ?? null;
+        if (!form) console.warn(`  ${en.name}: alternate-form ability ${aEn.name} has no form label (add ${en.class_name} to FORM_LABELS)`);
+        abilities.push({ ...buildAbility(altSlot++, aEn, aRu), alt: true, altOf: parent.slot, form });
+      }
+    }
 
     const img = en.images || {};
     const images = {
@@ -535,7 +561,7 @@ async function main() {
   const heroesOut = {
     generatedAt,
     source: { name: 'Deadlock API (deadlock-api.com)', urls: [urls.heroes.ru, urls.heroes.en, urls.items.ru, urls.items.en] },
-    notes: 'Playable heroes = player_selectable && !disabled. Image paths are relative to the site base (public/). stats.* weapon values come from the primary weapon item weapon_info; *M fields are metres.',
+    notes: 'Playable heroes = player_selectable && !disabled. Image paths are relative to the site base (public/). stats.* weapon values come from the primary weapon item weapon_info; *M fields are metres. abilities: slots 1-4 = signature1..4 (4 = ultimate); slot 5+ = alternate-form abilities (alt: true, altOf = the slot they replace, form = FORM_LABELS).',
     count: heroes.length,
     heroes,
   };

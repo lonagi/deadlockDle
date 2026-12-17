@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:42:06.733Z",
+  "generatedAt": "2026-12-17T02:39:15.151Z",
   "source": {
     "name": "Deadlock API (deadlock-api.com)",
     "urls": [
@@ -9,7 +9,7 @@
       "https://api.deadlock-api.com/v1/assets/items?language=english"
     ]
   },
-  "notes": "Playable heroes = player_selectable && !disabled. Image paths are relative to the site base (public/). stats.* weapon values come from the primary weapon item weapon_info; *M fields are metres.",
+  "notes": "Playable heroes = player_selectable && !disabled. Image paths are relative to the site base (public/). stats.* weapon values come from the primary weapon item weapon_info; *M fields are metres. abilities: slots 1-4 = signature1..4 (4 = ultimate); slot 5+ = alternate-form abilities (alt: true, altOf = the slot they replace, form = FORM_LABELS).",
   "count": 44,
   "heroes": [
     {
@@ -6120,6 +6120,84 @@
           },
           "cooldown": 60,
           "icon": "img/abilities/silver/4.webp"
+        },
+        {
+          "slot": 5,
+          "id": 2565763509,
+          "className": "ability_werewolf_frenzy",
+          "name": {
+            "ru": "Зубами в горло",
+            "en": "Go For The Throat"
+          },
+          "abilityType": "signature",
+          "description": {
+            "ru": "Сильвер наносит урон ближнего боя всем врагам перед собой, получая лечение от части нанесённого урона. Чем меньше здоровья у врагов, тем выше урон.",
+            "en": "Deal melee damage to all enemies in front of you, receiving a heal for a portion of the damage dealt. The damage is increased the lower health they have."
+          },
+          "quip": {
+            "ru": null,
+            "en": null
+          },
+          "cooldown": 6.5,
+          "icon": "img/abilities/silver/5.webp",
+          "alt": true,
+          "altOf": 1,
+          "form": {
+            "ru": "Облик оборотня",
+            "en": "Werewolf form"
+          }
+        },
+        {
+          "slot": 6,
+          "id": 4009459244,
+          "className": "ability_werewolf_maulingleap",
+          "name": {
+            "ru": "Калечащий прыжок",
+            "en": "Mauling Leap"
+          },
+          "abilityType": "signature",
+          "description": {
+            "ru": "Сильвер прыгает вперёд, нанося первому задетому врагу урон ближнего боя и снижая его сопротивляемость пулям. После этого цель постепенно получает спиритический урон.",
+            "en": "Leap forward, mauling the first enemy hit for melee damage. They suffer from reduced bullet resist and take spirit damage over time."
+          },
+          "quip": {
+            "ru": null,
+            "en": null
+          },
+          "cooldown": 16,
+          "icon": "img/abilities/silver/6.webp",
+          "alt": true,
+          "altOf": 2,
+          "form": {
+            "ru": "Облик оборотня",
+            "en": "Werewolf form"
+          }
+        },
+        {
+          "slot": 7,
+          "id": 3117047651,
+          "className": "ability_werewolf_cripplingslash",
+          "name": {
+            "ru": "Удар хвостом",
+            "en": "Tail Whack"
+          },
+          "abilityType": "signature",
+          "description": {
+            "ru": "Сильвер бьёт врагов вокруг себя, нанося им спиритический урон. На цели накладывается обезоруживание и кратковременное замедление.",
+            "en": "Smash enemies around you, dealing spirit damage. They suffer from disarm and a brief slow."
+          },
+          "quip": {
+            "ru": null,
+            "en": null
+          },
+          "cooldown": 18,
+          "icon": "img/abilities/silver/7.webp",
+          "alt": true,
+          "altOf": 3,
+          "form": {
+            "ru": "Облик оборотня",
+            "en": "Werewolf form"
+          }
         }
       ],
       "images": {

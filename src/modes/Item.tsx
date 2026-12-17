@@ -4,7 +4,7 @@ import { items as ALL_ITEMS } from '../data'
 import type { Item as ShopItem, ItemCategory } from '../data/types'
 import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerItem, getItem, variant } from '../lib/schedule'
+import { answerItem, getItem, variant, puzzleSeed, type PuzzleSeed } from '../lib/schedule'
 import { itemCandidates } from '../lib/candidates'
 import { asset } from '../lib/assets'
 import { useBlobUrl } from '../lib/useBlobUrl'
@@ -108,11 +108,11 @@ function localizeStat(text: string, lang: Lang): string {
 // Clue: a zoomed-in crop of the answer's shop art
 // ---------------------------------------------------------------------------
 
-function focusCandidates(day: number): Focus[] {
+function focusCandidates(seed: PuzzleSeed): Focus[] {
   return Array.from({ length: FOCUS_CANDIDATES }, (_, i) => ({
     // At ×5 the visible window spans 20–80 % of the tile: the drawing, not the frame edge.
-    x: 25 + variant('item', day, `focus-x-${i}`, 51), // 25..75 %
-    y: 25 + variant('item', day, `focus-y-${i}`, 51), // 25..75 %
+    x: 25 + variant('item', seed, `focus-x-${i}`, 51), // 25..75 %
+    y: 25 + variant('item', seed, `focus-y-${i}`, 51), // 25..75 %
   }))
 }
 
@@ -219,10 +219,11 @@ function useClue(url: string | null, candidates: Focus[]): Clue | null {
   return url && clue && clue.url === url ? clue : null
 }
 
-export default function Item({ day }: ModeProps) {
+export default function Item({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerItem(day)
-  const game = useDailyGame('item', day, answer.id)
+  const answer = answerItem(day, round)
+  const game = useDailyGame('item', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   // Only the row added in this session flips in; rows restored from storage render static.
   const [freshId, setFreshId] = useState<number | null>(null)
   const [missTick, setMissTick] = useState(0)
@@ -248,7 +249,7 @@ export default function Item({ day }: ModeProps) {
   const colorIn = ITEM_COLOR_AT - wrong
 
   const artPath = itemArt(answer)
-  const focusList = useMemo(() => focusCandidates(day), [day])
+  const focusList = useMemo(() => focusCandidates(seed), [seed])
   const clueUrl = useBlobUrl(asset(artPath))
   const clue = useClue(clueUrl, focusList)
 
@@ -280,12 +281,21 @@ export default function Item({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="item"
       day={day}
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Угадай сегодняшний предмет из магазина!' : "Guess today's shop item!"}</h1>
+          <h1 className="dd-h3">
+            {round > 0
+              ? lang === 'ru'
+                ? 'Угадай предмет из магазина!'
+                : 'Guess the shop item!'
+              : lang === 'ru'
+                ? 'Угадай сегодняшний предмет из магазина!'
+                : "Guess today's shop item!"}
+          </h1>
           <p className="dd-muted">
             {lang === 'ru'
               ? 'Это кусочек картинки предмета. Каждая ошибка отдаляет её.'
@@ -348,6 +358,7 @@ export default function Item({ day }: ModeProps) {
       {game.solved && (
         <div className="dd-item-mode-win">
           <WinPanel
+            round={round}
             mode="item"
             day={day}
             tries={game.guesses.length}

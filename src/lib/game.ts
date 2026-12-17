@@ -17,8 +17,8 @@ export interface GameState {
 
 const freshState = (answerId: number): GameState => ({ answerId, guesses: [], solved: false, extra: {} })
 
-export function loadGame(mode: ModeId, day: number, answerId: number): GameState {
-  const stored = readJSON<GameState | null>(keys.game(mode, day), null)
+export function loadGame(mode: ModeId, day: number, answerId: number, round = 0): GameState {
+  const stored = readJSON<GameState | null>(keys.game(mode, day, round), null)
   if (!stored || stored.answerId !== answerId || !Array.isArray(stored.guesses)) return freshState(answerId)
   return { ...freshState(answerId), ...stored, extra: stored.extra ?? {} }
 }
@@ -58,6 +58,71 @@ export function isSolved(mode: ModeId, day: number): boolean {
   return stored?.solved === true && stored.answerId === scheduledAnswerId(mode, day)
 }
 
+// ---- rounds: unlimited extra puzzles per day ----
+const ROUND_EVENT = 'ddle:round'
+
+/** In-memory copy, so "Another puzzle" still works when localStorage is blocked or full. */
+const memRound = new Map<string, number>()
+/** Session-only "show this round" override (e.g. going back to the daily puzzle to share it). */
+const viewOverride = new Map<string, number>()
+
+/** The furthest round the player has reached today in `mode`. */
+export function latestRound(mode: ModeId, day: number): number {
+  const r = readJSON<number>(keys.round(mode, day), 0)
+  const stored = Number.isInteger(r) && r > 0 ? r : 0
+  return Math.max(stored, memRound.get(keys.round(mode, day)) ?? 0)
+}
+
+/** The round currently shown in `mode` (0 = the daily puzzle). */
+export function getRound(mode: ModeId, day: number): number {
+  return viewOverride.get(keys.round(mode, day)) ?? latestRound(mode, day)
+}
+
+function emitRound() {
+  window.dispatchEvent(new Event(ROUND_EVENT))
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+/**
+ * Goes to the next puzzle of the day: the round after the one just finished, or back to the
+ * furthest round reached when the player was revisiting an earlier one (e.g. the daily puzzle).
+ */
+export function startNextRound(mode: ModeId, day: number, fromRound = getRound(mode, day)): void {
+  const key = keys.round(mode, day)
+  const next = Math.max(latestRound(mode, day), fromRound + 1)
+  viewOverride.delete(key)
+  memRound.set(key, next)
+  writeJSON(key, next)
+  emitRound()
+}
+
+/** Shows an earlier round of today (only the daily puzzle is offered in the UI). */
+export function viewRound(mode: ModeId, day: number, round: number): void {
+  viewOverride.set(keys.round(mode, day), round)
+  emitRound()
+}
+
+function subscribeRound(cb: () => void) {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key.includes(':round:')) cb()
+  }
+  window.addEventListener(ROUND_EVENT, cb)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(ROUND_EVENT, cb)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+/** The round the player is on in `mode` today (0 = the daily puzzle). */
+export function useRound(mode: ModeId | undefined, day: number): number {
+  return useSyncExternalStore(
+    subscribeRound,
+    () => (mode ? getRound(mode, day) : 0),
+    () => 0,
+  )
+}
+
 /** Current puzzle index; re-renders automatically at the daily reset (also after sleep/background). */
 export function useToday(): number {
   const [day, setDay] = useState(() => dayIndex())
@@ -94,16 +159,16 @@ export interface DailyGame {
   setExtra: (patch: Record<string, unknown>) => void
 }
 
-export function useDailyGame(mode: ModeId, day: number, answerId: number): DailyGame {
-  const [state, setState] = useState<GameState>(() => loadGame(mode, day, answerId))
+export function useDailyGame(mode: ModeId, day: number, answerId: number, round = 0): DailyGame {
+  const [state, setState] = useState<GameState>(() => loadGame(mode, day, answerId, round))
   const [stats, setStats] = useState<ModeStats>(() => getStats(mode))
 
-  // Reload when the day/answer changes (midnight rollover or navigation between modes).
-  const currentKey = `${mode}:${day}:${answerId}`
+  // Reload when the day/round/answer changes (midnight rollover or navigation between modes).
+  const currentKey = `${mode}:${day}:${round}:${answerId}`
   const [loadedFor, setLoadedFor] = useState(currentKey)
   if (loadedFor !== currentKey) {
     setLoadedFor(currentKey)
-    setState(loadGame(mode, day, answerId))
+    setState(loadGame(mode, day, answerId, round))
     setStats(getStats(mode))
   }
 
@@ -118,17 +183,17 @@ export function useDailyGame(mode: ModeId, day: number, answerId: number): Daily
     (next: GameState) => {
       stateRef.current = next
       setState(next)
-      writeJSON(keys.game(mode, day), next)
+      writeJSON(keys.game(mode, day, round), next)
     },
-    [mode, day],
+    [mode, day, round],
   )
 
   // Another tab played the same puzzle: adopt its (newer) state.
   useEffect(() => {
-    const key = `ddle:v1:${keys.game(mode, day)}`
+    const key = `ddle:v1:${keys.game(mode, day, round)}`
     const onStorage = (e: StorageEvent) => {
       if (e.key !== key) return
-      const other = loadGame(mode, day, answerId)
+      const other = loadGame(mode, day, answerId, round)
       const mine = stateRef.current
       if (other.solved !== mine.solved || other.guesses.length > mine.guesses.length) {
         stateRef.current = other
@@ -138,7 +203,7 @@ export function useDailyGame(mode: ModeId, day: number, answerId: number): Daily
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [mode, day, answerId])
+  }, [mode, day, answerId, round])
 
   const addGuess = useCallback(
     (id: number) => {

@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Hero } from '../data/types'
 import { triesAfter, useI18n, type Lang, type Localized } from '../lib/i18n'
 import { useDailyGame } from '../lib/game'
-import { answerHero, getHero, variant } from '../lib/schedule'
+import { answerHero, getHero, variant, puzzleSeed } from '../lib/schedule'
 import { usableQuotes } from '../lib/pools'
+import { useHeroQuotes } from '../lib/quotes'
 import { heroCandidates } from '../lib/candidates'
 import { asset, heroRgb } from '../lib/assets'
-import { compareDate, compareExact, compareNumber, compareSet, type Verdict } from '../lib/compare'
-import { GENDER_LABEL, HERO_TYPE_LABEL, formatMonthYear, speciesLabel } from '../lib/labels'
+import { compareDamage, compareExact, compareNumber, compareSet, type Verdict } from '../lib/compare'
+import { ABILITY_TAG_LABEL, DAMAGE_LABEL, GENDER_LABEL, ULTIMATE_LABEL, speciesLabel } from '../lib/labels'
 import { MARK_EMOJI } from '../lib/share'
 import { useBlobUrl } from '../lib/useBlobUrl'
 import { pickFocus, type Focus } from '../lib/artFocus'
@@ -19,6 +20,10 @@ import type { ModeProps } from './registry'
 
 interface Column {
   key: string
+  /** Wider column (the ability tags). */
+  wide?: boolean
+  /** Custom tile content (e.g. tags with the shared ones highlighted). */
+  render?: (guess: Hero, answer: Hero, lang: Lang) => ReactNode
   title: Localized
   verdict: (guess: Hero, answer: Hero) => Verdict
   text: (h: Hero, lang: Lang) => string
@@ -35,12 +40,6 @@ const CLASSIC_COLUMNS: Column[] = [
     text: (h, lang) => GENDER_LABEL[h.gender]?.[lang] ?? h.gender,
   },
   {
-    key: 'type',
-    title: { ru: 'Тип', en: 'Type' },
-    verdict: (g, a) => compareExact(g.heroType, a.heroType),
-    text: (h, lang) => HERO_TYPE_LABEL[h.heroType]?.[lang] ?? h.heroType,
-  },
-  {
     key: 'species',
     title: { ru: 'Раса', en: 'Species' },
     verdict: (g, a) => compareSet(speciesOf(g), speciesOf(a)),
@@ -53,22 +52,42 @@ const CLASSIC_COLUMNS: Column[] = [
     text: (h, lang) => (h.weapon ? h.weapon[lang] || h.weapon.en : lang === 'ru' ? 'Особое' : 'Special'),
   },
   {
-    key: 'complexity',
-    title: { ru: 'Сложность', en: 'Complexity' },
-    verdict: (g, a) => compareNumber(g.complexity, a.complexity),
-    text: (h) => '★'.repeat(h.complexity),
+    key: 'damage',
+    title: { ru: 'Урон', en: 'Damage' },
+    verdict: (g, a) => compareDamage(g.damage, a.damage),
+    text: (h, lang) => (h.damage ? DAMAGE_LABEL[h.damage][lang] : '?'),
   },
   {
-    key: 'health',
-    title: { ru: 'Здоровье', en: 'Health' },
-    verdict: (g, a) => compareNumber(g.stats.maxHealth, a.stats.maxHealth),
-    text: (h) => String(h.stats.maxHealth ?? '?'),
+    key: 'abilities',
+    title: { ru: 'Умения', en: 'Abilities' },
+    verdict: (g, a) => compareSet(g.abilityTags ?? [], a.abilityTags ?? []),
+    text: (h, lang) => (h.abilityTags?.length ? h.abilityTags.map((t) => ABILITY_TAG_LABEL[t][lang]).join(' · ') : '?'),
+    // Shared tags are bright, the rest dimmed, so a partial (orange) tile says WHICH tags match.
+    render: (g, a, lang) =>
+      g.abilityTags?.length ? (
+        <span className="dd-tags">
+          {g.abilityTags.map((tag) => (
+            <span key={tag} className={a.abilityTags?.includes(tag) ? 'dd-tag is-hit' : 'dd-tag'}>
+              {ABILITY_TAG_LABEL[tag][lang]}
+            </span>
+          ))}
+        </span>
+      ) : (
+        '?'
+      ),
+    wide: true,
   },
   {
-    key: 'release',
-    title: { ru: 'Дата выхода', en: 'Release' },
-    verdict: (g, a) => compareDate(g.releaseDate, a.releaseDate),
-    text: (h, lang) => formatMonthYear(h.releaseDate, lang),
+    key: 'ultimate',
+    title: { ru: 'Ульта', en: 'Ultimate' },
+    verdict: (g, a) => compareExact(g.ultimateType ?? '?', a.ultimateType ?? '?'),
+    text: (h, lang) => (h.ultimateType ? ULTIMATE_LABEL[h.ultimateType][lang] : '?'),
+  },
+  {
+    key: 'clip',
+    title: { ru: 'Обойма', en: 'Clip' },
+    verdict: (g, a) => compareNumber(g.stats.clipSize, a.stats.clipSize),
+    text: (h) => String(h.stats.clipSize ?? '?'),
   },
 ]
 
@@ -98,10 +117,11 @@ function useArtFocus(url: string | null, candidates: Focus[]): Focus | null {
   return url && found && found.url === url ? found.focus : null
 }
 
-export default function Classic({ day }: ModeProps) {
+export default function Classic({ day, round }: ModeProps) {
   const { t, L, lang } = useI18n()
-  const answer = answerHero('classic', day)
-  const game = useDailyGame('classic', day, answer.id)
+  const answer = answerHero('classic', day, round)
+  const game = useDailyGame('classic', day, answer.id, round)
+  const seed = puzzleSeed(day, round)
   const candidates = useMemo(() => heroCandidates(lang), [lang])
   const [hint, setHint] = useState<null | 'quote' | 'ability' | 'art'>(null)
   /** Id of the guess made in this session, so only that row plays the flip animation. */
@@ -110,21 +130,27 @@ export default function Classic({ day }: ModeProps) {
   const guessed = game.guesses.map((id) => getHero(id)).filter((h): h is Hero => !!h)
   const yesterday = day > 0 ? answerHero('classic', day - 1) : undefined
 
-  const quotes = usableQuotes(answer)
-  const quote = quotes.length ? quotes[variant('classic', day, 'quote', quotes.length)] : undefined
-  const ability = answer.abilities.length ? answer.abilities[variant('classic', day, 'ability', answer.abilities.length)] : undefined
+  // Voice lines are loaded only when the quote clue is opened (they live in a separate file).
+  const heroQuotes = useHeroQuotes(answer.id, hint === 'quote')
+  const quotes = heroQuotes.quotes ? usableQuotes(heroQuotes.quotes) : []
+  const quote = quotes.length ? quotes[variant('classic', seed, 'quote', quotes.length)] : undefined
+  // Main abilities only (alternate-form abilities like Silver's werewolf kit are not clues here).
+  const mainAbilities = answer.abilities.filter((a) => !a.alt)
+  const ability = mainAbilities.length ? mainAbilities[variant('classic', seed, 'ability', mainAbilities.length)] : undefined
   const artSrc = answer.images.card || answer.images.critical || answer.images.gloat
   // Clue images go through blob: URLs so the hero slug in the file path never reaches the DOM.
   // Loaded only once the clue is opened, so the network log doesn't show the hero before that.
   const abilityUrl = useBlobUrl(ability && hint === 'ability' ? asset(ability.icon) : null)
   const artUrl = useBlobUrl(artSrc && hint === 'art' ? asset(artSrc) : null)
+  // String key: same variant() input as the number for the daily puzzle, stable for memoization.
+  const seedKey = String(seed)
   const artCandidates = useMemo(
     () =>
       Array.from({ length: 10 }, (_, k) => ({
-        x: 25 + variant('classic', day, `art-x-${k}`, 51),
-        y: 15 + variant('classic', day, `art-y-${k}`, 41),
+        x: 25 + variant('classic', seedKey, `art-x-${k}`, 51),
+        y: 15 + variant('classic', seedKey, `art-y-${k}`, 41),
       })),
-    [day],
+    [seedKey],
   )
   const artFocus = useArtFocus(artUrl, artCandidates)
 
@@ -136,7 +162,7 @@ export default function Classic({ day }: ModeProps) {
   const shareRows = guessed.map((g) => CLASSIC_COLUMNS.map((c) => MARK_EMOJI[c.verdict(g, answer).mark]).join(''))
 
   const hints = [
-    { key: 'quote' as const, at: HINT_AT.quote, Icon: IconQuote, label: { ru: 'Цитата', en: 'Quote' }, available: !!quote },
+    { key: 'quote' as const, at: HINT_AT.quote, Icon: IconQuote, label: { ru: 'Цитата', en: 'Quote' }, available: answer.quoteCount > 0 },
     { key: 'ability' as const, at: HINT_AT.ability, Icon: IconAbility, label: { ru: 'Умение', en: 'Ability' }, available: !!ability },
     { key: 'art' as const, at: HINT_AT.art, Icon: IconSplash, label: { ru: 'Арт', en: 'Art' }, available: !!artSrc },
   ].filter((h) => h.available)
@@ -145,12 +171,21 @@ export default function Classic({ day }: ModeProps) {
 
   return (
     <ModeShell
+      round={round}
       mode="classic"
       day={day}
       stats={game.stats}
       prompt={
         <>
-          <h1 className="dd-h3">{lang === 'ru' ? 'Угадай сегодняшнего героя Deadlock!' : "Guess today's Deadlock hero!"}</h1>
+          <h1 className="dd-h3">
+            {round > 0
+              ? lang === 'ru'
+                ? 'Угадай героя Deadlock!'
+                : 'Guess the Deadlock hero!'
+              : lang === 'ru'
+                ? 'Угадай сегодняшнего героя Deadlock!'
+                : "Guess today's Deadlock hero!"}
+          </h1>
           {game.guesses.length === 0 && (
             <p className="dd-muted">{lang === 'ru' ? 'Введите любого героя, чтобы начать.' : 'Type any hero to begin.'}</p>
           )}
@@ -176,6 +211,11 @@ export default function Classic({ day }: ModeProps) {
                   </button>
                 )
               })}
+            </div>
+          )}
+          {hint === 'quote' && !quote && (
+            <div className="dd-hint-reveal">
+              <p className="dd-muted">{heroQuotes.error ? (lang === 'ru' ? 'Не удалось загрузить цитату' : 'Could not load the quote') : lang === 'ru' ? 'Загрузка…' : 'Loading…'}</p>
             </div>
           )}
           {hint === 'quote' && quote && (
@@ -217,6 +257,7 @@ export default function Classic({ day }: ModeProps) {
 
       {game.solved && (
         <WinPanel
+          round={round}
           mode="classic"
           day={day}
           tries={game.guesses.length}
@@ -230,7 +271,7 @@ export default function Classic({ day }: ModeProps) {
       )}
 
       {guessed.length > 0 && (
-        <div className="dd-board" style={{ '--dd-cols': CLASSIC_COLUMNS.length + 1 } as CSSProperties} role="table" aria-label={t('guesses')}>
+        <div className="dd-board dd-board--classic" style={{ '--dd-cols': CLASSIC_COLUMNS.length + 1 } as CSSProperties} role="table" aria-label={t('guesses')}>
           <div className="dd-board__head" role="row">
             <span role="columnheader">{lang === 'ru' ? 'Герой' : 'Hero'}</span>
             {CLASSIC_COLUMNS.map((c) => (
@@ -258,10 +299,10 @@ export default function Classic({ day }: ModeProps) {
                     <div
                       key={c.key}
                       role="cell"
-                      className={`dd-tile dd-tile--${v.mark}${v.arrow ? ` dd-tile--${v.arrow}` : ''}${animate ? ' is-revealing' : ''}`}
+                      className={`dd-tile dd-tile--${v.mark}${v.arrow ? ` dd-tile--${v.arrow}` : ''}${c.wide ? ' dd-tile--wide' : ''}${animate ? ' is-revealing' : ''}`}
                       style={{ '--i': i + 1 } as CSSProperties}
                     >
-                      <span>{c.text(g, lang)}</span>
+                      <span>{c.render ? c.render(g, answer, lang) : c.text(g, lang)}</span>
                     </div>
                   )
                 })}
@@ -293,11 +334,11 @@ function Legend({ lang }: { lang: Lang }) {
       </span>
       <span className="dd-legend__item">
         <span className="dd-arrow-up" />
-        {lang === 'ru' ? 'Больше / позже' : 'Higher / later'}
+        {lang === 'ru' ? 'Больше' : 'More'}
       </span>
       <span className="dd-legend__item">
         <span className="dd-arrow-down" />
-        {lang === 'ru' ? 'Меньше / раньше' : 'Lower / earlier'}
+        {lang === 'ru' ? 'Меньше' : 'Fewer'}
       </span>
     </div>
   )
@@ -307,49 +348,29 @@ function ClassicHelp({ lang }: { lang: Lang }) {
   if (lang === 'en') {
     return (
       <>
-        <p>Guess today's hero from Valve's Deadlock. A new hero every day at midnight Moscow time (UTC+3).</p>
-        <p>Type any hero — the tiles show how close each property is to the answer:</p>
+        <p>Guess the Deadlock hero. Type any hero — each tile shows how close that property is to the answer.</p>
         <ul>
-          <li><b className="dd-c-correct">Green</b> — exact match.</li>
-          <li><b className="dd-c-partial">Orange</b> — partial match (shares a species, or released the same year).</li>
-          <li><b className="dd-c-wrong">Red</b> — no match. ⬆️⬇️ arrows show whether the answer is higher/later or lower/earlier.</li>
+          <li><b className="dd-c-correct">Green</b> — exact match. <b className="dd-c-partial">Orange</b> — partial (some tags or a species in common; "Hybrid" damage vs bullets/spirit). <b className="dd-c-wrong">Red</b> — no match; arrows on Clip show if the answer has more or fewer bullets.</li>
+          <li><b>Gender</b>, <b>Species</b> (wiki lore), <b>Weapon</b> (the weapon style tag from the hero menu).</li>
+          <li><b>Damage</b> — where the hero's damage really comes from, measured from what players buy: Bullets, Spirit or Hybrid.</li>
+          <li><b>Abilities</b> — what the 4 abilities do: Mobility, Control (stuns, slows, pulls), Heal, Shield, Stealth, Summon, Zone, Buff, Burst.</li>
+          <li><b>Ultimate</b> — what the ultimate does. <b>Clip</b> — base magazine size.</li>
         </ul>
-        <h3>Columns</h3>
-        <ul>
-          <li><b>Gender</b> — male, female or other.</li>
-          <li><b>Type</b> — the in-game hero category: Mystic, Marksman, Brawler, Support, Assassin.</li>
-          <li><b>Species</b> — from the Deadlock Wiki lore (Human, Undead, Ixian, Vampire…). Several values possible.</li>
-          <li><b>Weapon</b> — the weapon style tag shown in the hero menu (Pistol, Spreadshot, Burst Fire…).</li>
-          <li><b>Complexity</b> — the 1–4 star difficulty rating from the hero menu.</li>
-          <li><b>Health</b> — base max health at level 1.</li>
-          <li><b>Release</b> — when the hero became playable.</li>
-        </ul>
-        <h3>Clues</h3>
-        <p>After {HINT_AT.quote}, {HINT_AT.ability} and {HINT_AT.art} guesses you unlock a voice line, an ability icon and a fragment of the hero's art.</p>
+        <p>A voice line, an ability icon and a piece of art unlock after {HINT_AT.quote}, {HINT_AT.ability} and {HINT_AT.art} guesses. After a win you can keep playing with “Another puzzle”.</p>
       </>
     )
   }
   return (
     <>
-      <p>Угадай сегодняшнего героя из Deadlock от Valve. Новый герой — каждый день в полночь по Москве (UTC+3).</p>
-      <p>Введи любого героя — плитки покажут, насколько каждое свойство близко к ответу:</p>
+      <p>Угадай героя Deadlock. Введи любого героя — плитки покажут, насколько каждое свойство близко к ответу.</p>
       <ul>
-        <li><b className="dd-c-correct">Зелёный</b> — точное совпадение.</li>
-        <li><b className="dd-c-partial">Оранжевый</b> — частичное совпадение (общая раса или выход в тот же год).</li>
-        <li><b className="dd-c-wrong">Красный</b> — не совпадает. Стрелки ⬆️⬇️ показывают, больше/позже или меньше/раньше ответ.</li>
+        <li><b className="dd-c-correct">Зелёный</b> — точно. <b className="dd-c-partial">Оранжевый</b> — частично (есть общие теги или раса; «Гибрид» против пуль/духовного урона). <b className="dd-c-wrong">Красный</b> — мимо; стрелки у «Обоймы» — больше или меньше патронов у ответа.</li>
+        <li><b>Пол</b>, <b>Раса</b> (по лору вики), <b>Оружие</b> (тег стиля оружия из меню героя).</li>
+        <li><b>Урон</b> — откуда на самом деле идёт урон героя, по реальным сборкам игроков: Пули, Духовный или Гибрид.</li>
+        <li><b>Умения</b> — что делают 4 умения: Рывок, Контроль (оглушения, замедления, притягивания), Лечение, Защита, Невидимость, Призыв, Зона, Усиление, Добивание.</li>
+        <li><b>Ульта</b> — что делает ультимейт. <b>Обойма</b> — базовый размер магазина.</li>
       </ul>
-      <h3>Колонки</h3>
-      <ul>
-        <li><b>Пол</b> — мужчина, женщина или другое.</li>
-        <li><b>Тип</b> — категория героя в игре: Мистик, Стрелок, Боец, Поддержка, Убийца.</li>
-        <li><b>Раса</b> — по лору из Deadlock Wiki (Человек, Нежить, Иксиец, Вампир…). Может быть несколько.</li>
-        <li><b>Оружие</b> — тег стиля оружия из меню героя (Пистолет, Огонь вразброс, Огонь очередями…).</li>
-        <li><b>Сложность</b> — рейтинг сложности героя от 1 до 4 звёзд.</li>
-        <li><b>Здоровье</b> — базовый запас здоровья на 1 уровне.</li>
-        <li><b>Дата выхода</b> — когда герой стал доступен для игры.</li>
-      </ul>
-      <h3>Подсказки</h3>
-      <p>После {HINT_AT.quote}, {HINT_AT.ability} и {HINT_AT.art} попыток открываются реплика героя, иконка умения и фрагмент арта.</p>
+      <p>Реплика, иконка умения и фрагмент арта открываются после {HINT_AT.quote}, {HINT_AT.ability} и {HINT_AT.art} попыток. После победы можно играть дальше — кнопка «Ещё загадка».</p>
     </>
   )
 }

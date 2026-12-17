@@ -38,7 +38,10 @@ export function removeKey(key: string): void {
 }
 
 export const keys = {
-  game: (mode: string, day: number) => `game:${mode}:${day}`,
+  /** Game state of one puzzle: round 0 keeps the original key (the daily puzzle). */
+  game: (mode: string, day: number, round = 0) => (round > 0 ? `game:${mode}:${day}:r${round}` : `game:${mode}:${day}`),
+  /** Which round of the day the player is on in a mode. */
+  round: (mode: string, day: number) => `round:${mode}:${day}`,
   stats: (mode: string) => `stats:${mode}`,
   settings: () => 'settings',
   seenHelp: (mode: string) => `help:${mode}`,

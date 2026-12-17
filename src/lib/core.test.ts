@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayIndex, dateForIndex, EPOCH_DATE, formatCountdown, msUntilReset, RESET_UTC_OFFSET_MIN } from './daily'
 import { applyWin, displayStreak, emptyStats } from './stats'
-import { compareDate, compareNumber, compareSet } from './compare'
+import { compareDamage, compareDate, compareNumber, compareSet } from './compare'
 import { findExact, normalize, searchEntries } from './text'
 import { hashString, mulberry32, pickIndex, seededShuffle } from './rng'
 import { pluralRu, triesAfter } from './i18n'
@@ -64,7 +64,9 @@ describe('stats & streaks', () => {
     s = applyWin(s, 10, 3)
     s = applyWin(s, 11, 1)
     expect(s.currentStreak).toBe(2)
-    expect(applyWin(s, 11, 5)).toBe(s) // idempotent for the same day
+    const extra = applyWin(s, 11, 5) // an extra round the same day: counts as a win, streak unchanged
+    expect(extra.currentStreak).toBe(2)
+    expect(extra.wins).toBe(3)
     s = applyWin(s, 13, 12)
     expect(s.currentStreak).toBe(1)
     expect(s.maxStreak).toBe(2)
@@ -91,6 +93,12 @@ describe('compare', () => {
     expect(compareSet(['Undead', 'Vampire'], ['Undead'])).toEqual({ mark: 'partial', arrow: null })
     expect(compareSet(['Human'], ['Human'])).toEqual({ mark: 'correct', arrow: null })
     expect(compareSet(['Human'], ['Ixian'])).toEqual({ mark: 'wrong', arrow: null })
+  })
+  it('damage: hybrid is a partial match for bullets or spirit', () => {
+    expect(compareDamage('hybrid', 'bullet')).toEqual({ mark: 'partial', arrow: null })
+    expect(compareDamage('spirit', 'hybrid')).toEqual({ mark: 'partial', arrow: null })
+    expect(compareDamage('bullet', 'spirit')).toEqual({ mark: 'wrong', arrow: null })
+    expect(compareDamage('spirit', 'spirit')).toEqual({ mark: 'correct', arrow: null })
   })
   it('dates: same year is partial', () => {
     expect(compareDate('2024-04-24', '2024-08-15')).toEqual({ mark: 'partial', arrow: 'up' })
@@ -130,11 +138,23 @@ describe('schedule generator', () => {
     abilities: [{}],
     images: { card: 'x' },
     emoji: ['a', 'b', 'c', 'd', 'e'],
-    quotes: i % 2
-      ? Array.from({ length: 3 }, (_, k) => ({ text: `hi ${k}`, lang: 'en', audio: i % 4 === 1 ? `a${k}.mp3` : undefined, nameLeak: false }))
-      : [],
+    // quote pool: even ids; voice pool (>= MIN_VOICE_CLIPS English clips): ids 2, 6, 10; id 4 has only 2 clips
+    quoteCount: i % 2 ? 3 : 0,
+    voiceCount: i % 4 === 1 ? 3 : i === 3 ? 2 : 0,
   }))
   const items = Array.from({ length: 30 }, (_, i) => ({ id: 1000 + i }))
+
+  it('pools are identical to src/lib/pools.ts', async () => {
+    const app = await import('./pools')
+    type AppArgs = Parameters<typeof app.poolsFromData>
+    const h = heroes as unknown as AppArgs[0]
+    const itemList = items as unknown as AppArgs[1]
+    expect(gen.MIN_VOICE_CLIPS).toBe(app.MIN_VOICE_CLIPS)
+    expect(gen.poolsFromData(heroes, items)).toEqual(app.poolsFromData(h, itemList))
+    expect(gen.poolsFromData(heroes, items, 1)).toEqual(app.poolsFromData(h, itemList, 1))
+    expect(app.poolsFromData(h, itemList).voice).not.toContain(4)
+    expect(app.poolsFromData(h, itemList, 1).voice).toContain(4)
+  })
 
   it('never repeats inside the window and keeps past days on regeneration', () => {
     const first = gen.buildSchedule({ heroes, items, previous: null, today: 0, totalDays: 120 })

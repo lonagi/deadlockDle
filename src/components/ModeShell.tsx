@@ -6,12 +6,15 @@ import { averageGuesses, displayStreak, DISTRIBUTION_BUCKETS, type ModeStats } f
 import { puzzleNumber } from '../lib/daily'
 import type { ModeId } from '../lib/pools'
 import { MODES, modeById } from '../modes/meta'
+import { latestRound, startNextRound, viewRound } from '../lib/game'
 import { Modal } from './Modal'
 import { IconFlame, IconHelp, IconStats } from './icons'
 
 interface ModeShellProps {
   mode: ModeId
   day: number
+  /** 0 = daily puzzle, 1+ = extra rounds. */
+  round?: number
   stats: ModeStats
   /** Puzzle card content: title + the clue (ability icon, quote, art...). */
   prompt: ReactNode
@@ -22,20 +25,28 @@ interface ModeShellProps {
   children: ReactNode
 }
 
-export function ModeShell({ mode, day, stats, prompt, help, yesterday, children }: ModeShellProps) {
-  const { t, L } = useI18n()
+export function ModeShell({ mode, day, round = 0, stats, prompt, help, yesterday, children }: ModeShellProps) {
+  const { t, L, lang } = useI18n()
   const def = modeById.get(mode)!
   const [showStats, setShowStats] = useState(false)
-  // Open "How to play" automatically only on the player's very first mode visit (once per site,
-  // not once per mode): a full-screen dialog on every first visit felt like the page vanished.
-  const [showHelp, setShowHelp] = useState(
+  // "How to play" is a quiet, collapsed panel under the puzzle (never a pop-up). The ⓘ button and
+  // the small link toggle it; a first-time visitor only gets a soft pulse on the ⓘ button.
+  const [showHelp, setShowHelp] = useState(false)
+  const [firstVisit] = useState(
     () => !readJSON<boolean>(keys.seenHelp('any'), false) && !MODES.some((m) => readJSON<boolean>(keys.seenHelp(m.id), false)),
   )
   const streak = displayStreak(stats, day)
 
+  // The pulse is a one-time nudge: from the next mode visit on, the ⓘ looks normal.
   useEffect(() => {
     writeJSON(keys.seenHelp('any'), true)
   }, [])
+
+  const [pulse, setPulse] = useState(firstVisit)
+  const toggleHelp = () => {
+    setShowHelp((v) => !v)
+    setPulse(false)
+  }
 
   return (
     <div className="dd-mode">
@@ -49,13 +60,59 @@ export function ModeShell({ mode, day, stats, prompt, help, yesterday, children 
         </span>
         <span className="dd-label dd-toolbar__puzzle">
           {L(def.title)} · #{puzzleNumber(day)}
+          {round > 0 && ` · ${lang === 'ru' ? 'загадка' : 'puzzle'} ${round + 1}`}
         </span>
-        <button type="button" className="dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm" onClick={() => setShowHelp(true)} title={t('help')} aria-label={t('help')}>
+        <button
+          type="button"
+          className={`dd-btn dd-btn--ghost dd-btn--icon dd-btn--sm${pulse ? ' dd-help-hint' : ''}`}
+          onClick={toggleHelp}
+          title={t('help')}
+          aria-label={t('help')}
+          aria-expanded={showHelp}
+        >
           <IconHelp size={20} />
         </button>
       </div>
 
+      {round > 0 ? (
+        <p className="dd-round-note">
+          <button type="button" className="dd-round-note__link" onClick={() => viewRound(mode, day, 0)}>
+            ← {lang === 'ru' ? 'Загадка дня' : 'Daily puzzle'}
+          </button>
+          {' · '}
+          {lang === 'ru' ? `дополнительная загадка ${round + 1}, на серию не влияет` : `extra puzzle ${round + 1}, doesn't affect the streak`}
+        </p>
+      ) : (
+        latestRound(mode, day) > 0 && (
+          <p className="dd-round-note">
+            {lang === 'ru' ? 'Загадка дня · ' : 'Daily puzzle · '}
+            <button type="button" className="dd-round-note__link" onClick={() => startNextRound(mode, day, 0)}>
+              {lang === 'ru' ? 'к дополнительным загадкам' : 'back to extra puzzles'} →
+            </button>
+          </p>
+        )
+      )}
+
       <section className="dd-clue dd-prompt">{prompt}</section>
+
+      {showHelp && (
+        <section className="dd-help-inline" aria-label={t('help')}>
+          <div className="dd-help-inline__head">
+            <span className="dd-label">{t('help')}</span>
+            <button type="button" className="dd-help-inline__close" onClick={toggleHelp}>
+              {t('hide')}
+            </button>
+          </div>
+          <div className="dd-help">
+            {help}
+            <p className="dd-help__more">
+              {lang === 'ru'
+                ? 'Загадка дня одна на всех и меняется в полночь по Москве. После победы можно играть сколько угодно — кнопка «Ещё загадка».'
+                : 'The daily puzzle is the same for everyone and changes at midnight Moscow time. After a win, keep playing as long as you like with “Another puzzle”.'}
+            </p>
+          </div>
+        </section>
+      )}
 
       {children}
 
@@ -66,10 +123,6 @@ export function ModeShell({ mode, day, stats, prompt, help, yesterday, children 
           <b className="dd-accent">{yesterday.name}</b>
         </p>
       )}
-
-      <Modal open={showHelp} title={`${t('help')} — ${L(def.title)}`} onClose={() => setShowHelp(false)} wide>
-        <div className="dd-help">{help}</div>
-      </Modal>
 
       <Modal open={showStats} title={`${t('stats')} — ${L(def.title)}`} onClose={() => setShowStats(false)}>
         <StatsView stats={stats} day={day} />

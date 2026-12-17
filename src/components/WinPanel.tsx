@@ -5,15 +5,17 @@ import { triesLabel, useI18n } from '../lib/i18n'
 import { buildShareText, copyText } from '../lib/share'
 import { navigate } from '../lib/router'
 import { puzzleNumber } from '../lib/daily'
-import { isSolved } from '../lib/game'
+import { isSolved, startNextRound } from '../lib/game'
 import { MODES, modeById } from '../modes/meta'
 import type { ModeId } from '../lib/pools'
 import { Countdown } from './Countdown'
-import { IconArrowRight, IconCheck, IconShare } from './icons'
+import { IconArrowRight, IconCheck, IconRefresh, IconShare } from './icons'
 
 interface WinPanelProps {
   mode: ModeId
   day: number
+  /** 0 = daily puzzle, 1+ = extra rounds. */
+  round?: number
   tries: number
   answerName: string
   /** Portrait / item art shown big in the panel. */
@@ -32,7 +34,7 @@ interface WinPanelProps {
   className?: string
 }
 
-export function WinPanel({ mode, day, tries, answerName, portrait, background, color, answerCaption, shareRows, shareExtra, children, className }: WinPanelProps) {
+export function WinPanel({ mode, day, round = 0, tries, answerName, portrait, background, color, answerCaption, shareRows, shareExtra, children, className }: WinPanelProps) {
   const { t, L, lang } = useI18n()
   const [toast, setToast] = useState<null | boolean>(null)
   const toastTimer = useRef<number | undefined>(undefined)
@@ -44,7 +46,7 @@ export function WinPanel({ mode, day, tries, answerName, portrait, background, c
 
   const share = async () => {
     const text = buildShareText({
-      modeTitle: L(def.title),
+      modeTitle: round > 0 ? `${L(def.title)} · ${lang === 'ru' ? 'загадка' : 'puzzle'} ${round + 1}` : L(def.title),
       puzzleNumber: puzzleNumber(day),
       tries: triesLabel(tries, lang),
       rows: shareRows,
@@ -71,11 +73,14 @@ export function WinPanel({ mode, day, tries, answerName, portrait, background, c
       </p>
       {children && <div className="dd-winpanel__extra">{children}</div>}
       <div className="dd-winpanel__actions">
-        <button type="button" className="dd-btn dd-btn--primary" onClick={share}>
+        <button type="button" className="dd-btn dd-btn--primary" onClick={() => startNextRound(mode, day, round)}>
+          <IconRefresh size={18} /> {lang === 'ru' ? 'Ещё загадка' : 'Another puzzle'}
+        </button>
+        <button type="button" className="dd-btn dd-btn--outline" onClick={share}>
           <IconShare size={18} /> {t('share')}
         </button>
         {next ? (
-          <button type="button" className="dd-btn dd-btn--outline" onClick={() => navigate(next.id)}>
+          <button type="button" className="dd-btn dd-btn--ghost" onClick={() => navigate(next.id)}>
             {t('nextMode')}: {L(next.title)} <IconArrowRight size={18} />
           </button>
         ) : (

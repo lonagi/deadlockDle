@@ -58,3 +58,31 @@ export function formatMonthYear(iso: string | null | undefined, lang: 'ru' | 'en
 export function speciesLabel(value: string): Localized {
   return SPECIES_LABEL[value] ?? { ru: value, en: value }
 }
+
+export const DAMAGE_LABEL: Record<string, Localized> = {
+  bullet: { ru: 'Пули', en: 'Bullets' },
+  spirit: { ru: 'Духовный', en: 'Spirit' },
+  hybrid: { ru: 'Гибрид', en: 'Hybrid' },
+}
+
+/** Short labels for the Classic "Abilities" column (what the hero's abilities do). */
+export const ABILITY_TAG_LABEL: Record<string, Localized> = {
+  mobility: { ru: 'Рывок', en: 'Mobility' },
+  cc: { ru: 'Контроль', en: 'Control' },
+  heal: { ru: 'Лечение', en: 'Heal' },
+  shield: { ru: 'Защита', en: 'Shield' },
+  stealth: { ru: 'Невидимость', en: 'Stealth' },
+  summon: { ru: 'Призыв', en: 'Summon' },
+  zone: { ru: 'Зона', en: 'Zone' },
+  buff: { ru: 'Усиление', en: 'Buff' },
+  execute: { ru: 'Добивание', en: 'Burst' },
+}
+
+export const ULTIMATE_LABEL: Record<string, Localized> = {
+  damage: { ru: 'Урон', en: 'Damage' },
+  cc: { ru: 'Контроль', en: 'Control' },
+  mobility: { ru: 'Рывок', en: 'Mobility' },
+  support: { ru: 'Помощь', en: 'Support' },
+  transform: { ru: 'Облик', en: 'Transform' },
+  utility: { ru: 'Особая', en: 'Utility' },
+}
