@@ -5,6 +5,10 @@ import './styles/app.css'
 import App from './App.tsx'
 import { I18nProvider } from './lib/i18n'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { installLinkInterception } from './lib/router'
+
+// Same-site page links switch pages in place (History API) instead of reloading.
+installLinkInterception()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -4,6 +4,13 @@ import type { ReactElement } from 'react'
 import type { Localized } from '../lib/i18n'
 import type { ModeId } from '../lib/pools'
 import { IconAbility, IconClassic, IconEmoji, IconItem, IconQuote, IconSplash, IconVoice } from '../components/icons'
+import { COPY } from '../seo/content'
+
+/** Mode name and card line come from the shared page copy (also used for SEO and static pages). */
+const names = (id: ModeId): Pick<ModeMeta, 'title' | 'subtitle'> => ({
+  title: { ru: COPY[id].ru.name, en: COPY[id].en.name },
+  subtitle: { ru: COPY[id].ru.card, en: COPY[id].en.card },
+})
 
 export interface ModeMeta {
   id: ModeId
@@ -17,50 +24,43 @@ export interface ModeMeta {
 export const MODES: ModeMeta[] = [
   {
     id: 'classic',
-    title: { ru: 'Классика', en: 'Classic' },
-    subtitle: { ru: 'Подсказки с каждой попыткой', en: 'Get clues on every try' },
+    ...names('classic'),
     kind: 'hero',
     Icon: IconClassic,
   },
   {
     id: 'ability',
-    title: { ru: 'Умение', en: 'Ability' },
-    subtitle: { ru: 'Одно умение — один герой', en: 'One ability, one hero' },
+    ...names('ability'),
     kind: 'hero',
     Icon: IconAbility,
   },
   {
     id: 'quote',
-    title: { ru: 'Цитата', en: 'Quote' },
-    subtitle: { ru: 'Угадай, кто это сказал', en: 'Guess who says it' },
+    ...names('quote'),
     kind: 'hero',
     Icon: IconQuote,
   },
   {
     id: 'voice',
-    title: { ru: 'Голос', en: 'Voice' },
-    subtitle: { ru: 'Узнай героя по голосу', en: 'Recognize the voice' },
+    ...names('voice'),
     kind: 'hero',
     Icon: IconVoice,
   },
   {
     id: 'splash',
-    title: { ru: 'Арт', en: 'Art' },
-    subtitle: { ru: 'Угадай по фрагменту арта', en: 'Guess from a piece of art' },
+    ...names('splash'),
     kind: 'hero',
     Icon: IconSplash,
   },
   {
     id: 'emoji',
-    title: { ru: 'Эмодзи', en: 'Emoji' },
-    subtitle: { ru: 'Герой в пяти эмодзи', en: 'A hero in five emoji' },
+    ...names('emoji'),
     kind: 'hero',
     Icon: IconEmoji,
   },
   {
     id: 'item',
-    title: { ru: 'Предмет', en: 'Item' },
-    subtitle: { ru: 'Угадай предмет из магазина', en: 'Guess the shop item' },
+    ...names('item'),
     kind: 'item',
     Icon: IconItem,
   },

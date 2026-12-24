@@ -397,14 +397,25 @@
   align-items: center;
   gap: var(--dd-space-5);
 }
+/* Eyebrow and intro span the full width; the streak/stats/help buttons sit next to the title. */
 .dd-mode-head {
   align-self: stretch;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--dd-space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--dd-space-4);
   margin-bottom: var(--dd-space-2);
+}
+.dd-mode-head__text {
+  display: contents;
+}
+.dd-mode-head .dd-eyebrow,
+.dd-mode-head__lead {
+  grid-column: 1 / -1;
+}
+.dd-mode-head .dd-toolbar {
+  grid-row: 2;
+  grid-column: 2;
 }
 .dd-mode-head__title {
   margin-top: var(--dd-space-1);
@@ -898,4 +909,80 @@
   .dd-statband .dd-stat__value {
     font-size: 1.875rem;
   }
+}
+
+/* ---------- language offer (first visit, browser speaks the other language) ---------- */
+.dd-langhint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dd-space-2) var(--dd-space-3);
+  padding: 6px var(--dd-gutter);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-bg-deep);
+  font-size: var(--dd-text-13);
+  color: var(--dd-text-muted);
+}
+.dd-langhint__go {
+  font-weight: 600;
+  color: var(--dd-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dd-langhint__go:hover {
+  color: var(--dd-primary-hover);
+}
+.dd-langhint__close {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--dd-radius-sm);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--dd-text-subtle);
+}
+.dd-langhint__close:hover {
+  background: var(--dd-surface-hover);
+  color: var(--dd-text);
+}
+
+/* ---------- mode intro and "how to play" text under the game ---------- */
+.dd-mode-head__lead {
+  max-width: 38rem;
+  margin-top: var(--dd-space-2);
+  font-size: var(--dd-text-sm);
+  color: var(--dd-text-muted);
+}
+.dd-about {
+  align-self: stretch;
+  display: grid;
+  gap: var(--dd-space-3);
+  margin-top: var(--dd-space-16);
+  padding-top: var(--dd-space-8);
+  border-top: 1px solid var(--dd-border);
+  font-size: var(--dd-text-sm);
+  line-height: 1.6;
+  color: var(--dd-text-muted);
+}
+.dd-about > p {
+  max-width: 44rem;
+}
+.dd-about__title {
+  font-family: var(--dd-font-display);
+  font-size: var(--dd-text-xl);
+  font-weight: 700;
+  color: var(--dd-text);
+}
+.dd-about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-1) var(--dd-space-4);
+}
+.dd-about__links a {
+  color: var(--dd-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--dd-primary-rgb) / 0.5);
+}
+.dd-notfound {
+  display: grid;
+  gap: var(--dd-space-4);
 }

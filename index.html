@@ -2,29 +2,37 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f0d0b" />
-    <meta name="description" content="deadlockDle — ежедневные квизы по героям Deadlock: классика, умения, цитаты, голос, арты, эмодзи и предметы." />
-    <meta property="og:title" content="deadlockDle — угадай героя Deadlock" />
-    <meta property="og:description" content="Ежедневные квизы по Deadlock в стиле Loldle. Новые загадки каждый день." />
-    <meta property="og:type" content="website" />
+    <title>deadlockDle — угадай героя Deadlock каждый день</title>
+    <meta name="description" content="Ежедневные загадки по Deadlock: угадай героя по свойствам, умению, цитате, голосу, арту и эмодзи, а ещё предмет из магазина. Бесплатно, без регистрации." />
+    <!--dd-seo-head-->
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%BASE_URL%favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="icon" href="%BASE_URL%favicon-96.png" sizes="96x96" type="image/png" />
+    <link rel="icon" href="%BASE_URL%favicon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <meta name="theme-color" content="#110f0e" />
+    <meta name="color-scheme" content="dark" />
     <style>
-      .dd-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#110f0e;color:#ffefd7;font-family:Georgia,'Times New Roman',serif}
-      .dd-boot__mark{font-size:2.4rem;font-weight:800;letter-spacing:-.02em}
-      .dd-boot__mark em{color:#efe0be;font-style:italic}
-      .dd-boot__text{font:500 .85rem system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a8580;animation:dd-boot-pulse 1.2s ease-in-out infinite}
+      html{background:#110f0e}
+      .dd-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#110f0e;color:#fcf9f2;font-family:system-ui,'Segoe UI',sans-serif}
+      .dd-boot__mark{font-size:2.2rem;font-weight:700;letter-spacing:-.02em}
+      .dd-boot__mark em{color:#efe0be;font-style:normal}
+      .dd-boot__text{font-size:.875rem;color:#8a8580;animation:dd-boot-pulse 1.2s ease-in-out infinite}
       @keyframes dd-boot-pulse{50%{opacity:.4}}
     </style>
-    <title>deadlockDle — угадай героя Deadlock</title>
   </head>
   <body>
     <div id="root">
-      <!-- Shown until the app script runs (React replaces it), so a slow first load isn't a blank page. -->
+      <!-- scripts/prerender.mjs puts each page's real content between these markers; React replaces
+           #root with the app on start-up. In dev (no prerender) the loading placeholder shows. -->
+      <!--dd-seo-body-->
       <div class="dd-boot" aria-busy="true">
         <div class="dd-boot__mark">deadlock<em>Dle</em></div>
         <div class="dd-boot__text">Загрузка… · Loading…</div>
       </div>
+      <!--/dd-seo-body-->
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

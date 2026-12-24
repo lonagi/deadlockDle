@@ -11,6 +11,7 @@ import { asset, heroRgb, REPO_URL } from '../lib/assets'
 import { IconArrowRight, IconCheck, IconPlay } from '../components/icons'
 import { CLASSIC_COLUMNS } from './classicColumns'
 import { MODES } from './meta'
+import { COPY, FAQ } from '../seo/content'
 
 export default function Home({ day }: { day: number }) {
   const { L, lang } = useI18n()
@@ -35,14 +36,9 @@ export default function Home({ day }: { day: number }) {
             {ru ? `Загадки на ${date}` : `Puzzles for ${date}`}
           </span>
           <h1 className="dd-hero__title">
-            {ru ? 'Угадай героя Deadlock' : 'Guess the Deadlock hero'}{' '}
-            <span className="dd-accent">{ru ? 'каждый день.' : 'every single day.'}</span>
+            {COPY.home[lang].h1} <span className="dd-accent">{COPY.home[lang].h1Accent}</span>
           </h1>
-          <p className="dd-hero__lead">
-            {ru
-              ? 'Свойства, умение, цитата, голос, арт и эмодзи — по ним нужно узнать героя дня. А ещё предмет из магазина. Загадка дня одна на всех, после неё можно играть сколько угодно.'
-              : 'Clues, an ability, a quote, a voice line, art and emoji — work out the hero of the day. Plus a shop item. The daily puzzle is the same for everyone; after it, play as long as you like.'}
-          </p>
+          <p className="dd-hero__lead">{COPY.home[lang].lead}</p>
           <div className="dd-hero__ctas">
             {next ? (
               <a className="dd-btn dd-btn--primary dd-btn--cta" href={href(next.id)}>
@@ -133,7 +129,7 @@ export default function Home({ day }: { day: number }) {
           </p>
         </div>
         <div className="dd-faq__list">
-          {(ru ? FAQ_RU : FAQ_EN).map(([q, a], i) => (
+          {FAQ[lang].map(({ q, a }, i) => (
             <details className="dd-accordion" key={q} open={i === 0}>
               <summary>{q}</summary>
               <div className="dd-accordion__body">{a}</div>
@@ -144,34 +140,6 @@ export default function Home({ day }: { day: number }) {
     </div>
   )
 }
-
-const FAQ_RU: [string, string][] = [
-  [
-    'Как это работает?',
-    'Выбери режим и вводи имена героев (в «Предмете» — предметов). После каждой попытки игра подсказывает, насколько ты близко: в «Классике» плитки становятся зелёными, оранжевыми или красными, в других режимах открывается больше подсказок.',
-  ],
-  ['Когда появляются новые загадки?', 'Каждый день в полночь по Москве (UTC+3). Загадка дня одна для всех игроков, так что результатом можно поделиться с друзьями.'],
-  [
-    'Можно играть больше одной загадки в день?',
-    'Да. После победы появляется кнопка «Ещё загадка» — дополнительные загадки бесконечны и не влияют на серию. К загадке дня всегда можно вернуться.',
-  ],
-  ['Где хранится прогресс?', 'Только в твоём браузере (localStorage). Регистрации нет, сбросить прогресс можно в настройках.'],
-  ['Откуда данные?', 'Герои, умения, предметы и картинки — из deadlock-api.com, цитаты и озвучка — с deadlock.wiki. Данные обновляются раз в неделю.'],
-]
-
-const FAQ_EN: [string, string][] = [
-  [
-    'How does it work?',
-    'Pick a mode and type hero names (item names in Item). After every guess the game tells you how close you are: in Classic the tiles turn green, orange or red, other modes reveal more clues.',
-  ],
-  ['When do new puzzles appear?', 'Every day at midnight Moscow time (UTC+3). The daily puzzle is the same for every player, so you can share your result with friends.'],
-  [
-    'Can I play more than one puzzle a day?',
-    'Yes. After a win, “Another puzzle” appears — extra puzzles are endless and do not affect your streak. You can always go back to the daily one.',
-  ],
-  ['Where is my progress stored?', 'Only in your browser (localStorage). There is no sign-up; you can reset progress in the settings.'],
-  ['Where does the data come from?', 'Heroes, abilities, items and images come from deadlock-api.com, quotes and voice lines from deadlock.wiki. The data is refreshed weekly.'],
-]
 
 function Countdown() {
   const [ms, setMs] = useState(() => msUntilReset())

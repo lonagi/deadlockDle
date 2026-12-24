@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n, type Lang } from '../lib/i18n'
-import { href } from '../lib/router'
+import { browserLang, href, NOT_FOUND, rememberLang, storedLang } from '../lib/router'
+import { keys, readJSON, writeJSON } from '../lib/storage'
 import { REPO_URL } from '../lib/assets'
 import { isSolved, useProgressVersion } from '../lib/game'
 import { MODES } from '../modes/meta'
@@ -23,6 +24,16 @@ export function Layout({ route, day, children }: LayoutProps) {
   const ordered = here >= 0 ? [...MODES.slice(here + 1), ...MODES.slice(0, here + 1)] : MODES
   const next = ordered.find((m) => !isSolved(m.id, day) && m.id !== route)
 
+  // Someone who chose (or whose browser speaks) the other language gets a quiet one-line offer,
+  // never an automatic redirect: every language lives at its own URL.
+  const [hintGone, setHintGone] = useState(() => readJSON<{ langHint?: boolean }>(keys.settings(), {}).langHint === false)
+  const other: Lang = lang === 'ru' ? 'en' : 'ru'
+  const showLangHint = !hintGone && route !== NOT_FOUND && (storedLang() ?? browserLang()) === other
+  const dismissHint = () => {
+    writeJSON(keys.settings(), { ...readJSON<object>(keys.settings(), {}), langHint: false })
+    setHintGone(true)
+  }
+
   const resetAll = () => {
     if (!window.confirm(t('resetConfirm'))) return
     Object.keys(localStorage)
@@ -33,6 +44,17 @@ export function Layout({ route, day, children }: LayoutProps) {
 
   return (
     <>
+      {showLangHint && (
+        <div className="dd-langhint" lang={other} data-nosnippet="">
+          <span>{other === 'en' ? 'This page is also available in English.' : 'Эта страница есть на русском.'}</span>
+          <button type="button" className="dd-langhint__go" onClick={() => setLang(other)}>
+            {other === 'en' ? 'Switch to English' : 'Перейти на русский'}
+          </button>
+          <button type="button" className="dd-langhint__close" onClick={dismissHint} aria-label={other === 'en' ? 'Dismiss' : 'Закрыть'}>
+            ×
+          </button>
+        </div>
+      )}
       <header className="dd-header">
         <div className="dd-header__inner">
           <a className="dd-wordmark" href={href('')} aria-label={ru ? 'deadlockDle — на главную' : 'deadlockDle — home'}>
@@ -117,6 +139,12 @@ export function Layout({ route, day, children }: LayoutProps) {
                 <li>
                   <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
                     {ru ? 'Сообщить об ошибке' : 'Report a bug'}
+                  </a>
+                </li>
+                <li>
+                  {/* onClick: also remembers the choice when the link is opened in a new tab */}
+                  <a href={href(route, other)} hrefLang={other} lang={other} onClick={() => rememberLang(other)}>
+                    {LANG_NAMES[other]}
                   </a>
                 </li>
                 <li>

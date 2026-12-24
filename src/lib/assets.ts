@@ -5,8 +5,6 @@ export function asset(path: string | undefined | null): string {
   return import.meta.env.BASE_URL + path.replace(/^\/+/, '')
 }
 
-/** Public URL of the site (used in share texts). */
-export const SITE_URL = 'https://lonagi.github.io/deadlockDle/'
 export const REPO_URL = 'https://github.com/lonagi/deadlockDle'
 
 /** "#c93c26" → "201 60 38" (rgb triplet for the theme's --hero custom property). */
