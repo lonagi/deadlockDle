@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { keys, readJSON, writeJSON } from './storage'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { getRouteState, navigate, rememberLang, useRouteState } from './router'
 
 export type Lang = 'ru' | 'en'
 export interface Localized {
@@ -95,31 +95,18 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null)
 
-interface Settings {
-  lang?: Lang
-}
-
-function initialLang(): Lang {
-  const stored = readJSON<Settings>(keys.settings(), {}).lang
-  if (stored === 'ru' || stored === 'en') return stored
-  if (typeof navigator !== 'undefined' && navigator.language && !navigator.language.toLowerCase().startsWith('ru')) {
-    const ruish = ['uk', 'be', 'kk']
-    if (!ruish.some((p) => navigator.language.toLowerCase().startsWith(p))) return 'en'
-  }
-  return 'ru'
-}
-
+/** The language comes from the URL (/deadlockDle/… = Russian, /deadlockDle/en/… = English). */
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(initialLang)
+  const { lang } = useRouteState()
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = lang === 'ru' ? 'deadlockDle — угадай героя Deadlock' : 'deadlockDle — guess the Deadlock hero'
   }, [lang])
 
+  // Picking a language remembers it (even the one already shown) and opens this page in it.
   const setLang = useCallback((next: Lang) => {
-    setLangState(next)
-    writeJSON(keys.settings(), { ...readJSON<Settings>(keys.settings(), {}), lang: next })
+    rememberLang(next)
+    navigate(getRouteState().route, next)
   }, [])
 
   const value = useMemo<I18nValue>(

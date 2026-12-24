@@ -52,6 +52,7 @@ export function WinPanel({ mode, day, round = 0, tries, answerName, portrait, ba
       rows: shareRows,
       extra: shareExtra,
       route: mode,
+      lang,
     })
     setToast(await copyText(text))
     window.clearTimeout(toastTimer.current)

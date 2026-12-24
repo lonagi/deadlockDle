@@ -1,4 +1,4 @@
-import { SITE_URL } from './assets'
+import { pageUrl, type PageId, type SeoLang } from '../seo/site'
 
 export type Mark = 'correct' | 'partial' | 'wrong'
 
@@ -11,7 +11,9 @@ export interface ShareInput {
   /** Optional emoji rows (e.g. classic tiles), newest last. Long histories are truncated. */
   rows?: string[]
   extra?: string
-  route: string
+  /** Page linked at the end ('classic', 'splash'…) and its language. */
+  route: PageId
+  lang: SeoLang
 }
 
 export function buildShareText(input: ShareInput): string {
@@ -21,7 +23,7 @@ export function buildShareText(input: ShareInput): string {
     lines.push(...rows)
   }
   if (input.extra) lines.push(input.extra)
-  lines.push(`${SITE_URL}#/${input.route}`)
+  lines.push(pageUrl(input.route, input.lang))
   return lines.join('\n')
 }
 

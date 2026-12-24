@@ -7,6 +7,8 @@ import { puzzleNumber } from '../lib/daily'
 import type { ModeId } from '../lib/pools'
 import { MODES, modeById } from '../modes/meta'
 import { latestRound, startNextRound, viewRound } from '../lib/game'
+import { href } from '../lib/router'
+import { COPY, UI } from '../seo/content'
 import { Modal } from './Modal'
 import { IconFlame, IconHelp, IconStats } from './icons'
 
@@ -28,6 +30,7 @@ interface ModeShellProps {
 export function ModeShell({ mode, day, round = 0, stats, prompt, help, yesterday, children }: ModeShellProps) {
   const { t, L, lang } = useI18n()
   const def = modeById.get(mode)!
+  const copy = COPY[mode][lang]
   const [showStats, setShowStats] = useState(false)
   // "How to play" is a quiet, collapsed panel under the puzzle (never a pop-up). The ⓘ button and
   // the small link toggle it; a first-time visitor only gets a soft pulse on the ⓘ button.
@@ -57,7 +60,8 @@ export function ModeShell({ mode, day, round = 0, stats, prompt, help, yesterday
               ? `${lang === 'ru' ? 'Дополнительная загадка' : 'Extra puzzle'} ${round + 1} · #${puzzleNumber(day)}`
               : `${lang === 'ru' ? 'Загадка дня' : 'Daily puzzle'} #${puzzleNumber(day)}`}
           </p>
-          <h1 className="dd-mode-head__title">{L(def.title)}</h1>
+          <h1 className="dd-mode-head__title">{copy.h1}</h1>
+          <p className="dd-mode-head__lead">{copy.lead}</p>
         </div>
         <div className="dd-toolbar">
           <span className={`dd-streak${streak > 0 ? ' is-hot' : ''}`} title={`${t('streak')}: ${streak}`}>
@@ -129,6 +133,21 @@ export function ModeShell({ mode, day, round = 0, stats, prompt, help, yesterday
           <b className="dd-accent">{yesterday.name}</b>
         </p>
       )}
+
+      <section className="dd-about">
+        <h2 className="dd-about__title">{copy.about.heading}</h2>
+        {copy.about.paragraphs.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+        <p className="dd-about__links">
+          <span>{UI[lang].otherModes}:</span>
+          {MODES.filter((m) => m.id !== mode).map((m) => (
+            <a key={m.id} href={href(m.id)}>
+              {L(m.title)}
+            </a>
+          ))}
+        </p>
+      </section>
 
       <Modal open={showStats} title={`${t('stats')} — ${L(def.title)}`} onClose={() => setShowStats(false)}>
         <StatsView stats={stats} day={day} />

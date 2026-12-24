@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { href } from '../lib/router'
 
 interface Props {
   children: ReactNode
@@ -35,7 +36,15 @@ export class ErrorBoundary extends Component<Props, State> {
           <button type="button" className="dd-btn dd-btn--primary" onClick={() => window.location.reload()}>
             {ru ? 'Обновить' : 'Reload'}
           </button>
-          <a className="dd-btn dd-btn--outline" href="#/" onClick={() => this.setState({ error: null })}>
+          {/* A full page load, not in-app navigation: it also recovers a crash of the layout itself. */}
+          <a
+            className="dd-btn dd-btn--outline"
+            href={href('')}
+            onClick={(e) => {
+              e.preventDefault()
+              window.location.assign(href(''))
+            }}
+          >
             {ru ? 'На главную' : 'Home'}
           </a>
         </div>
